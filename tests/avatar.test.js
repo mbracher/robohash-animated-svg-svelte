@@ -1,0 +1,57 @@
+import { URL } from 'node:url';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { compile } from 'svelte/compiler';
+import { render } from 'svelte/server';
+
+registerHooks({
+	load(url, context, next) {
+		if (!url.endsWith('.svelte')) return next(url, context);
+		const component = readFileSync(new URL(url), 'utf8');
+		return {
+			format: 'module',
+			shortCircuit: true,
+			source: compile(component, { generate: 'server' }).js.code
+		};
+	}
+});
+const { RobohashAnimatedSvg } = await import('robohash-animated-svg-svelte');
+function svg(props) {
+	return render(RobohashAnimatedSvg, { props: { controlId: 'preview', ...props } }).body;
+}
+
+test('avatar colors and paths match pre-migration artwork', () => {
+	for (const [value, color, expected] of [
+		['', '#a6a8ab', '54dd70a012e0ae42'],
+		['hello', '#f6921e', '78196bed11d4dd35'],
+		['🤖', '#a6a8ab', '55001ac838679bfd'],
+		['<b>hello</b>', '#27a8e0', 'a35b4c3b61b380a7'],
+		['worker-01', '#ed1d24', 'a370a9d2729f9c22']
+	]) {
+		const html = svg({ value });
+		assert.ok(html.includes('color="' + color + '"'));
+		assert.ok(!html.includes('<b>'));
+		const paths = Array.from(html.matchAll(/ d="([^"]*)"/g), (m) => m[1]).join('');
+		assert.equal(createHash('sha256').update(paths).digest('hex').slice(0, 16), expected, value);
+	}
+});
+test('invalid indexes use the fallback and malformed IDs are rejected', () => {
+	for (const index of [1.5, -1, 10, NaN, '2']) assert.equal(svg({ index }), svg({}));
+	for (const controlId of ['bad-id', '', null, 42, ['valid']])
+		assert.throws(() => svg({ controlId }), /controlId/);
+});
+test('all ten variants use isolated SMIL timing', () => {
+	for (let index = 0; index < 10; index++) {
+		const html = svg({ index, clickable: true, startOnLoad: true });
+		const animations = html.match(/<(?:animateTransform|animate|set)\b[^>]*>/g);
+		assert.ok(animations.length >= 7);
+		for (const tag of animations) {
+			assert.ok(tag.includes('begin="0s;preview.robotstart;preview_play.click"'));
+			assert.ok(tag.includes('end="preview.robotstop;preview_stop.click"'));
+			assert.ok(tag.includes('restart="whenNotActive"'));
+		}
+	}
+});

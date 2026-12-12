@@ -1,2 +1,1 @@
-
-export {default as RobohashAnimatedSvg} from "./RobohashAnimatedSvg.svelte";
+export { default as RobohashAnimatedSvg } from './RobohashAnimatedSvg.svelte';

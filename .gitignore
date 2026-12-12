@@ -17,3 +17,5 @@ vite.config.ts.timestamp-*
 /static/eyes_03_m.svg
 /static/robot.svg
 /test.html
+
+/dist
