@@ -26,8 +26,9 @@
 	"license": "(MIT OR Apache-2.0)",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build",
-		"package": "svelte-kit sync && svelte-package",
+		"build": "npm run bundle:vanilla && vite build",
+		"bundle:vanilla": "vite build --config vite.vanilla.js",
+		"package": "svelte-kit sync && svelte-package && npm run bundle:vanilla",
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -35,7 +36,7 @@
 		"format": "prettier --write .",
 		"test": "npm run package && node --conditions=svelte --test tests/*.test.js",
 		"prepack": "npm run package",
-		"test:browser": "npm run build && node tests/browser.js"
+		"test:browser": "npm run package && npm run build && node tests/browser.js"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -92,6 +93,15 @@
 		},
 		"./robot.svg": "./dist/robot.svg",
 		"./static/*.svg": "./static/*.svg",
-		"./package.json": "./package.json"
+		"./package.json": "./package.json",
+		"./vanilla": {
+			"types": "./dist/vanilla.d.ts",
+			"default": "./dist/vanilla.js"
+		}
+	},
+	"peerDependenciesMeta": {
+		"svelte": {
+			"optional": true
+		}
 	}
 }

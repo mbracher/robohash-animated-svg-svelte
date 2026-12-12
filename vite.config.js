@@ -12,16 +12,24 @@ export default defineConfig({
 		sveltekit({ adapter: adapter(), preprocess: vitePreprocess() }),
 		{
 			name: 'demo-assets',
-			apply: 'build',
+			configureServer(server) {
+				// Serve the current TypeScript source during development.
+				server.middlewares.use((request, _response, next) => {
+					if (request.url === '/vanilla.js') request.url = '/src/lib/vanilla.ts';
+					next();
+				});
+			},
 			generateBundle() {
 				if (this.environment.name !== 'client') return;
 				for (const path of [
 					'static/favicon.png',
+					'static/vanilla.html',
+					'dist/vanilla.js',
 					...pkg.files.filter((f) => f.startsWith('static/'))
 				]) {
 					this.emitFile({
 						type: 'asset',
-						fileName: path.slice('static/'.length),
+						fileName: path.split('/').pop(),
 						source: readFileSync(path)
 					});
 				}

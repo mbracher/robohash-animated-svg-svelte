@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import console from 'node:console';
 import assert from 'node:assert/strict';
 import { chromium, firefox, webkit } from 'playwright';
@@ -60,6 +61,52 @@ try {
 			await page.getByRole('button', { name: 'Stop all robots' }).click();
 			await running('sample_99', false);
 			await checkPreview(false);
+			assert.deepEqual(errors, []);
+			await page.getByRole('link', { name: 'try vanilla JavaScript / TypeScript' }).click();
+			await page.getByRole('button', { name: 'Pause' }).first().waitFor();
+			assert.equal(await page.locator('article svg').count(), 3);
+			await page.getByRole('link', { name: 'Svelte demo' }).click();
+			await page.locator('#preview').waitFor();
+			await page.waitForLoadState('networkidle');
+			// Load the packaged module directly in a page without Svelte or a bundler.
+			const modulePath = fileURLToPath(import.meta.resolve('robohash-animated-svg-svelte/vanilla'));
+			await page.route('**/vanilla.js', (route) => route.fulfill({ path: modulePath }));
+			await page.route('**/vanilla.html', (route) =>
+				route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' })
+			);
+			await page.goto('/vanilla.html');
+			const robots = await page.evaluateHandle(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				return [
+					createRobot(globalThis.document.body, {
+						value: 'hello',
+						clickable: true,
+						width: 64,
+						height: 64
+					}),
+					createRobot(globalThis.document.body, { value: 'hello', startOnLoad: true })
+				];
+			});
+			const [first, second] = await robots.evaluate((items) => items.map((item) => item.svg.id));
+			assert.notEqual(first, second);
+			assert.equal(await page.locator('svg[color="#f6921e"]').count(), 2);
+			await running(second, true);
+			await page.locator('#' + first).click();
+			await running(first, true);
+			await robots.evaluate(([robot]) => robot.setValue('worker-01'));
+			await page.locator('svg[color="#ed1d24"][width="64"]').waitFor();
+			await running(first, true);
+			await robots.evaluate(([robot]) => robot.toggle());
+			await running(first, false);
+			await running(second, true);
+			await robots.evaluate(([, robot]) => robot.stop());
+			await running(second, false);
+			await robots.evaluate(([, robot]) => robot.setValue('🤖'));
+			await running(second, false);
+			await robots.evaluate(([, robot]) => robot.start());
+			await running(second, true);
+			await robots.evaluate((items) => items.forEach((item) => item.destroy()));
+			assert.equal(await page.locator('svg').count(), 0);
 			assert.deepEqual(errors, []);
 			// Firefox freezes the entire SMIL clock when JavaScript is disabled globally.
 			// Block page scripts with CSP there and disable JavaScript entirely elsewhere.

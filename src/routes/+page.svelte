@@ -39,7 +39,7 @@
 	<title>Robohash | Animated SVG robot avatars</title>
 	<meta
 		name="description"
-		content="Turn text into a repeatable animated robot avatar in your browser. Try the generator and learn how to use Robohash in Svelte or HTML."
+		content="Turn text into a repeatable animated robot avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
 	/>
 </svelte:head>
 
@@ -78,6 +78,12 @@
 			<p>
 				Type any text to create an animated SVG avatar right in your browser. The same text always
 				gives you the same robot. No backend required.
+			</p>
+			<p class="versions">
+				<a href="#usage">Use with Svelte</a> or
+				<a href={asset('vanilla.html')} data-sveltekit-reload>
+					try vanilla JavaScript / TypeScript
+				</a>.
 			</p>
 			<label for="seed">Your text</label>
 			<div class="field">
@@ -260,10 +266,36 @@
 		<pre><code
 				>.avatar &gt; :global(svg) &#123; display: block; width: 100%; height: auto; &#125;</code
 			></pre>
-		<h3>Plain HTML</h3>
+		<h3>Vanilla JavaScript and TypeScript</h3>
 		<p>
-			Save <a href={asset('robot_01.svg')} download>robot_01.svg</a> beside your HTML file for an autoplaying
-			avatar. For click controls, paste the SVG markup directly into the page.
+			Import <code>createRobot</code> from <code>/vanilla</code> for the same generator with
+			TypeScript types. No Svelte installation is required.
+			<a href={asset('vanilla.html')} data-sveltekit-reload>Try the standalone demo</a> or
+			<a
+				href="https://github.com/mbracher/robohash-animated-svg-svelte#vanilla-javascript-and-typescript"
+			>
+				read the JavaScript and TypeScript guide ↗
+			</a>.
+		</p>
+		<pre><code
+				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
+
+for (const value of ['Ada', 'Lin', 'Sam']) {
+  createRobot(document.body, { value, width: 96, height: 96, clickable: true });
+}`}</code
+			></pre>
+		<p>
+			Use <code>robot.setValue(name)</code> on the returned robot to change it as someone types.
+			<a
+				href="https://github.com/mbracher/robohash-animated-svg-svelte#plain-html-with-a-browser-module"
+			>
+				See the plain HTML example ↗
+			</a>
+		</p>
+		<h3>Fixed images without JavaScript</h3>
+		<p>
+			Download <a href={asset('robot_01.svg')} download>robot_01.svg</a> for a preset avatar that always
+			looks the same.
 		</p>
 		<pre><code>&lt;img src="robot_01.svg" width="120" height="120" alt="Robot avatar"&gt;</code
 			></pre>
@@ -410,6 +442,13 @@
 		max-width: 445px;
 		margin: 22px 0 30px;
 		font-size: 19px;
+	}
+	.intro p.versions {
+		margin: -14px 0 24px;
+		font-size: 16px;
+	}
+	.versions a:first-child {
+		font-weight: 650;
 	}
 	label {
 		font-weight: 600;

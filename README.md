@@ -1,14 +1,14 @@
 # Robohash animated SVG for Svelte
 
-Turn a username, account ID, or any text into an animated robot avatar. The same text always produces the same robot.
+Turn a username, account ID, or any text into an animated robot avatar. The same text always produces the same robot. Use the [Svelte component](#svelte) or generate the same avatars with [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript) without installing Svelte.
 
 **One robot, any size.** The browser draws the robot as a vector graphic. The same SVG stays sharp from a 32 px chat avatar to a full-page illustration. Resizing it requires no new image request.
 
-**No backend required.** The browser can generate and animate the entire robot on a static site. It hashes the text, assembles the SVG from parts bundled with the component, and renders the avatar locally. The component never sends the text to an image service.
+**No backend required.** The browser can generate and animate the entire robot on a static site. It hashes the text, assembles the SVG from parts bundled with the generator, and renders the avatar locally. The generator never sends the text to an image service.
 
 ![Blue robot](static/robot_01.svg) ![Orange robot](static/robot_05.svg) ![Purple robot](static/robot_07.svg)
 
-[Try the live demo](https://robohash-animated-svg-svelte.vercel.app/) · [Use in Svelte](#svelte) · [Use in plain HTML](#plain-html) · [Browse all ten SVGs](static/)
+[Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Try the vanilla demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse all ten SVGs](static/)
 
 ## Svelte
 
@@ -94,36 +94,63 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 **Upgrading from 0.0.x:** In 0.1.0, update the `value` prop instead of calling `change()`.
 
-## Plain HTML
+## Vanilla JavaScript and TypeScript
 
-For an autoplaying avatar, save [robot_01.svg](static/robot_01.svg) next to your HTML file and include it as an image. Each [numbered SVG](static/) contains a fixed robot.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the three names and control each robot independently.
+
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. Both APIs generate the same robot for the same text.
+
+Add `<div id="team"></div>` to your page. Run this module after the container exists.
+
+```js
+import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
+
+const team = document.querySelector('#team');
+if (team) {
+	for (const value of ['Ada', 'Lin', 'Sam']) {
+		createRobot(team, { value, width: 96, height: 96, clickable: true });
+	}
+}
+```
+
+Each call appends a robot with its own controls. Options match the [Svelte props](#props). TypeScript users can import the `RobotOptions` type from the same entry.
+
+### Plain HTML with a browser module
+
+Copy `node_modules/robohash-animated-svg-svelte/dist/vanilla.js` beside your HTML file and serve both files over HTTP. The module includes the artwork and hashing code. Type a name to change the avatar.
+
+```html
+<label>Robot name <input id="name" value="hello" /></label>
+<div id="avatar"></div>
+<button id="toggle">Toggle animation</button>
+
+<script type="module">
+	import { createRobot } from './vanilla.js';
+
+	const input = document.querySelector('#name');
+	const robot = createRobot(document.querySelector('#avatar'), {
+		value: input.value,
+		startOnLoad: true,
+		clickable: true
+	});
+	input.addEventListener('input', () => robot.setValue(input.value));
+	document.querySelector('#toggle').addEventListener('click', robot.toggle);
+</script>
+```
+
+Use `robot.start()` and `robot.stop()` for explicit playback control. `robot.svg` is the inline SVG element. Call `robot.destroy()` to remove it.
+
+### Fixed images without JavaScript
+
+If you only need one of the [ten preset images](static/), save [robot_01.svg](static/robot_01.svg) beside your page. An image file always displays the same robot.
 
 ```html
 <img src="robot_01.svg" width="120" height="120" alt="Blue robot avatar" />
 ```
 
-### Control an inline SVG
-
-For click controls or playback from your app, paste the contents of the SVG file directly into your HTML. An `<img>` isolates the SVG from page events.
-
-- To start idle, remove the `0s;` prefix from every `begin` attribute.
-- To reuse a file on the same page, give each copy a unique prefix. Replace every occurrence of `robot_01` in the copy, including references inside animation attributes.
-
-Dispatch events on the inline SVG when work starts and finishes.
-
-```js
-const robot = document.getElementById('robot_01');
-robot.dispatchEvent(new Event('robotstart'));
-
-// When the work finishes
-robot.dispatchEvent(new Event('robotstop'));
-```
-
-Firefox freezes the SVG timeline when JavaScript is disabled globally. A page policy of `script-src 'none'` still allows SVG playback in Firefox.
-
 ## How it works
 
-1. **Hash the text.** The component computes a SHA-512 hash of each nonempty `value`. Try changing `hello` to `Hello` in the demo, then change it back.
+1. **Hash the text.** The generator computes a SHA-512 hash of each nonempty `value`. Try changing `hello` to `Hello` in the demo, then change it back.
 2. **Choose the parts.** Separate sections of the hash select a color, body, face, eyes, mouth and accessory. Each has ten options, so different inputs can sometimes produce the same robot.
 3. **Animate the layers.** SVG’s built-in animation system (SMIL) moves the head, eyes, mouth and accessories. The SVG handles timing and repetition without a JavaScript animation loop or CSS animations.
 

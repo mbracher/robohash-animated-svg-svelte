@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Robohash · Vanilla JavaScript</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: #f7f6ef;
+				color: #20282b;
+				font:
+					17px/1.5 system-ui,
+					sans-serif;
+			}
+			main {
+				width: min(1020px, 92%);
+				margin: clamp(32px, 8vh, 100px) auto;
+			}
+			header a {
+				color: inherit;
+			}
+			header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				border-bottom: 2px solid;
+				padding-bottom: 14px;
+				font: bold 14px monospace;
+				letter-spacing: 0.08em;
+			}
+			h1 {
+				font-size: clamp(35px, 5vw, 62px);
+				letter-spacing: -0.055em;
+				margin: 38px 0 0;
+				line-height: 1.12;
+			}
+			p {
+				margin: 12px 0 30px;
+			}
+			#team {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+				gap: 22px;
+			}
+			article {
+				border: 2px solid;
+				background: white;
+				border-radius: 18px;
+				overflow: hidden;
+				box-shadow: 3px 4px #20282b;
+			}
+			.portrait {
+				background: #dcecff;
+				border-bottom: 2px solid;
+			}
+			article:nth-child(2) .portrait {
+				background: #ffebbe;
+			}
+			article:nth-child(3) .portrait {
+				background: #d6efdf;
+			}
+			svg {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
+			footer {
+				padding: 16px;
+				display: flex;
+				gap: 10px;
+			}
+			input,
+			button {
+				border: 1.5px solid #20282b;
+				border-radius: 9px;
+				font: inherit;
+				padding: 9px 12px;
+			}
+			input {
+				width: 100%;
+				min-width: 0;
+				font-weight: 600;
+			}
+			button {
+				background: #20282b;
+				color: white;
+				cursor: pointer;
+			}
+			button:hover {
+				background: #42565a;
+			}
+			details {
+				margin-top: 32px;
+			}
+			summary {
+				cursor: pointer;
+				font-weight: 600;
+			}
+			pre {
+				overflow: auto;
+				background: #20282b;
+				color: #f7f6ef;
+				padding: 22px;
+				border-radius: 12px;
+				font-size: 14px;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<header><a href="./">← Svelte demo</a><span>Vanilla JS / TS</span></header>
+			<h1>Type a name. Meet a robot.</h1>
+			<p>Edit any name to change its robot. Try the same name twice, then pause just one.</p>
+			<div id="team"></div>
+			<template id="card">
+				<article>
+					<div class="portrait"></div>
+					<footer>
+						<input aria-label="Robot name" spellcheck="false" /><button>Pause</button>
+					</footer>
+				</article>
+			</template>
+			<details>
+				<summary>Show JavaScript</summary>
+				<pre><code></code></pre>
+			</details>
+		</main>
+		<script type="module" id="example">
+			import { createRobot } from './vanilla.js';
+
+			const team = document.querySelector('#team');
+			const template = document.querySelector('#card');
+			const autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+			for (const name of ['Alice', 'Bob', 'Charlie']) {
+				const card = template.content.firstElementChild.cloneNode(true);
+				team.append(card);
+				const input = card.querySelector('input');
+				const button = card.querySelector('button');
+				input.value = name;
+				const robot = createRobot(card.querySelector('.portrait'), {
+					value: name,
+					startOnLoad: autoplay
+				});
+				input.addEventListener('input', () => robot.setValue(input.value));
+				let playing = autoplay;
+				button.textContent = playing ? 'Pause' : 'Play';
+				button.addEventListener('click', () => {
+					playing = !playing;
+					if (playing) robot.start();
+					else robot.stop();
+					button.textContent = playing ? 'Pause' : 'Play';
+				});
+			}
+		</script>
+		<script>
+			document.querySelector('code').textContent = document
+				.querySelector('#example')
+				.textContent.replace(/^\t{3}/gm, '')
+				.trim();
+		</script>
+	</body>
+</html>
