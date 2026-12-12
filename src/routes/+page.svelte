@@ -1,10 +1,11 @@
 <script lang="ts">
-	import ForkMe from '../component/ForkMe.svelte';
+	import { asset } from '$app/paths';
+	import { onMount } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
-	let any_text = '';
+	let seed = 'hello';
 	const variants: Robot[] = [];
 	const samples: Robot[] = [];
 	let previewRunning = true;
@@ -13,76 +14,648 @@
 	let sampleRunning = Array<boolean>(100).fill(false);
 	$: allRunning = previewRunning && variantRunning.every(Boolean) && sampleRunning.every(Boolean);
 
+	let more: HTMLDetailsElement;
 	function toggleAll() {
+		if (!allRunning) more.open = true;
 		const action = allRunning ? 'stop' : 'start';
 		for (const avatar of [robot, ...variants, ...samples]) avatar[action]();
 	}
+	const repo = 'https://github.com/mbracher/robohash-animated-svg-svelte';
+
+	onMount(() => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			previewAutoplay = false;
+			for (const avatar of [robot, ...variants]) avatar.stop();
+		}
+	});
+
+	function shuffle() {
+		previewAutoplay = previewRunning;
+		seed = 'robot-' + Math.random().toString(36).slice(2, 8);
+	}
 </script>
 
-<ForkMe repo="mbracher/robohash-animated-svg-svelte" />
+<svelte:head>
+	<title>Robohash | Animated SVG robot avatars</title>
+	<meta
+		name="description"
+		content="Turn text into a repeatable animated robot avatar in your browser. Try the generator and learn how to use Robohash in Svelte or HTML."
+	/>
+</svelte:head>
 
-<h1>Robohash animated SVG</h1>
-<p>Click the large robot or use the buttons below to control its animation.</p>
+<header>
+	<a class="brand" href="#generator">
+		<svg
+			width="40"
+			height="40"
+			viewBox="0 0 40 40"
+			fill="#ad99ff"
+			stroke="currentColor"
+			stroke-width="2.4"
+			aria-hidden="true"
+		>
+			<path d="M20 6v8M2 21v7m36-7v7" /><circle cx="20" cy="5" r="3" />
+			<rect x="5" y="12" width="30" height="23" rx="7" /><path
+				d="M14 20v6m12-6v6"
+				stroke-width="4"
+				stroke-linecap="round"
+			/>
+		</svg>Robohash
+	</a>
+	<nav>
+		<a href="#gallery">Gallery</a><a href="#how">How it works</a><a href="#usage">Usage</a><a
+			href="#origins"
+		>
+			Origins
+		</a>
+	</nav>
+	<a class="outline" href={repo}>GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+	<section id="generator">
+		<div class="intro">
+			<h1>Turn text into<br />a <em>robot.</em></h1>
+			<p>
+				Type any text to create an animated SVG avatar right in your browser. The same text always
+				gives you the same robot. No backend required.
+			</p>
+			<label for="seed">Your text</label>
+			<div class="field">
+				<textarea
+					id="seed"
+					rows="1"
+					maxlength="4096"
+					placeholder="Type anything…"
+					bind:value={seed}
+					on:input={() => (previewAutoplay = previewRunning)}></textarea>
+				<button on:click={shuffle}>
+					<svg
+						width="19"
+						height="19"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						aria-hidden="true"
+					>
+						<path
+							d="M3 6h2c6 0 8 12 14 12h3m-4-4 4 4-4 4M3 18h2q2 0 5-4m4-4q3-4 5-4h3m-4-4 4 4-4 4"
+						/>
+					</svg>Shuffle
+				</button>
+			</div>
+			<div class="controls">
+				<button class:primary={!previewRunning} on:click={() => robot.start()}>
+					▶ Start animation
+				</button>
+				<button class:primary={previewRunning} on:click={() => robot.stop()}>
+					■ Stop animation
+				</button>
+			</div>
+		</div>
+		<div class="stage">
+			<div class="status" class:live={previewRunning}>
+				{previewRunning ? 'Animating' : 'Stopped'}
+			</div>
+			<button
+				class="portrait"
+				aria-label="Toggle preview animation"
+				aria-pressed={previewRunning}
+				on:click|self={() => robot.toggle()}
+			>
+				<RobohashAnimatedSvg
+					width={500}
+					height={500}
+					value={seed}
+					controlId="preview"
+					clickable
+					startOnLoad={previewAutoplay}
+					bind:this={robot}
+					on:beginEvent={() => (previewRunning = true)}
+					on:endEvent={() => (previewRunning = false)}
+				/>
+			</button>
+		</div>
+	</section>
+	<section id="gallery">
+		<div class="row">
+			<div>
+				<h2>Robot gallery</h2>
+				<p>Click any robot to start or stop its animation.</p>
+			</div>
+			<button class="outline" on:click={toggleAll}>
+				{allRunning ? 'Stop all robots' : 'Start all robots'}
+			</button>
+		</div>
+		<div class="presets">
+			{#each variantRunning.keys() as i (i)}
+				<button
+					class="tile"
+					aria-label="Toggle preset {i + 1}"
+					aria-pressed={variantRunning[i]}
+					on:click|self={() => variants[i].toggle()}
+				>
+					<span>#{String(i + 1).padStart(2, '0')}</span><RobohashAnimatedSvg
+						width={200}
+						height={200}
+						index={i}
+						controlId="variant_{i}"
+						clickable
+						startOnLoad
+						bind:this={variants[i]}
+						on:beginEvent={() => (variantRunning[i] = true)}
+						on:endEvent={() => (variantRunning[i] = false)}
+					/>
+				</button>
+			{/each}
+		</div>
+		<details bind:this={more}>
+			<summary>Explore 100 more robots</summary>
+			<p>These robots use the numbers 0 through 99 as text. Try one in the generator above.</p>
+			<div class="samples">
+				{#each sampleRunning.keys() as i (i)}
+					<button
+						class="tile"
+						aria-label="Toggle robot {i}"
+						aria-pressed={sampleRunning[i]}
+						on:click|self={() => samples[i].toggle()}
+					>
+						<span>{i}</span><RobohashAnimatedSvg
+							width={100}
+							height={100}
+							value={i.toString()}
+							clickable
+							controlId="sample_{i}"
+							bind:this={samples[i]}
+							on:beginEvent={() => (sampleRunning[i] = true)}
+							on:endEvent={() => (sampleRunning[i] = false)}
+						/>
+					</button>
+				{/each}
+			</div>
+		</details>
+	</section>
+	<section id="how">
+		<h2>How it works</h2>
+		<div class="steps">
+			<article>
+				<b>01</b>
+				<h3>Hash the text</h3>
+				<p>
+					Your browser turns the text into a string of digits and letters using SHA-512. Try
+					changing “hello” to “Hello”, then change it back.
+				</p>
+			</article>
+			<article>
+				<b>02</b>
+				<h3>Assemble the robot</h3>
+				<p>
+					Different sections of the hash pick a color, body, face, eyes, mouth and accessory. Your
+					browser assembles and renders the robot from bundled SVG parts without contacting
+					robohash.org.
+				</p>
+			</article>
+			<article>
+				<b>03</b>
+				<h3>Bring it to life</h3>
+				<p>
+					SVG’s built-in animation system (SMIL) moves the head, eyes, mouth and accessories. Click
+					the robot to toggle motion or let your app control it.
+				</p>
+			</article>
+		</div>
+	</section>
+	<section id="usage">
+		<h2>Use it in your project</h2>
+		<h3>Svelte 5</h3>
+		<p>
+			Install the package and pass a stable user ID as <code>value</code> for a profile avatar. Give
+			each robot a unique <code>controlId</code> when rendering on the server.
+		</p>
+		<pre><code>npm install robohash-animated-svg-svelte</code></pre>
+		<pre><code
+				>{`\x3cscript>
+  import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
+\x3c/script>
 
-<RobohashAnimatedSvg
-	width={500}
-	height={500}
-	value={any_text}
-	controlId="preview"
-	clickable
-	startOnLoad={previewAutoplay}
-	bind:this={robot}
-	on:beginEvent={() => (previewRunning = true)}
-	on:endEvent={() => (previewRunning = false)}
-/>
+<RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad clickable />`}</code
+			></pre>
+		<p>
+			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
+			<code>start()</code>
+			when a job begins and <code>stop()</code> when it finishes.
+			<a href="https://github.com/mbracher/robohash-animated-svg-svelte#svelte">
+				See the event stream example ↗
+			</a>
+		</p>
+		<h3>One robot, any size</h3>
+		<p>
+			Resize this window to see the preview scale. The browser draws the same SVG at any size, from
+			a small chat avatar to a full-page illustration. It stays sharp without fetching a new image.
+		</p>
+		<p>
+			Wrap the component in a div with the class <code>avatar</code> and add this rule to your Svelte
+			styles.
+		</p>
+		<pre><code
+				>.avatar &gt; :global(svg) &#123; display: block; width: 100%; height: auto; &#125;</code
+			></pre>
+		<h3>Plain HTML</h3>
+		<p>
+			Save <a href={asset('robot_01.svg')} download>robot_01.svg</a> beside your HTML file for an autoplaying
+			avatar. For click controls, paste the SVG markup directly into the page.
+		</p>
+		<pre><code>&lt;img src="robot_01.svg" width="120" height="120" alt="Robot avatar"&gt;</code
+			></pre>
+		<a href="https://github.com/mbracher/robohash-animated-svg-svelte/tree/HEAD/static">
+			Browse all ten SVG files ↗
+		</a>
+	</section>
+	<section id="origins">
+		<h2>Where the robots came from</h2>
+		<p>
+			Zikri Kader created the robot artwork for <a href="https://github.com/e1ven/Robohash">
+				Robohash
+			</a>. <a href="https://github.com/nimiq/robohash">Nimiq</a> adapted the robots to SVG and
+			documented the process in
+			<a href="https://medium.com/nimiq/devblog-2-identicons-be50dca91d55">
+				a design post about identicons
+			</a>.
+		</p>
+		<p>
+			This Svelte component uses the SVG parts from <a
+				href="https://github.com/elapouya/django-robohash-svg"
+			>
+				django-robohash-svg
+			</a> and adds animation and playback controls.
+		</p>
+		<a href="#generator">Back to the generator ↑</a>
+	</section>
+</main>
 
-<p>
-	<button on:click={() => robot.start()}>Start animation</button>
-	<button on:click={() => robot.stop()}>Stop animation</button>
-</p>
-
-<p>
-	<label>
-		Enter any text to change the robot
-		<textarea
-			maxlength="4096"
-			bind:value={any_text}
-			on:input={() => (previewAutoplay = previewRunning)}></textarea>
-	</label>
-</p>
-
-<p>
-	<strong>Click any robot</strong> to start or stop its animation. Each robot works independently.
-</p>
-<button type="button" on:click={toggleAll}>
-	{allRunning ? 'Stop all robots' : 'Start all robots'}
-</button>
-<div>
-	{#each variantRunning.keys() as i (i)}
-		<RobohashAnimatedSvg
-			width={200}
-			height={200}
-			index={i}
-			controlId="variant_{i}"
-			clickable
-			startOnLoad
-			bind:this={variants[i]}
-			on:beginEvent={() => (variantRunning[i] = true)}
-			on:endEvent={() => (variantRunning[i] = false)}
-		/>
-	{/each}
-</div>
-<div>
-	{#each sampleRunning.keys() as i (i)}
-		<RobohashAnimatedSvg
-			width={100}
-			height={100}
-			value={i.toString()}
-			clickable
-			controlId="sample_{i}"
-			bind:this={samples[i]}
-			on:beginEvent={() => (sampleRunning[i] = true)}
-			on:endEvent={() => (sampleRunning[i] = false)}
-		/>
-	{/each}
-</div>
+<style>
+	:global(body) {
+		margin: 0;
+		background: #faf9f4;
+		color: #19191c;
+		font:
+			16px/1.5 'Helvetica Neue',
+			Arial,
+			sans-serif;
+	}
+	* {
+		box-sizing: border-box;
+	}
+	header,
+	main {
+		width: min(1120px, 90%);
+		margin: auto;
+	}
+	header,
+	nav,
+	.row,
+	.field,
+	.controls,
+	.brand,
+	button,
+	.outline,
+	.status {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	header,
+	.row {
+		justify-content: space-between;
+	}
+	header {
+		height: 88px;
+		border-bottom: 1px solid;
+	}
+	nav {
+		gap: 32px;
+		font-size: 15px;
+		font-weight: 500;
+	}
+	a {
+		color: inherit;
+		text-underline-offset: 4px;
+	}
+	header a {
+		text-decoration: none;
+	}
+	a:hover,
+	summary:hover {
+		color: #6341c7;
+	}
+	.brand {
+		font-size: 26px;
+		font-weight: 750;
+		letter-spacing: -1.3px;
+	}
+	button,
+	.outline {
+		cursor: pointer;
+		justify-content: center;
+		color: inherit;
+		background: transparent;
+		font-family: inherit;
+		font-weight: 600;
+		font-size: 15px;
+		border: 1.5px solid;
+		border-radius: 10px;
+		padding: 0 18px;
+		min-height: 44px;
+	}
+	button:hover,
+	.outline:hover {
+		background: #e5ddff;
+		color: #19191c;
+	}
+	section {
+		padding: 52px 0;
+		border-bottom: 1px solid;
+	}
+	#generator {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 6%;
+		align-items: center;
+		padding: 64px 0;
+	}
+	h1,
+	h2,
+	h3,
+	p {
+		margin: 0;
+	}
+	h1 {
+		font-size: clamp(54px, 6.45vw, 82px);
+		letter-spacing: -0.045em;
+		line-height: 0.98;
+		font-weight: 750;
+	}
+	em {
+		font-style: normal;
+		color: #7051cf;
+	}
+	p {
+		color: #515155;
+		max-width: 74ch;
+		margin: 12px 0 20px;
+		font-size: 17px;
+		line-height: 1.6;
+	}
+	.intro p {
+		max-width: 445px;
+		margin: 22px 0 30px;
+		font-size: 19px;
+	}
+	label {
+		font-weight: 600;
+		font-size: 15px;
+	}
+	.field {
+		background: white;
+		border: 1.5px solid;
+		border-radius: 13px;
+		padding: 6px;
+		margin: 8px 0 16px;
+		max-width: 470px;
+	}
+	.field button,
+	pre {
+		background: #1b1b20;
+		color: white;
+		border: 0;
+	}
+	.field button:hover {
+		background: #6442bf;
+	}
+	textarea {
+		width: 100%;
+		min-width: 0;
+		resize: none;
+		font: 18px/26px monospace;
+		border: none;
+		padding: 6px 10px;
+	}
+	.controls {
+		flex-wrap: wrap;
+	}
+	.controls button {
+		border-color: transparent;
+		color: #57575e;
+	}
+	.controls .primary {
+		background: #c2b1ff;
+		border-color: #19191c;
+		color: #19191c;
+	}
+	.stage,
+	.tile {
+		position: relative;
+		overflow: hidden;
+		border: 1.5px solid;
+		border-radius: 20px;
+	}
+	.stage {
+		background:
+			radial-gradient(#ac9dd5 1px, transparent 1.2px) center/18px 18px,
+			#dcd4fa;
+		box-shadow: 4px 5px;
+	}
+	.portrait,
+	.tile {
+		padding: 0;
+		width: 100%;
+	}
+	.portrait,
+	.portrait:hover {
+		border: none;
+		background: none;
+	}
+	.portrait:focus-visible {
+		outline-offset: -6px;
+	}
+	.status,
+	.tile span {
+		position: absolute;
+		top: 16px;
+		left: 16px;
+		font: 600 12px monospace;
+		pointer-events: none;
+	}
+	.status {
+		background: #faf9f4;
+		border: 1px solid;
+		padding: 7px 11px;
+		border-radius: 24px;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		gap: 7px;
+	}
+	.status:before {
+		content: '';
+		background: #ccc;
+		border: 1px solid;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+	}
+	.live:before {
+		background: #63dd87;
+	}
+	button :global(svg[id]) {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	h2 {
+		font-size: clamp(32px, 3.8vw, 46px);
+		letter-spacing: -0.055em;
+		line-height: 1.1;
+	}
+	h3 {
+		font-size: 24px;
+		letter-spacing: -0.04em;
+		margin-top: 30px;
+	}
+	.row {
+		margin-bottom: 26px;
+	}
+	.row p {
+		margin: 8px 0 0;
+	}
+	.presets,
+	.samples,
+	.steps {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 16px;
+	}
+	.tile {
+		border-radius: 14px;
+		background: #d7e9ff;
+	}
+	.tile:nth-child(5n + 2) {
+		background: #ffdfbd;
+	}
+	.tile:nth-child(5n + 3) {
+		background: #d6eed9;
+	}
+	.tile:nth-child(5n + 4) {
+		background: #fcdae6;
+	}
+	.tile:nth-child(5n) {
+		background: #faedac;
+	}
+	.tile:hover {
+		box-shadow: 3px 4px;
+	}
+	.tile span {
+		top: 10px;
+		left: 10px;
+	}
+	.samples {
+		grid-template-columns: repeat(10, 1fr);
+		gap: 8px;
+	}
+	.samples span {
+		font-size: 10px;
+		top: 5px;
+		left: 5px;
+	}
+	summary {
+		cursor: pointer;
+		padding: 24px 0 4px;
+		font-weight: bold;
+	}
+	.steps {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 4%;
+		margin-top: 32px;
+	}
+	b {
+		font: bold 18px monospace;
+		color: #6341c7;
+	}
+	article h3 {
+		margin-top: 8px;
+	}
+	pre {
+		padding: 18px;
+		border-radius: 10px;
+		overflow: auto;
+	}
+	code {
+		font-size: 15px;
+	}
+	#origins {
+		border: 0;
+	}
+	@media (max-width: 900px) {
+		#generator {
+			gap: 24px;
+		}
+		.controls button {
+			padding: 0 8px;
+			font-size: 14px;
+		}
+		nav {
+			gap: 16px;
+		}
+		.samples {
+			grid-template-columns: repeat(5, 1fr);
+		}
+	}
+	@media (max-width: 760px) {
+		header {
+			height: auto;
+			flex-wrap: wrap;
+			padding: 16px 0;
+		}
+		nav {
+			order: 3;
+			justify-content: space-between;
+			width: 100%;
+			font-size: 14px;
+			gap: 4px;
+		}
+		#generator,
+		.steps {
+			grid-template-columns: 1fr;
+			gap: 24px;
+		}
+		section,
+		#generator {
+			padding: 32px 0;
+		}
+		.intro p {
+			font-size: 17px;
+			margin: 14px 0;
+		}
+		.stage,
+		.field {
+			max-width: 470px;
+			width: 100%;
+		}
+		.row {
+			align-items: flex-start;
+			flex-direction: column;
+		}
+		.presets {
+			grid-template-columns: repeat(2, 1fr);
+			gap: 10px;
+		}
+		.samples {
+			grid-template-columns: repeat(3, 1fr);
+		}
+		.controls {
+			gap: 2px;
+		}
+		.controls button {
+			font-size: 13px;
+		}
+	}
+</style>

@@ -19,21 +19,33 @@ try {
 			await page.goto('/', { waitUntil: 'networkidle' });
 			const running = async (id, active) =>
 				page.locator('#' + id + '_stop').waitFor({ state: active ? 'visible' : 'hidden' });
-			await running('preview', true);
+			const checkPreview = async (active) => {
+				await running('preview', active);
+				await page
+					.locator('.controls .primary')
+					.filter({
+						hasText: active ? 'Stop animation' : 'Start animation'
+					})
+					.waitFor();
+			};
+			await checkPreview(true);
 			await page.getByRole('button', { name: 'Stop animation' }).click();
-			await running('preview', false);
+			await checkPreview(false);
+			await page.getByRole('button', { name: 'Shuffle' }).click();
+			assert.match(await page.locator('textarea').inputValue(), /^robot-/);
+			await checkPreview(false);
 			await page.locator('textarea').fill('hello');
 			await page.locator('#preview[color="#f6921e"]').waitFor();
-			await running('preview', false);
+			await checkPreview(false);
 			const start = page.getByRole('button', { name: 'Start animation' });
 			await start.click();
-			await running('preview', true);
+			await checkPreview(true);
 			const head = page.locator('#preview animateTransform').first();
 			const time = await head.evaluate((el) => el.getStartTime());
 			await start.click();
 			assert.equal(await head.evaluate((el) => el.getStartTime()), time);
 			await page.locator('#preview').click();
-			await running('preview', false);
+			await checkPreview(false);
 			for (let i = 0; i < 10; i++) {
 				const id = 'variant_' + i;
 				await running(id, true);
@@ -42,12 +54,12 @@ try {
 				await page.locator('#' + id).click();
 				await running(id, true);
 			}
-			await running('preview', false);
+			await checkPreview(false);
 			await page.getByRole('button', { name: 'Start all robots' }).click();
 			await running('sample_99', true);
 			await page.getByRole('button', { name: 'Stop all robots' }).click();
 			await running('sample_99', false);
-			await running('preview', false);
+			await checkPreview(false);
 			assert.deepEqual(errors, []);
 			// Firefox freezes the entire SMIL clock when JavaScript is disabled globally.
 			// Block page scripts with CSP there and disable JavaScript entirely elsewhere.
