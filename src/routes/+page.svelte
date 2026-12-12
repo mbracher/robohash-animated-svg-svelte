@@ -1,49 +1,54 @@
-<script  lang="ts">
-    import ForkMe from "../component/ForkMe.svelte"
-	import RobohashAnimatedSvg from "$lib/RobohashAnimatedSvg.svelte";
+<script lang="ts">
+    import ForkMe from "../component/ForkMe.svelte";
+    import RobohashAnimatedSvg from "$lib/RobohashAnimatedSvg.svelte";
 
-    let robot1: RobohashAnimatedSvg;
-    let any_text: string;
+    let robot: RobohashAnimatedSvg;
+    let any_text = '';
+    const variants: RobohashAnimatedSvg[] = [];
+    const samples: RobohashAnimatedSvg[] = [];
+    let previewRunning = true;
+    let previewAutoplay = true;
+    let variantRunning = Array<boolean>(10).fill(true);
+    let sampleRunning = Array<boolean>(100).fill(false);
+    $: allRunning = previewRunning && variantRunning.every(Boolean) && sampleRunning.every(Boolean);
 
-    let indexed_robots: Array<RobohashAnimatedSvg> = [];
-    let small_robots: Array<RobohashAnimatedSvg> = [];
+    function toggleAll() {
+        const action = allRunning ? 'stop' : 'start';
+        for (const avatar of [robot, ...variants, ...samples]) avatar[action]();
+    }
 </script>
+
 <ForkMe repo="mbracher/robohash-animated-svg-svelte" />
 
-<h1>Welcome to Robohash-animated-svg-svelte</h1>
+<h1>Robohash animated SVG</h1>
+<p>Click the large robot or use the buttons below to control its animation.</p>
 
-<RobohashAnimatedSvg bind:this={robot1} width={500} height={500} value={any_text}/>
+<RobohashAnimatedSvg width={500} height={500} value={any_text} controlId="preview" clickable
+    startOnLoad={previewAutoplay} bind:this={robot}
+    on:beginEvent={() => previewRunning = true} on:endEvent={() => previewRunning = false} />
 
 <p>
-<!-- TODO: enable/disable the right button depending on the state of the animation -->
-<button on:click={() => robot1.start()}>start animation</button>
-<button on:click={() => robot1.stop()}>stop animation</button>
+    <button on:click={() => robot.start()}>Start animation</button>
+    <button on:click={() => robot.stop()}>Stop animation</button>
 </p>
 
 <p>
-    <textarea bind:value={any_text} placeholder="Enter any text to change the robot"></textarea>
+    <label>Enter any text to change the robot
+        <textarea bind:value={any_text} on:input={() => previewAutoplay = previewRunning}></textarea>
+    </label>
 </p>
 
+<p><strong>Click any robot</strong> to start or stop its animation. Each robot works independently.</p>
+<button type="button" on:click={toggleAll}>{allRunning ? 'Stop all robots' : 'Start all robots'}</button>
 <div>
-    {#each Array(10) as _, i}
-        <div on:click={() => indexed_robots[i].toggle()} class="middle-robot">
-            <RobohashAnimatedSvg width={200} height={200} index={i} startOnLoad bind:this={indexed_robots[i]} />
-        </div>
+    {#each variantRunning as _, i}
+        <RobohashAnimatedSvg width={200} height={200} index={i} controlId="variant_{i}" clickable startOnLoad
+            bind:this={variants[i]} on:beginEvent={() => variantRunning[i] = true} on:endEvent={() => variantRunning[i] = false} />
     {/each}
 </div>
-<div style="float:right">
-    {#each Array(100) as _, i}
-        <div on:click={() => small_robots[i].toggle()} class="small-robot">
-            <RobohashAnimatedSvg width={100} height={100} value={i.toString()} bind:this={small_robots[i]}/>
-        </div>
+<div>
+    {#each sampleRunning as _, i}
+        <RobohashAnimatedSvg width={100} height={100} value={i.toString()} clickable controlId="sample_{i}"
+            bind:this={samples[i]} on:beginEvent={() => sampleRunning[i] = true} on:endEvent={() => sampleRunning[i] = false} />
     {/each}
- </div>
-
- <style>
-    .middle-robot {
-        float: left
-    }
-    .small-robot {
-        float: left
-    }
- </style>
+</div>

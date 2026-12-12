@@ -1,36 +1,57 @@
-# Robohash Animated SVG in svelte
+# Robohash animated SVG for Svelte
 
-Construct robot avatar scalable vector image from any text. Construction can be done in the browser. Make the robots come alive by starting the SVG animations.
+Generate a robot avatar from any text. The same text selects the same parts and color. All ten eye, mouth and accessory designs animate using SVG SMIL. The SVG handles movement, timing, repetition and optional click controls without scripts or CSS animations.
 
-![animated svg image](robot.svg)
+![Animated gray robot](robot.svg)
 
-Visit [this demo site](https://robohash-animated-svg-svelte.vercel.app/) to see a working demo for controlling the animations and changing the robots.
+[Demo](https://robohash-animated-svg-svelte.vercel.app/) · [Standalone SVG examples](static/)
 
-## WIP
-- [ ] Make animations for all the robots. Currently only for one variant of the eyes we have an animation
-- [ ] Look into SSR where the robot could be rendered on the server
-- [ ] Learn more svelte and refactor to be more idomatic svelte
+## Svelte
 
-## Install
 ```bash
 npm install -D robohash-animated-svg-svelte
 ```
 
-## Usage (Svelte)
+This example connects a robot to a server-sent event stream. Replace `/events` and the event names with your application's endpoint and events.
+
 ```svelte
-<script  lang="ts">
+<script lang="ts">
+  import { onMount } from "svelte";
   import { RobohashAnimatedSvg } from "robohash-animated-svg-svelte";
 
   let robot: RobohashAnimatedSvg;
+
+  onMount(() => {
+    const events = new EventSource("/events");
+    events.addEventListener("busy", () => robot.start());
+    events.addEventListener("idle", () => robot.stop());
+    return () => events.close();
+  });
 </script>
 
-<RobohashAnimatedSvg bind:this={robot} width={500} height={500} value="VCpL+ttOxnunjiptuA5AB+JjFYcAFOMOVPuVLt/HE2Q="/>
-
-<button on:click={() => robot.start()}>start animation</button>
-<button on:click={() => robot.stop()}>stop animation</button>
+<RobohashAnimatedSvg bind:this={robot} controlId="worker" value="worker-01" />
+<button on:click={() => robot.toggle()}>Toggle animation</button>
 ```
 
-Any text in the value property will be hashed and from the hash we construct a robot. We construct the same robot as Robohash does.
+The component starts idle. Set `startOnLoad` to play immediately or `clickable` to let a click on the robot toggle playback. Repeated starts leave a running animation alone. Stopping returns the robot to its resting pose.
+
+Use a unique, stable `controlId` for each server-rendered robot. Use letters, digits and underscores, starting with a letter or underscore. Client-only instances can use the generated ID. To preview a specific set of parts, omit `value` and set `index` from 0 to 9.
+
+## Plain HTML
+
+Copy [robot_01.svg](static/robot_01.svg) or another numbered file into your page as inline SVG. The files autoplay and support click controls even with JavaScript disabled. To start idle, remove the `0s;` prefix from every `begin` attribute. If you reuse a file on the same page, replace every occurrence of its ID prefix (such as `robot_01`) in each copy with a unique prefix.
+
+The host can dispatch events directly on the inline SVG from any backend event handler.
+
+```js
+const robot = document.getElementById("robot_01");
+robot.dispatchEvent(new Event("robotstart"));
+
+// When the work finishes
+robot.dispatchEvent(new Event("robotstop"));
+```
+
+For autoplay alone, use `<img src="/robot_01.svg" alt="Robot">`. An image element isolates its SVG, so the page cannot send events to the robot inside it.
 
 ## References
 [Robohash](https://robohash.org/) robots created by Zikri Kader
