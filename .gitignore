@@ -8,3 +8,12 @@ node_modules
 !.env.example
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Local animation experiments
+/static/chatgpt.svg
+/static/eyes_03.keyshape
+/static/eyes_03.svg
+/static/eyes_03_ani.svg
+/static/eyes_03_m.svg
+/static/robot.svg
+/test.html

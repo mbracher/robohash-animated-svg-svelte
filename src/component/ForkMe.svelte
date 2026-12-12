@@ -5,7 +5,7 @@
   <a class="github-fork-ribbon right-top" href={`https://github.com/${repo}`} data-ribbon="Fork me on GitHub" title="Fork me on GitHub">Fork me on GitHub</a>
 
   
-  <style>
+<style>
 /*!
  * "Fork me on GitHub" CSS ribbon v0.2.3 | MIT License
  * https://github.com/simonwhitaker/github-fork-ribbon-css
@@ -130,5 +130,5 @@
   -o-transform: rotate(-45deg);
   transform: rotate(-45deg);
 }
-  </style>
+</style>
   
