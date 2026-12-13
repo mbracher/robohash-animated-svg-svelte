@@ -43,15 +43,41 @@ test('invalid indexes use the fallback and malformed IDs are rejected', () => {
 	for (const controlId of ['bad-id', '', null, 42, ['valid']])
 		assert.throws(() => svg({ controlId }), /controlId/);
 });
-test('all ten variants use isolated SMIL timing', () => {
-	for (let index = 0; index < 10; index++) {
-		const html = svg({ index, clickable: true, startOnLoad: true });
-		const animations = html.match(/<(?:animateTransform|animate|set)\b[^>]*>/g);
-		assert.ok(animations.length >= 7);
-		for (const tag of animations) {
-			assert.ok(tag.includes('begin="0s;preview.robotstart;preview_play.click"'));
-			assert.ok(tag.includes('end="preview.robotstop;preview_stop.click"'));
-			assert.ok(tag.includes('restart="whenNotActive"'));
+for (const kind of ['robot', 'knight'])
+	test(`all ten ${kind} variants use isolated SMIL timing`, () => {
+		for (let index = 0; index < 10; index++) {
+			const html = svg({ kind, index, clickable: true, startOnLoad: true });
+			const animations = html.match(/<(?:animateTransform|animate|set)\b[^>]*>/g);
+			assert.ok(animations.length >= 7);
+			for (const tag of animations) {
+				assert.ok(tag.includes('begin="0s;preview.robotstart;preview_play.click"'));
+				assert.ok(tag.includes('end="preview.robotstop;preview_stop.click"'));
+				assert.ok(tag.includes('restart="whenNotActive"'));
+			}
 		}
+	});
+
+test('knights hash text independently of presets and never embed the text', () => {
+	const kind = 'knight';
+	const value = '<script>alert(1)</script>';
+	const knight = svg({ kind, value });
+	assert.match(knight, /knight_head/);
+	assert.doesNotMatch(knight, /<script>/);
+	assert.equal(knight, svg({ kind, value, index: 4 }));
+	assert.notEqual(knight, svg({ kind, value: 'hello' }));
+	assert.equal(svg({ kind, index: 10 }), svg({ kind }));
+	assert.equal(new Set(Array.from({ length: 10 }, (_, index) => svg({ kind, index }))).size, 10);
+});
+
+test('each knight preset has distinct geometry even without colors', () => {
+	const presets = Array.from({ length: 10 }, (_, index) => svg({ kind: 'knight', index }));
+	const groups = ['shoulders', 'breastplate', 'badge', 'plume', 'helmet', 'visor'];
+	for (const group of groups) {
+		const geometry = presets.map((html) => {
+			const section = html.split(`class="knight_${group}"`)[1].split('class="knight_')[0];
+			return Array.from(section.matchAll(/ d="([^"]+)"/g), (match) => match[1]).join('');
+		});
+		assert.ok(geometry.every(Boolean), group);
+		assert.equal(new Set(geometry).size, 10, group);
 	}
 });

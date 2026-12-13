@@ -1,28 +1,6 @@
 import hash from 'js-sha512';
 
-export function robotTiming(controlId: string, startOnLoad: boolean, clickable: boolean) {
-	if (typeof controlId !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(controlId)) {
-		throw new Error(
-			'Use a unique SVG controlId with letters, digits and underscores, starting with a letter or underscore.'
-		);
-	}
-	const begin =
-		(startOnLoad ? '0s;' : '') +
-		controlId +
-		'.robotstart' +
-		(clickable ? ';' + controlId + '_play.click' : '');
-	const end = controlId + '.robotstop' + (clickable ? ';' + controlId + '_stop.click' : '');
-
-	return { begin, end };
-}
-
-// Apply the same SVG event references to the selected parts at render time.
-function withTiming(part: string, begin: string, end: string) {
-	return part.replace(
-		/<animate(Transform)? /g,
-		`<animate$1 begin="${begin}" end="${end}" restart="whenNotActive" `
-	);
-}
+import { withTiming } from './timing.js';
 
 const color = [
 	'#27a8e0', //blue

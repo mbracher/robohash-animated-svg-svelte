@@ -6,6 +6,17 @@
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
 	let seed = 'hello';
+	const kinds = ['robot', 'knight'] as const;
+	let kind: (typeof kinds)[number] = 'robot';
+	let variantAutoplay = Array<boolean>(10).fill(true);
+	let sampleAutoplay = Array<boolean>(100).fill(false);
+	function selectKind(next: typeof kind) {
+		if (next === kind) return;
+		previewAutoplay = previewRunning;
+		variantAutoplay = [...variantRunning];
+		sampleAutoplay = [...sampleRunning];
+		kind = next;
+	}
 	const variants: Robot[] = [];
 	const samples: Robot[] = [];
 	let previewRunning = true;
@@ -31,15 +42,15 @@
 
 	function shuffle() {
 		previewAutoplay = previewRunning;
-		seed = 'robot-' + Math.random().toString(36).slice(2, 8);
+		seed = kind + '-' + Math.random().toString(36).slice(2, 8);
 	}
 </script>
 
 <svelte:head>
-	<title>Robohash | Animated SVG robot avatars</title>
+	<title>Robohash | Animated SVG robot and knight avatars</title>
 	<meta
 		name="description"
-		content="Turn text into a repeatable animated robot avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
+		content="Turn text into a repeatable animated robot or knight avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
 	/>
 </svelte:head>
 
@@ -74,10 +85,10 @@
 <main>
 	<section id="generator">
 		<div class="intro">
-			<h1>Turn text into<br />a <em>robot.</em></h1>
+			<h1>Turn text into<br />a <em>{kind}.</em></h1>
 			<p>
 				Type any text to create an animated SVG avatar right in your browser. The same text always
-				gives you the same robot. No backend required.
+				gives you the same {kind}. No backend required.
 			</p>
 			<p class="versions">
 				<a href="#usage">Use with Svelte</a> or
@@ -85,6 +96,13 @@
 					try vanilla JavaScript / TypeScript
 				</a>.
 			</p>
+			<div class="kinds" role="group" aria-label="Avatar style">
+				{#each kinds as option (option)}
+					<button aria-pressed={kind === option} on:click={() => selectKind(option)}>
+						{option === 'robot' ? 'Robots' : 'Knights'}
+					</button>
+				{/each}
+			</div>
 			<label for="seed">Your text</label>
 			<div class="field">
 				<textarea
@@ -130,6 +148,7 @@
 				on:click|self={() => robot.toggle()}
 			>
 				<RobohashAnimatedSvg
+					{kind}
 					width={500}
 					height={500}
 					value={seed}
@@ -146,11 +165,12 @@
 	<section id="gallery">
 		<div class="row">
 			<div>
-				<h2>Robot gallery</h2>
-				<p>Click any robot to start or stop its animation.</p>
+				<h2>{kind === 'robot' ? 'Robot' : 'Knight'} gallery</h2>
+				<p>Click any {kind} to start or stop its animation.</p>
 			</div>
 			<button class="outline" on:click={toggleAll}>
-				{allRunning ? 'Stop all robots' : 'Start all robots'}
+				{allRunning ? 'Stop all' : 'Start all'}
+				{kind}s
 			</button>
 		</div>
 		<div class="presets">
@@ -162,12 +182,13 @@
 					on:click|self={() => variants[i].toggle()}
 				>
 					<span>#{String(i + 1).padStart(2, '0')}</span><RobohashAnimatedSvg
+						{kind}
 						width={200}
 						height={200}
 						index={i}
 						controlId="variant_{i}"
 						clickable
-						startOnLoad
+						startOnLoad={variantAutoplay[i]}
 						bind:this={variants[i]}
 						on:beginEvent={() => (variantRunning[i] = true)}
 						on:endEvent={() => (variantRunning[i] = false)}
@@ -176,22 +197,24 @@
 			{/each}
 		</div>
 		<details bind:this={more}>
-			<summary>Explore 100 more robots</summary>
-			<p>These robots use the numbers 0 through 99 as text. Try one in the generator above.</p>
+			<summary>Explore 100 more {kind}s</summary>
+			<p>These {kind}s use the numbers 0 through 99 as text. Try one in the generator above.</p>
 			<div class="samples">
 				{#each sampleRunning.keys() as i (i)}
 					<button
 						class="tile"
-						aria-label="Toggle robot {i}"
+						aria-label="Toggle {kind} {i}"
 						aria-pressed={sampleRunning[i]}
 						on:click|self={() => samples[i].toggle()}
 					>
 						<span>{i}</span><RobohashAnimatedSvg
+							{kind}
 							width={100}
 							height={100}
 							value={i.toString()}
 							clickable
 							controlId="sample_{i}"
+							startOnLoad={sampleAutoplay[i]}
 							bind:this={samples[i]}
 							on:beginEvent={() => (sampleRunning[i] = true)}
 							on:endEvent={() => (sampleRunning[i] = false)}
@@ -214,19 +237,20 @@
 			</article>
 			<article>
 				<b>02</b>
-				<h3>Assemble the robot</h3>
+				<h3>Assemble the {kind}</h3>
 				<p>
-					Different sections of the hash pick a color, body, face, eyes, mouth and accessory. Your
-					browser assembles and renders the robot from bundled SVG parts without contacting
-					robohash.org.
+					Different sections of the hash pick {kind === 'robot'
+						? 'a color, body, face, eyes, mouth and accessory'
+						: 'a helmet, metal finish, plume, visor and badge'}. Your browser assembles and renders
+					the {kind} from bundled SVG parts without contacting robohash.org.
 				</p>
 			</article>
 			<article>
 				<b>03</b>
 				<h3>Bring it to life</h3>
 				<p>
-					SVG’s built-in animation system (SMIL) moves the head, eyes, mouth and accessories. Click
-					the robot to toggle motion or let your app control it.
+					SVG’s built-in animation system (SMIL) moves the head, eyes and accessories. Click the {kind}
+					to toggle motion or let your app control it.
 				</p>
 			</article>
 		</div>
@@ -236,7 +260,7 @@
 		<h3>Svelte 5</h3>
 		<p>
 			Install the package and pass a stable user ID as <code>value</code> for a profile avatar. Give
-			each robot a unique <code>controlId</code> when rendering on the server.
+			each avatar a unique <code>controlId</code> when rendering on the server.
 		</p>
 		<pre><code>npm install robohash-animated-svg-svelte</code></pre>
 		<pre><code
@@ -244,7 +268,7 @@
   import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
 \x3c/script>
 
-<RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad clickable />`}</code
+<RobohashAnimatedSvg kind="${kind}" value="hello" controlId="profile" startOnLoad clickable />`}</code
 			></pre>
 		<p>
 			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
@@ -254,7 +278,7 @@
 				See the event stream example ↗
 			</a>
 		</p>
-		<h3>One robot, any size</h3>
+		<h3>One avatar, any size</h3>
 		<p>
 			Resize this window to see the preview scale. The browser draws the same SVG at any size, from
 			a small chat avatar to a full-page illustration. It stays sharp without fetching a new image.
@@ -281,7 +305,7 @@
 				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
 for (const value of ['Ada', 'Lin', 'Sam']) {
-  createRobot(document.body, { value, width: 96, height: 96, clickable: true });
+  createRobot(document.body, { kind: "${kind}", value, width: 96, height: 96, clickable: true });
 }`}</code
 			></pre>
 		<p>
@@ -478,6 +502,24 @@ for (const value of ['Ada', 'Lin', 'Sam']) {
 		font: 18px/26px monospace;
 		border: none;
 		padding: 6px 10px;
+	}
+	.kinds {
+		display: inline-flex;
+		margin-bottom: 16px;
+		padding: 3px;
+		border: 1.5px solid;
+		border-radius: 13px;
+	}
+	.kinds button {
+		border: none;
+		min-height: 36px;
+	}
+	.kinds button[aria-pressed='true'] {
+		background: #19191c;
+		color: white;
+	}
+	label {
+		display: block;
 	}
 	.controls {
 		flex-wrap: wrap;

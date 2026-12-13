@@ -6,8 +6,10 @@
 </script>
 
 <script lang="ts">
-	import { robotArtwork, robotTiming } from './robot.js';
+	import { avatarTiming } from './timing.js';
+	import { avatarArtwork, type AvatarKind } from './avatar.js';
 
+	export let kind: AvatarKind = 'robot';
 	export let width = 300;
 	export let height = 300;
 	export let value = '';
@@ -33,8 +35,8 @@
 		else start();
 	}
 
-	$: timing = robotTiming(controlId, startOnLoad, clickable);
-	$: artwork = robotArtwork(value, index, timing.begin, timing.end);
+	$: timing = avatarTiming(controlId, startOnLoad, clickable);
+	$: artwork = avatarArtwork(kind, value, index, timing.begin, timing.end);
 </script>
 
 <svg
