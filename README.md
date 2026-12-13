@@ -1,14 +1,16 @@
-# Robohash animated SVG for Svelte
+# Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated robot, knight or Market Maker avatar. The same text and avatar style always produce the same result. Use the [Svelte component](#svelte) or generate the same avatars with [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript) without installing Svelte.
+Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Choose a knight or Market Maker with `kind`. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
-**One robot, any size.** The browser draws the robot as a vector graphic. The same SVG stays sharp from a 32 px chat avatar to a full-page illustration. Resizing it requires no new image request.
+![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg)
 
-**No backend required.** The browser can generate and animate the entire robot on a static site. It hashes the text, assembles the SVG from parts bundled with the generator, and renders the avatar locally. The generator never sends the text to an image service.
+[Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Compare styles in vanilla JavaScript](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse the ten standalone robot SVGs](static/)
 
-![Blue robot](static/robot_01.svg) ![Orange robot](static/robot_05.svg) ![Purple robot](static/robot_07.svg)
+**Pure SVG animation (SMIL).** JavaScript builds the avatar from your text. The SVG defines every movement, its timing and repetition using SMIL (Synchronized Multimedia Integration Language). No JavaScript animation loop, CSS animations or additional animation libraries are required. Inline SVG handles autoplay and clicks directly. Your app can also start and stop playback.
 
-[Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Try the vanilla demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse all ten SVGs](static/)
+**One avatar, any size.** The same SVG stays sharp from a 32 px chat avatar to a full-page illustration. Resizing it requires no new image request.
+
+**No backend required.** The browser hashes the text, assembles the SVG from bundled parts and renders it locally. Both demos work on a static site without sending your text to an image service.
 
 ## Svelte
 
@@ -33,25 +35,27 @@ Paste this into a Svelte component. Type in the field to change the robot, then 
 
 For a profile avatar, use a stable account ID as `value` so the robot stays the same when the user changes their display name.
 
-### Market Makers
+### Choose a style
 
-Use `kind="market-maker"` in Svelte or `createRobot(target, { kind: 'market-maker', value: 'hello' })` in JavaScript. The text determines the jacket pattern, colors, badge, hairstyle and accessories. The trader nods, blinks and moves their mouth. The ten presets show nine frame styles and one trader without glasses.
+Omit `kind` for the default robot. Both APIs support the same three styles and playback controls.
 
-Both APIs also accept `avatarStyle` as an alias. When both are provided, `kind` takes precedence.
-
-### Animated knights
-
-Set `kind="knight"` for a knight with a swaying plume, blinking eyes and a moving visor. The same playback controls work for all three styles. Leave `value` empty and choose an `index` from 0 to 9 to preview the ten armor sets. With text, the generator mixes helmets, shoulder pieces, breastplates, crests, badges, metals and colors. Each helmet keeps its matching visor.
+| `kind`            | What changes with the text                                   | Animation                                 |
+| ----------------- | ------------------------------------------------------------ | ----------------------------------------- |
+| `robot` (default) | Color, body, face, eyes, mouth and accessory                 | Head, eyes, mouth and accessories move    |
+| `knight`          | Armor, helmet with a matching visor, crest, badge and colors | Plume sways, eyes blink and visor moves   |
+| `market-maker`    | Jacket pattern, colors, hairstyle, glasses and floor badge   | Trader nods, blinks and moves their mouth |
 
 ```svelte
-<RobohashAnimatedSvg kind="knight" value="hello" controlId="knight" startOnLoad clickable />
+<RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
+<RobohashAnimatedSvg kind="knight" value="hello" controlId="guard" startOnLoad />
+<RobohashAnimatedSvg kind="market-maker" value="hello" controlId="trader" startOnLoad />
 ```
 
-With the vanilla JavaScript import, use `createRobot(target, { kind: 'knight', value: 'hello', startOnLoad: true })`.
+To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. The ten Market Maker presets show nine frame styles and one trader without glasses.
 
 ### Resize with the layout
 
-The default 300 × 300 pixels are just a starting size. To make the robot fill the available width, wrap it in a container and let CSS preserve its square proportions. Try resizing the browser window in the [live demo](https://robohash-animated-svg-svelte.vercel.app/).
+The default 300 × 300 pixels are just a starting size. To make the avatar fill the available width, wrap it in a container and let CSS preserve its square proportions. Try resizing the browser window in the [live demo](https://robohash-animated-svg-svelte.vercel.app/).
 
 ```svelte
 <div class="avatar">
@@ -71,6 +75,8 @@ For a specific size, pass matching props such as `width={48} height={48}`.
 
 ### Props
 
+These props also work as options for `createRobot()`. Both APIs accept `avatarStyle` as an alias for `kind`. If you supply both, `kind` wins.
+
 | Prop          | Default   | What it does                                                                                                           |
 | ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`      | Selects the avatar from text. Case and whitespace matter.                                                              |
@@ -78,11 +84,11 @@ For a specific size, pass matching props such as `width={48} height={48}`.
 | `index`       | `-1`      | Selects a preset from `0` to `9` when `value` is empty. Defaults to a gray robot or the first preset for other styles. |
 | `width`       | `300`     | Sets the SVG width in pixels.                                                                                          |
 | `height`      | `300`     | Sets the SVG height in pixels.                                                                                         |
-| `startOnLoad` | `false`   | Starts the animation as soon as the robot loads.                                                                       |
-| `clickable`   | `false`   | Lets a click on the robot toggle playback.                                                                             |
+| `startOnLoad` | `false`   | Starts the animation as soon as the avatar loads.                                                                      |
+| `clickable`   | `false`   | Lets a click on the avatar toggle playback.                                                                            |
 | `controlId`   | Generated | Sets the SVG element ID used by the animation controls.                                                                |
 
-**Optional server-side rendering:** Give each robot a unique, stable `controlId`, even when two robots share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls and `profile_fabric` for the jacket pattern. Client-only instances can use the generated ID.
+**Optional server-side rendering:** Give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls and `profile_fabric` for the jacket pattern. Client-only instances can use the generated ID.
 
 ### Show when a job is running
 
@@ -113,9 +119,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the three names and control each robot independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the three names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. Both APIs generate the same robot for the same text.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all three styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -124,13 +130,14 @@ import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
 const team = document.querySelector('#team');
 if (team) {
-	for (const value of ['Ada', 'Lin', 'Sam']) {
-		createRobot(team, { value, width: 96, height: 96, clickable: true });
-	}
+	const options = { value: 'hello', width: 96, height: 96, clickable: true };
+	createRobot(team, options);
+	createRobot(team, { ...options, kind: 'knight' });
+	createRobot(team, { ...options, kind: 'market-maker' });
 }
 ```
 
-Each call appends a robot with its own controls. Options match the [Svelte props](#props). TypeScript users can import the `RobotOptions` type from the same entry.
+Each call appends an avatar with independent controls. Options match the [Svelte props](#props). TypeScript users can import the `RobotOptions` type from the same entry.
 
 ### Plain HTML with a browser module
 
@@ -155,11 +162,11 @@ Copy `node_modules/robohash-animated-svg-svelte/dist/vanilla.js` beside your HTM
 </script>
 ```
 
-Use `robot.start()` and `robot.stop()` for explicit playback control. `robot.svg` is the inline SVG element. Call `robot.destroy()` to remove it.
+Call `robot.setValue(text)` to update the artwork while keeping the style and playback state. Use `robot.start()` and `robot.stop()` for explicit playback control. `robot.svg` is the inline SVG element. Call `robot.destroy()` to remove it.
 
-### Fixed images without JavaScript
+### Standalone robot SVGs without JavaScript
 
-If you only need one of the [ten preset images](static/), save [robot_01.svg](static/robot_01.svg) beside your page. An image file always displays the same robot.
+If you only need one of the [ten preset images](static/), save [robot_01.svg](static/robot_01.svg) beside your page. These files contain animated robots only. An `<img>` autoplays the animation. Paste the SVG markup directly into the page for click controls.
 
 ```html
 <img src="robot_01.svg" width="120" height="120" alt="Blue robot avatar" />
@@ -168,16 +175,16 @@ If you only need one of the [ten preset images](static/), save [robot_01.svg](st
 ## How it works
 
 1. **Hash the text.** The generator computes a SHA-512 hash of each nonempty `value`. Try changing `hello` to `Hello` in the demo, then change it back.
-2. **Choose the parts.** Separate sections of the hash select a color, body, face, eyes, mouth and accessory. Each has ten options, so different inputs can sometimes produce the same robot.
-3. **Animate the layers.** SVG’s built-in animation system (SMIL) moves the head, eyes, mouth and accessories. The SVG handles timing and repetition without a JavaScript animation loop or CSS animations.
+2. **Choose the parts.** The selected [style](#choose-a-style) determines which parts are available. Sections of the hash pick the parts and colors. Different inputs can sometimes produce the same avatar.
+3. **Animate the layers.** SMIL elements such as `<animate>` and `<animateTransform>` describe the motion. Their `begin` and `end` attributes connect playback to clicks and app events.
 
 ## Artwork and origins
 
 Zikri Kader created the robots for [Robohash](https://github.com/e1ven/Robohash), the project behind [robohash.org](https://robohash.org/).
 
-[Nimiq](https://github.com/nimiq/robohash) adapted the artwork to SVG and described the process in [a design post about identicons](https://medium.com/nimiq/devblog-2-identicons-be50dca91d55). This component uses SVG parts from [elapouya’s django-robohash-svg](https://github.com/elapouya/django-robohash-svg) and adds animation and playback controls.
+[Nimiq](https://github.com/nimiq/robohash) adapted the artwork to SVG and described the process in [a design post about identicons](https://medium.com/nimiq/devblog-2-identicons-be50dca91d55). The robot style uses SVG parts from [elapouya’s django-robohash-svg](https://github.com/elapouya/django-robohash-svg) and adds animation and playback controls.
 
-The first robot animation was created by hand. The remaining animations were created with ChatGPT Codex using the GPT-6.3 Astra Medium model.
+The first robot animation was created by hand. The remaining robot animations were created with ChatGPT Codex using the GPT-6.3 Astra Medium model.
 
 ## Development
 
@@ -187,6 +194,8 @@ Use Node 24 LTS or Node 22.17+ on the 22.x line. From the repository root, insta
 npm ci
 npm run dev
 ```
+
+Open the local URL printed by Vite for the Svelte demo or append `/vanilla.html` for the standalone demo.
 
 Run the checks and unit tests in a separate terminal.
 

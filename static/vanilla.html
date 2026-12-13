@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Robohash · Vanilla JavaScript</title>
+		<title>Robohash · Animated SVG avatars with vanilla JavaScript</title>
 		<style>
 			* {
 				box-sizing: border-box;
@@ -20,7 +20,7 @@
 				width: min(1020px, 92%);
 				margin: clamp(32px, 8vh, 100px) auto;
 			}
-			header a {
+			a {
 				color: inherit;
 			}
 			header {
@@ -30,7 +30,9 @@
 				border-bottom: 2px solid;
 				padding-bottom: 14px;
 				font: bold 14px monospace;
-				letter-spacing: 0.08em;
+				letter-spacing: 0.04em;
+				flex-wrap: wrap;
+				gap: 8px;
 			}
 			h1 {
 				font-size: clamp(35px, 5vw, 62px);
@@ -47,11 +49,20 @@
 				gap: 22px;
 			}
 			article {
+				min-width: 0;
 				border: 2px solid;
 				background: white;
 				border-radius: 18px;
 				overflow: hidden;
 				box-shadow: 3px 4px #20282b;
+			}
+			main > h2 {
+				margin-top: 24px;
+			}
+			article h2 {
+				font-size: 18px;
+				margin: 0;
+				padding: 12px 16px 0;
 			}
 			.portrait {
 				background: #dcecff;
@@ -115,18 +126,29 @@
 			<header><a href="./">← Svelte demo</a><span>Vanilla JS / TS</span></header>
 			<h1>Type a name. Meet the team.</h1>
 			<p>
-				Edit a name to change its avatar. Alice is a robot, Bob is a knight and Charlie is a Market
-				Maker.
+				Try the same name on all three cards to compare styles. Edit a name to change just that
+				avatar, or stop and restart each animation independently.
 			</p>
 			<div id="team"></div>
 			<template id="card">
 				<article>
 					<div class="portrait"></div>
-					<footer>
-						<input aria-label="Avatar name" spellcheck="false" /><button>Pause</button>
-					</footer>
+					<h2></h2>
+					<footer><input spellcheck="false" /><button>Stop</button></footer>
 				</article>
 			</template>
+			<h2>How it works without Svelte</h2>
+			<p>
+				Omit <code>kind</code> for a robot. Choose <code>knight</code> or
+				<code>market-maker</code> for the other styles. The browser builds each SVG locally from its
+				name and style. Native SVG animation (SMIL) handles movement and timing. The buttons call
+				<code>start()</code> and <code>stop()</code>, and <code>setValue()</code> updates the
+				artwork without changing playback.
+			</p>
+			<a
+				href="https://github.com/mbracher/robohash-animated-svg-svelte#vanilla-javascript-and-typescript"
+				>JavaScript and TypeScript setup ↗</a
+			>
 			<details>
 				<summary>Show JavaScript</summary>
 				<pre><code></code></pre>
@@ -139,25 +161,37 @@
 			const template = document.querySelector('#card');
 			const autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-			for (const name of ['Alice', 'Bob', 'Charlie']) {
+			const avatars = [
+				{ name: 'Alice', label: 'Robot' },
+				{ name: 'Bob', kind: 'knight', label: 'Knight' },
+				{ name: 'Charlie', kind: 'market-maker', label: 'Market Maker' }
+			];
+			for (const { name, kind, label } of avatars) {
 				const card = template.content.firstElementChild.cloneNode(true);
 				team.append(card);
 				const input = card.querySelector('input');
 				const button = card.querySelector('button');
+				card.querySelector('h2').textContent = label;
+				input.setAttribute('aria-label', label + ' name');
 				input.value = name;
-				const robot = createRobot(card.querySelector('.portrait'), {
-					kind: name === 'Bob' ? 'knight' : name === 'Charlie' ? 'market-maker' : 'robot',
+				const avatar = createRobot(card.querySelector('.portrait'), {
+					kind,
 					value: name,
 					startOnLoad: autoplay
 				});
-				input.addEventListener('input', () => robot.setValue(input.value));
+				input.addEventListener('input', () => avatar.setValue(input.value));
 				let playing = autoplay;
-				button.textContent = playing ? 'Pause' : 'Play';
+				function updateButton() {
+					const action = playing ? 'Stop' : 'Start';
+					button.textContent = action;
+					button.setAttribute('aria-label', action + ' ' + label + ' animation');
+				}
+				updateButton();
 				button.addEventListener('click', () => {
 					playing = !playing;
-					if (playing) robot.start();
-					else robot.stop();
-					button.textContent = playing ? 'Pause' : 'Play';
+					if (playing) avatar.start();
+					else avatar.stop();
+					updateButton();
 				});
 			}
 		</script>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="#ff4e39">
+<defs>
+ <pattern id="preview_fabric" width="24" height="24" patternUnits="userSpaceOnUse">
+  <rect width="24" height="24" fill="#ff4e39"/><g fill="#fff4cf"><path d="M12 0l9 12-9 12-9-12z"/></g>
+ </pattern>
+</defs>
+<g class="market_maker" stroke="#201c30" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="#ffc59b">
+ <g class="trading_jacket">
+  <path fill="url(#preview_fabric)" d="M13 305L24 252Q28 232 51 225L118 200H182L249 225Q272 232 276 252L287 305Z"/>
+  <path fill="#201c30" opacity=".21" stroke="none" d="M39 305L59 258L66 305ZM261 305L241 258L234 305Z"/>
+  <path fill="#fffdf3" d="M96 215L117 190H183L204 215L167 305H133Z"/>
+  <path d="M120 166V204L150 226L180 204V166Z"/>
+  <path fill="#201c30" opacity=".24" stroke="none" d="M122 180H178V202Q150 222 122 202Z"/>
+  <path fill="#201c30" d="M135 227H165L156 245L165 305H135L144 245Z"/>
+  <path fill="#fff4cf" stroke="none" d="M143 265L157 253L158 262L142 276ZM140 289L160 273L161 282L139 300Z"/>
+  <path fill="white" d="M117 190L150 225L123 243L105 208ZM183 190L150 225L177 243L195 208Z"/>
+  <path fill="currentColor" d="M112 190L72 216L93 231L77 242L132 305H148ZM188 190L228 216L207 231L223 242L168 305H152Z"/>
+  <path fill="none" d="M61 305L57 262M239 305L243 262"/>
+  <g transform="rotate(6 213 268)">
+   <rect x="181" y="249" width="64" height="42" rx="5" fill="#fffdf3"/>
+   <path d="M184 256H242" stroke-width="7"/>
+   <text x="213" y="284" fill="#201c30" stroke="none" font-family="monospace" font-size="26" text-anchor="middle" font-weight="bold">313</text>
+  </g>
+ </g>
+ <g class="trader_head">
+  <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" values="0 150 190;-4 150 190;0 150 190;3 150 190;0 150 190" dur="5s" repeatCount="indefinite"/>
+  <path fill="#332336" d="M78 85L62 192Q150 223 238 192L222 85Z"/>
+  <path d="M94 118C55 86 56 160 95 150M206 118C245 86 244 160 205 150"/>
+  <path d="M85 102Q85 38 150 38T215 102L208 148Q204 178 165 195Q150 201 135 195Q96 178 92 148Z"/>
+  <path fill="#201c30" opacity=".13" stroke="none" d="M99 81Q92 180 166 193Q150 200 135 193Q98 175 94 148L87 98Z"/>
+  <path fill="#332336" d="M83 131Q51 72 92 43Q116 18 153 28Q219 12 226 85L216 130L203 109Q162 101 139 60Q128 94 93 105Z"/>
+  <path d="M105 105Q116 98 130 105M170 105Q185 97 195 103" fill="none" stroke-width="6"/>
+  <g transform="translate(0 123)">
+   <g fill="#201c30" stroke="none">
+    <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="scale" values="1 1;1 1;1 .08;1 1;1 1" keyTimes="0;.44;.47;.5;1" dur="3.3s" repeatCount="indefinite"/>
+    <ellipse cx="119" rx="5" ry="8"/><ellipse cx="181" rx="5" ry="8"/>
+   </g>
+  </g>
+  <path d="M149 126L141 144L153 146" stroke-width="3" fill="none"/>
+  <path class="trader_mouth" fill="white" d="M128 161Q153 166 173 158Q157 189 128 161Z">
+   <animate begin="0s" end="indefinite" restart="whenNotActive" attributeName="d" values="M128 161Q153 166 173 158Q157 189 128 161Z;M134 161Q150 157 166 160Q152 198 134 161Z;M131 164Q147 181 169 161Q147 181 131 164Z;M141 165Q150 155 159 165Q151 189 141 165Z;M128 161Q153 166 173 158Q157 189 128 161Z;M128 161Q153 166 173 158Q157 189 128 161Z;M141 165Q150 155 159 165Q151 189 141 165Z;M134 161Q150 157 166 160Q152 198 134 161Z;M128 161Q153 166 173 158Q157 189 128 161Z;M128 161Q153 166 173 158Q157 189 128 161Z" keyTimes="0;.05;.09;.13;.18;.28;.32;.37;.43;1" dur="3836ms" repeatCount="indefinite"/>
+  </path>
+  <g class="trader_glasses" data-frame="round" stroke="#752139" stroke-width="3" fill="none">
+	<path d="M85 114L98 120M140 121Q150 115 160 121M202 120L215 114"/>
+
+	<g fill="white" fill-opacity=".13">
+		<circle cx="119" cy="125" r="21"/>
+		<g transform="translate(300 0) scale(-1 1)"><circle cx="119" cy="125" r="21"/></g>
+	</g>
+	<path d="M109 120L105 125M171 120L167 125" stroke="white" stroke-opacity=".7" stroke-width="3"/>
+</g>
+  <g fill="#201c30">
+   <path d="M76 114C54 -8 239 -8 221 107M76 140Q74 172 110 174" fill="none" stroke-width="6"/>
+   <rect x="62" y="105" width="23" height="41" rx="10"/>
+   <path stroke="#fff4cf" d="M70 115V133"/>
+   <rect x="104" y="168" width="17" height="11" rx="5"/>
+  </g>
+ </g>
+</g>
+</svg>

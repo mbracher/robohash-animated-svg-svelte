@@ -30,6 +30,13 @@ try {
 					.waitFor();
 			};
 			await checkPreview(true);
+			await page.locator('#preview .robot_head').waitFor();
+			assert.equal(
+				await page
+					.getByRole('button', { name: 'Robots', exact: true })
+					.getAttribute('aria-pressed'),
+				'true'
+			);
 			await page.getByRole('button', { name: 'Stop animation' }).click();
 			await checkPreview(false);
 			await page.getByRole('button', { name: 'Shuffle' }).click();
@@ -101,7 +108,15 @@ try {
 			await checkPreview(true);
 			assert.deepEqual(errors, []);
 			await page.getByRole('link', { name: 'try vanilla JavaScript / TypeScript' }).click();
-			await page.getByRole('button', { name: 'Pause' }).first().waitFor();
+			await page.locator('article').first().locator('.robot_head').waitFor();
+			const knight = page.getByRole('article').filter({ hasText: 'Knight' });
+			await knight.getByRole('button', { name: 'Stop Knight animation' }).click();
+			const knightId = await knight.locator('svg').getAttribute('id');
+			await running(knightId, false);
+			await page.getByLabel('Knight name').fill('Alice');
+			await running(knightId, false);
+			await knight.getByRole('button', { name: 'Start Knight animation' }).click();
+			await running(knightId, true);
 			assert.equal(await page.locator('article svg').count(), 3);
 			await page.locator('article .trading_jacket').waitFor();
 			await page.locator('article .knight_head').waitFor();

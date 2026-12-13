@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="#8450df">
+<g stroke="#222137" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+ <g class="knight_shoulders">
+ <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3.6s" repeatCount="indefinite"/>
+ <path fill="#694b97" stroke-width="5" d="M16 312L38 239H106V312Z"/><g transform="translate(300 0) scale(-1 1)"><path fill="#694b97" stroke-width="5" d="M16 312L38 239H106V312Z"/></g><path fill="#ad94d2" stroke-width="5" d="M101 234L23 168L33 227L6 256L86 291Z"/><path fill="#f5e1ff" stroke-width="0" d="M30 179L43 226L81 230Z"/><path fill="#f5e1ff" stroke-width="3" d="M33 227L86 244L87 259L21 239Z"/><g transform="translate(300 0) scale(-1 1)"><path fill="#ad94d2" stroke-width="5" d="M101 234L23 168L33 227L6 256L86 291Z"/><path fill="#f5e1ff" stroke-width="0" d="M30 179L43 226L81 230Z"/><path fill="#f5e1ff" stroke-width="3" d="M33 227L86 244L87 259L21 239Z"/></g>
+ </g>
+ <g class="knight_breastplate">
+ <path fill="#ad94d2" stroke-width="5" d="M72 222L150 203L228 222L209 310H91Z"/><path fill="#694b97" stroke-width="5" d="M72 220L150 246V310H90Z"/><path fill="#f5e1ff" stroke-width="3" d="M74 230L150 258V272L78 245Z"/><path fill="none" stroke-width="4" d="M89 273L150 298"/><g transform="translate(300 0) scale(-1 1)"><path fill="#694b97" stroke-width="5" d="M72 220L150 246V310H90Z"/><path fill="#f5e1ff" stroke-width="3" d="M74 230L150 258V272L78 245Z"/><path fill="none" stroke-width="4" d="M89 273L150 298"/></g>
+ <path fill="currentColor" stroke-width="5" d="M71 211Q150 183 229 211L214 238L150 255L86 238Z"/>
+ <path fill="#222137" stroke-width="0" d="M77 213Q150 232 223 213L213 226L150 244L87 226Z"/>
+ <g class="knight_badge"><path fill="#f5e1ff" stroke-width="4" d="M150 240L162 257L154 271Q165 247 176 266L165 278L157 275L150 291L143 275L135 278L124 266Q135 247 146 271L138 257Z"/></g>
+ </g>
+ <g transform="translate(12 0) scale(.92)">
+ <g class="knight_head">
+ <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" values="0 150 232;-4 150 232;-4 150 232;3 150 232;0 150 232" dur="5s" repeatCount="indefinite"/>
+ <g class="knight_plume">
+ <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" values="-5 150 74;6 150 74;-5 150 74" dur="1.8s" repeatCount="indefinite"/>
+ <path fill="currentColor" stroke-width="5" d="M133 78L88 35L114 42L111 13L150 48L189 13L186 42L212 35L167 78Z"/>
+ </g>
+ <rect x="131" y="58" width="38" height="28" rx="9" fill="#f5e1ff"/>
+ <g class="knight_helmet"><path fill="#ad94d2" stroke-width="5" d="M58 156V78H242V156Z"/>
+ <path fill="#f5e1ff" stroke-width="0" d="M87 111Q93 95 122 90L105 111Z"/>
+
+ <path fill="#222137" stroke-width="5" d="M64 130H236V175L150 198L64 175Z"/>
+ <g transform="translate(0 157)">
+ <g fill="#fff5be" stroke="none">
+ <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" values="0 0;0 0;-8 0;-8 0;7 0;7 0;0 0" dur="5s" repeatCount="indefinite"/>
+ <g>
+ <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="scale" values="1 1;1 1;1 0;1 1;1 1" keyTimes="0;.56;.59;.62;1" dur="3.1s" repeatCount="indefinite"/>
+ <ellipse cx="111" rx="7" ry="10"/><ellipse cx="189" rx="7" ry="10"/>
+ </g></g></g>
+ <g class="knight_visor">
+ <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" values="0 0;0 0;0 -8;0 -8;0 0;0 0" keyTimes="0;.3;.35;.6;.65;1" dur="5s" repeatCount="indefinite"/>
+ <path fill="#f5e1ff" stroke-width="5" d="M58 125H242V143H58Z"/>
+ <path fill="#fff" stroke="none" opacity="0" d="M92 101L96 113L108 117L96 121L92 133L88 121L76 117L88 113Z">
+ <animate begin="0s" end="indefinite" restart="whenNotActive" attributeName="opacity" values="0;0;1;0;0" keyTimes="0;.12;.18;.25;1" dur="4s" repeatCount="indefinite"/>
+ </path></g>
+ <path fill="#ad94d2" stroke-width="5" d="M58 157L150 175L242 157V225H58Z"/>
+ <path fill="#f5e1ff" stroke-width="4" d="M139 78H161V225H139Z"/>
+ <path fill="#222137" stroke-width="7" d="M81 184v22"/><path fill="#222137" stroke-width="7" d="M98 184v22"/><path fill="#222137" stroke-width="7" d="M115 184v22"/><g transform="translate(300 0) scale(-1 1)"><path fill="#222137" stroke-width="7" d="M81 184v22"/><path fill="#222137" stroke-width="7" d="M98 184v22"/><path fill="#222137" stroke-width="7" d="M115 184v22"/></g>
+ <circle cx="66" cy="155" r="11" fill="#f5e1ff"/><circle cx="66" cy="155" r="4" fill="#222137" stroke="none"/><g transform="translate(300 0) scale(-1 1)"><circle cx="66" cy="155" r="11" fill="#f5e1ff"/><circle cx="66" cy="155" r="4" fill="#222137" stroke="none"/></g></g>
+ </g></g></g>
+</svg>

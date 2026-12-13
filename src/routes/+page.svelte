@@ -89,8 +89,8 @@
 		<div class="intro">
 			<h1 class:trading={kind === 'market-maker'}>Turn text into<br />a <em>{singular}.</em></h1>
 			<p>
-				Type any text to create an animated SVG avatar right in your browser. The same text always
-				gives you the same {singular}. No backend required.
+				Choose a style and type any text. Your browser creates the same animated SVG avatar for the
+				same style and text. No backend required.
 			</p>
 			<p class="versions">
 				<a href="#usage">Use with Svelte</a> or
@@ -168,7 +168,10 @@
 		<div class="row">
 			<div>
 				<h2>{names[kind]} gallery</h2>
-				<p>Click any {singular} to start or stop its animation.</p>
+				<p>
+					Click a {singular} to start or stop it. To use preset #01, omit <code>value</code> and set
+					<code>index</code> to 0.
+				</p>
 			</div>
 			<button class="outline" on:click={toggleAll}>
 				{allRunning ? 'Stop all' : 'Start all'}
@@ -245,18 +248,20 @@
 						? 'a color, body, face, eyes, mouth and accessory'
 						: kind === 'market-maker'
 							? 'a jacket pattern, colors, glasses, hairstyle and floor badge'
-							: 'a helmet, metal finish, plume, visor and badge'}. Your browser assembles and
-					renders the {singular} from bundled SVG parts without contacting robohash.org.
+							: 'a helmet with a matching visor, metal finish, plume and badge'}. Your browser
+					assembles and renders the {singular} from bundled SVG parts without contacting robohash.org.
 				</p>
 			</article>
 			<article>
 				<b>03</b>
-				<h3>Bring it to life</h3>
+				<h3>Pure SVG animation (SMIL)</h3>
 				<p>
-					SVG’s built-in animation system (SMIL) moves the {kind === 'market-maker'
-						? 'head, eyes and mouth'
-						: 'head, eyes and accessories'}. Click the {singular}
-					to toggle motion or let your app control it.
+					The SVG defines every movement, from {kind === 'market-maker'
+						? 'a trader’s nod to a blink'
+						: kind === 'knight'
+							? 'a swaying plume to a moving visor'
+							: 'a head tilt to a blinking eye'}. SMIL handles timing and repetition without a
+					JavaScript animation loop or CSS animations. Click the {singular} to toggle playback.
 				</p>
 			</article>
 		</div>
@@ -265,8 +270,9 @@
 		<h2>Use it in your project</h2>
 		<h3>Svelte 5</h3>
 		<p>
-			Install the package and pass a stable user ID as <code>value</code> for a profile avatar. Give
-			each avatar a unique <code>controlId</code> when rendering on the server.
+			Robots are the default. Change the style above to update both code examples. Pass a stable
+			user ID as <code>value</code> for a profile avatar. Give each avatar a unique
+			<code>controlId</code> when rendering on the server.
 		</p>
 		<pre><code>npm install robohash-animated-svg-svelte</code></pre>
 		<pre><code
@@ -274,13 +280,13 @@
   import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
 \x3c/script>
 
-<RobohashAnimatedSvg kind="${kind}" value="hello" controlId="profile" startOnLoad clickable />`}</code
+<RobohashAnimatedSvg ${kind === 'robot' ? '' : `kind="${kind}" `}value="hello" controlId="profile" startOnLoad clickable />`}</code
 			></pre>
 		<p>
 			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
 			<code>start()</code>
 			when a job begins and <code>stop()</code> when it finishes.
-			<a href="https://github.com/mbracher/robohash-animated-svg-svelte#svelte">
+			<a href="https://github.com/mbracher/robohash-animated-svg-svelte#show-when-a-job-is-running">
 				See the event stream example ↗
 			</a>
 		</p>
@@ -310,31 +316,35 @@
 		<pre><code
 				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
-for (const value of ['Ada', 'Lin', 'Sam']) {
-  createRobot(document.body, { kind: "${kind}", value, width: 96, height: 96, clickable: true });
-}`}</code
+const avatar = createRobot(document.body, {
+  ${kind === 'robot' ? '' : `kind: '${kind}',\n  `}value: 'hello',
+  startOnLoad: true,
+  clickable: true
+});`}</code
 			></pre>
 		<p>
-			Use <code>robot.setValue(name)</code> on the returned robot to change it as someone types.
+			Call <code>avatar.setValue(name)</code> to change the {singular} as someone types. The style and
+			playback state stay the same.
 			<a
 				href="https://github.com/mbracher/robohash-animated-svg-svelte#plain-html-with-a-browser-module"
 			>
 				See the plain HTML example ↗
 			</a>
 		</p>
-		<h3>Fixed images without JavaScript</h3>
+		<h3>Standalone robot SVGs</h3>
 		<p>
-			Download <a href={asset('robot_01.svg')} download>robot_01.svg</a> for a preset avatar that always
-			looks the same.
+			Download <a href={asset('robot_01.svg')} download>robot_01.svg</a> for an animated robot without
+			JavaScript. The ten standalone files are robot presets. For knights and Market Makers, use either
+			generator above.
 		</p>
 		<pre><code>&lt;img src="robot_01.svg" width="120" height="120" alt="Robot avatar"&gt;</code
 			></pre>
 		<a href="https://github.com/mbracher/robohash-animated-svg-svelte/tree/HEAD/static">
-			Browse all ten SVG files ↗
+			Browse all ten robot SVGs ↗
 		</a>
 	</section>
 	<section id="origins">
-		<h2>Where the robots came from</h2>
+		<h2>Artwork and origins</h2>
 		<p>
 			Zikri Kader created the robot artwork for <a href="https://github.com/e1ven/Robohash">
 				Robohash
@@ -345,11 +355,12 @@ for (const value of ['Ada', 'Lin', 'Sam']) {
 			</a>.
 		</p>
 		<p>
-			This Svelte component uses the SVG parts from <a
+			Both generators use robot parts from <a
 				href="https://github.com/elapouya/django-robohash-svg"
 			>
 				django-robohash-svg
-			</a> and adds animation and playback controls.
+			</a> and add animation and playback controls. Knights and Market Makers have their own SVG artwork
+			and use the same playback controls.
 		</p>
 		<a href="#generator">Back to the generator ↑</a>
 	</section>
