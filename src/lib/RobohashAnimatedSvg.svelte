@@ -6,12 +6,14 @@
 </script>
 
 <script lang="ts">
-	import { avatarArtwork, robotTiming, type AvatarStyle } from './robot.js';
+	import { avatarTiming } from './timing.js';
+	import { avatarArtwork, type AvatarKind } from './avatar.js';
 
+	export let avatarStyle: AvatarKind = 'robot';
+	export let kind: AvatarKind | undefined = undefined;
 	export let width = 300;
 	export let height = 300;
 	export let value = '';
-	export let avatarStyle: AvatarStyle = 'robot';
 	export let index = -1;
 	export let startOnLoad = false;
 	export let controlId = nextControlId();
@@ -34,8 +36,15 @@
 		else start();
 	}
 
-	$: timing = robotTiming(controlId, startOnLoad, clickable);
-	$: artwork = avatarArtwork(value, index, avatarStyle, timing);
+	$: timing = avatarTiming(controlId, startOnLoad, clickable);
+	$: artwork = avatarArtwork(
+		kind ?? avatarStyle,
+		value,
+		index,
+		timing.begin,
+		timing.end,
+		controlId
+	);
 </script>
 
 <svg

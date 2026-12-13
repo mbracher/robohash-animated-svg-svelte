@@ -6,10 +6,19 @@
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
 	let seed = 'hello';
-	let avatarStyle: 'robot' | 'market-maker' = 'robot';
-	$: trading = avatarStyle === 'market-maker';
-	$: plural = trading ? 'Market Makers' : 'robots';
-	$: singular = trading ? 'Market Maker' : 'robot';
+	const kinds = ['robot', 'knight', 'market-maker'] as const;
+	let kind: (typeof kinds)[number] = 'robot';
+	const names = { robot: 'Robot', knight: 'Knight', 'market-maker': 'Market Maker' };
+	$: singular = kind === 'market-maker' ? names[kind] : kind;
+	let variantAutoplay = Array<boolean>(10).fill(true);
+	let sampleAutoplay = Array<boolean>(100).fill(false);
+	function selectKind(next: typeof kind) {
+		if (next === kind) return;
+		previewAutoplay = previewRunning;
+		variantAutoplay = [...variantRunning];
+		sampleAutoplay = [...sampleRunning];
+		kind = next;
+	}
 	const variants: Robot[] = [];
 	const samples: Robot[] = [];
 	let previewRunning = true;
@@ -33,26 +42,17 @@
 		}
 	});
 
-	// New SVG parts need the current playback state when the style changes.
-	let variantAutoplay = variantRunning.slice();
-	let sampleAutoplay = sampleRunning.slice();
-	function changeStyle() {
-		previewAutoplay = previewRunning;
-		variantAutoplay = variantRunning.slice();
-		sampleAutoplay = sampleRunning.slice();
-	}
-
 	function shuffle() {
 		previewAutoplay = previewRunning;
-		seed = avatarStyle + '-' + Math.random().toString(36).slice(2, 8);
+		seed = kind + '-' + Math.random().toString(36).slice(2, 8);
 	}
 </script>
 
 <svelte:head>
-	<title>Robohash | Animated SVG robots and Market Makers</title>
+	<title>Robohash | Animated SVG robots, knights and Market Makers</title>
 	<meta
 		name="description"
-		content="Turn text into a repeatable animated avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
+		content="Turn text into a repeatable animated robot, knight or Market Maker avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
 	/>
 </svelte:head>
 
@@ -87,35 +87,10 @@
 <main>
 	<section id="generator">
 		<div class="intro">
-			<div class="styles" role="group" aria-label="Avatar style">
-				<label>
-					<input
-						type="radio"
-						name="style"
-						bind:group={avatarStyle}
-						value="robot"
-						on:change={changeStyle}
-					/> Robots
-				</label>
-				<label>
-					<input
-						type="radio"
-						name="style"
-						bind:group={avatarStyle}
-						value="market-maker"
-						on:change={changeStyle}
-					/> Market Makers
-				</label>
-			</div>
-			<h1 class:trading>Turn text into<br />a <em>{singular}.</em></h1>
+			<h1 class:trading={kind === 'market-maker'}>Turn text into<br />a <em>{singular}.</em></h1>
 			<p>
-				{#if trading}
-					Create a trader in a colorful jacket inspired by the trading floor. The same text always
-					gives you the same pattern, badge and face.
-				{:else}
-					Type any text to create an animated SVG avatar right in your browser. The same text always
-					gives you the same robot. No backend required.
-				{/if}
+				Type any text to create an animated SVG avatar right in your browser. The same text always
+				gives you the same {singular}. No backend required.
 			</p>
 			<p class="versions">
 				<a href="#usage">Use with Svelte</a> or
@@ -123,6 +98,13 @@
 					try vanilla JavaScript / TypeScript
 				</a>.
 			</p>
+			<div class="kinds" role="group" aria-label="Avatar style">
+				{#each kinds as option (option)}
+					<button aria-pressed={kind === option} on:click={() => selectKind(option)}>
+						{names[option]}s
+					</button>
+				{/each}
+			</div>
 			<label for="seed">Your text</label>
 			<div class="field">
 				<textarea
@@ -168,7 +150,7 @@
 				on:click|self={() => robot.toggle()}
 			>
 				<RobohashAnimatedSvg
-					{avatarStyle}
+					{kind}
 					width={500}
 					height={500}
 					value={seed}
@@ -185,11 +167,12 @@
 	<section id="gallery">
 		<div class="row">
 			<div>
-				<h2>{trading ? 'Market Maker' : 'Robot'} gallery</h2>
+				<h2>{names[kind]} gallery</h2>
 				<p>Click any {singular} to start or stop its animation.</p>
 			</div>
 			<button class="outline" on:click={toggleAll}>
-				{allRunning ? 'Stop' : 'Start'} all {plural}
+				{allRunning ? 'Stop all' : 'Start all'}
+				{singular}s
 			</button>
 		</div>
 		<div class="presets">
@@ -201,7 +184,7 @@
 					on:click|self={() => variants[i].toggle()}
 				>
 					<span>#{String(i + 1).padStart(2, '0')}</span><RobohashAnimatedSvg
-						{avatarStyle}
+						{kind}
 						width={200}
 						height={200}
 						index={i}
@@ -216,8 +199,8 @@
 			{/each}
 		</div>
 		<details bind:this={more}>
-			<summary>Explore 100 more {plural}</summary>
-			<p>These {plural} use the numbers 0 through 99 as text. Try one in the generator above.</p>
+			<summary>Explore 100 more {singular}s</summary>
+			<p>These {singular}s use the numbers 0 through 99 as text. Try one in the generator above.</p>
 			<div class="samples">
 				{#each sampleRunning.keys() as i (i)}
 					<button
@@ -227,7 +210,7 @@
 						on:click|self={() => samples[i].toggle()}
 					>
 						<span>{i}</span><RobohashAnimatedSvg
-							{avatarStyle}
+							{kind}
 							width={100}
 							height={100}
 							value={i.toString()}
@@ -258,20 +241,22 @@
 				<b>02</b>
 				<h3>Assemble the {singular}</h3>
 				<p>
-					{#if trading}The hash picks a jacket color and pattern, a badge number, and features such
-						as hair, glasses and a headset.{:else}Different sections of the hash pick a color, body,
-						face, eyes, mouth and accessory. Your browser assembles and renders the robot from
-						bundled SVG parts without contacting robohash.org.{/if}
+					Different sections of the hash pick {kind === 'robot'
+						? 'a color, body, face, eyes, mouth and accessory'
+						: kind === 'market-maker'
+							? 'a jacket pattern, colors, glasses, hairstyle and floor badge'
+							: 'a helmet, metal finish, plume, visor and badge'}. Your browser assembles and
+					renders the {singular} from bundled SVG parts without contacting robohash.org.
 				</p>
 			</article>
 			<article>
 				<b>03</b>
 				<h3>Bring it to life</h3>
 				<p>
-					SVG’s built-in animation system (SMIL) animates the {trading
+					SVG’s built-in animation system (SMIL) moves the {kind === 'market-maker'
 						? 'head, eyes and mouth'
-						: 'head, eyes, mouth and accessories'}. Click the {singular} to toggle motion or let your
-					app control it.
+						: 'head, eyes and accessories'}. Click the {singular}
+					to toggle motion or let your app control it.
 				</p>
 			</article>
 		</div>
@@ -289,7 +274,7 @@
   import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
 \x3c/script>
 
-<RobohashAnimatedSvg value="hello" avatarStyle="${avatarStyle}" controlId="profile" startOnLoad clickable />`}</code
+<RobohashAnimatedSvg kind="${kind}" value="hello" controlId="profile" startOnLoad clickable />`}</code
 			></pre>
 		<p>
 			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
@@ -326,11 +311,11 @@
 				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
 for (const value of ['Ada', 'Lin', 'Sam']) {
-  createRobot(document.body, { value, avatarStyle: "${avatarStyle}", width: 96, height: 96, clickable: true });
+  createRobot(document.body, { kind: "${kind}", value, width: 96, height: 96, clickable: true });
 }`}</code
 			></pre>
 		<p>
-			Use <code>robot.setValue(name)</code> on the returned avatar to change it as someone types.
+			Use <code>robot.setValue(name)</code> on the returned robot to change it as someone types.
 			<a
 				href="https://github.com/mbracher/robohash-animated-svg-svelte#plain-html-with-a-browser-module"
 			>
@@ -472,31 +457,6 @@ for (const value of ['Ada', 'Lin', 'Sam']) {
 		line-height: 0.98;
 		font-weight: 750;
 	}
-	.styles {
-		display: flex;
-		gap: 18px;
-		margin-bottom: 20px;
-	}
-	.styles label {
-		display: flex;
-		gap: 6px;
-		align-items: center;
-		cursor: pointer;
-	}
-	.styles input {
-		margin: 0;
-		width: 18px;
-		height: 18px;
-		accent-color: #7051cf;
-	}
-	h1.trading {
-		font-size: clamp(34px, 5.25vw, 66px);
-	}
-	@media (max-width: 760px) {
-		h1.trading {
-			font-size: min(10.6vw, 66px);
-		}
-	}
 	em {
 		font-style: normal;
 		color: #7051cf;
@@ -548,6 +508,35 @@ for (const value of ['Ada', 'Lin', 'Sam']) {
 		font: 18px/26px monospace;
 		border: none;
 		padding: 6px 10px;
+	}
+	h1.trading {
+		font-size: clamp(34px, 5.25vw, 66px);
+	}
+	@media (max-width: 760px) {
+		h1.trading {
+			font-size: min(10.6vw, 66px);
+		}
+	}
+	.kinds {
+		flex-wrap: wrap;
+		display: inline-flex;
+		margin-bottom: 16px;
+		padding: 3px;
+		border: 1.5px solid;
+		border-radius: 13px;
+	}
+	.kinds button {
+		padding: 0 clamp(6px, 1vw, 14px);
+		font-size: clamp(13px, 1.5vw, 15px);
+		border: none;
+		min-height: 36px;
+	}
+	.kinds button[aria-pressed='true'] {
+		background: #19191c;
+		color: white;
+	}
+	label {
+		display: block;
 	}
 	.controls {
 		flex-wrap: wrap;

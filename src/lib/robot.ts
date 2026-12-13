@@ -1,29 +1,6 @@
-import { marketMaker } from './market-maker.js';
 import hash from 'js-sha512';
 
-export function robotTiming(controlId: string, startOnLoad: boolean, clickable: boolean) {
-	if (typeof controlId !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(controlId)) {
-		throw new Error(
-			'Use a unique SVG controlId with letters, digits and underscores, starting with a letter or underscore.'
-		);
-	}
-	const begin =
-		(startOnLoad ? '0s;' : '') +
-		controlId +
-		'.robotstart' +
-		(clickable ? ';' + controlId + '_play.click' : '');
-	const end = controlId + '.robotstop' + (clickable ? ';' + controlId + '_stop.click' : '');
-
-	return { begin, end, controlId };
-}
-
-// Apply the same SVG event references to the selected parts at render time.
-function withTiming(part: string, begin: string, end: string) {
-	return part.replace(
-		/<animate(Transform)? /g,
-		`<animate$1 begin="${begin}" end="${end}" restart="whenNotActive" `
-	);
-}
+import { withTiming } from './timing.js';
 
 const color = [
 	'#27a8e0', //blue
@@ -491,19 +468,7 @@ const accessory = [
             <path d="M144.09 88.72v8l7.41-4.26v-6l-2-3c.5 2.42-1.68 4.05-5.41 5.26z" fill-opacity=".4" />`
 ];
 
-export type AvatarStyle = 'robot' | 'market-maker';
-
-export function avatarArtwork(
-	value: string,
-	index: number,
-	avatarStyle: AvatarStyle,
-	{ begin, end, controlId }: ReturnType<typeof robotTiming>
-) {
-	if (avatarStyle === 'market-maker') {
-		const trader = marketMaker(value, index, controlId);
-		return { color: trader.color, markup: withTiming(trader.markup, begin, end) };
-	}
-
+export function robotArtwork(value: string, index: number, begin: string, end: string) {
 	// Empty text selects a preset or the original gray fallback.
 	const preset = Number.isInteger(index) && index >= 0 && index < 10;
 	let colorIndex = preset ? index : 3;
