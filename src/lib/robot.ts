@@ -1,3 +1,4 @@
+import { marketMaker } from './market-maker.js';
 import hash from 'js-sha512';
 
 export function robotTiming(controlId: string, startOnLoad: boolean, clickable: boolean) {
@@ -13,7 +14,7 @@ export function robotTiming(controlId: string, startOnLoad: boolean, clickable: 
 		(clickable ? ';' + controlId + '_play.click' : '');
 	const end = controlId + '.robotstop' + (clickable ? ';' + controlId + '_stop.click' : '');
 
-	return { begin, end };
+	return { begin, end, controlId };
 }
 
 // Apply the same SVG event references to the selected parts at render time.
@@ -490,7 +491,19 @@ const accessory = [
             <path d="M144.09 88.72v8l7.41-4.26v-6l-2-3c.5 2.42-1.68 4.05-5.41 5.26z" fill-opacity=".4" />`
 ];
 
-export function robotArtwork(value: string, index: number, begin: string, end: string) {
+export type AvatarStyle = 'robot' | 'market-maker';
+
+export function avatarArtwork(
+	value: string,
+	index: number,
+	avatarStyle: AvatarStyle,
+	{ begin, end, controlId }: ReturnType<typeof robotTiming>
+) {
+	if (avatarStyle === 'market-maker') {
+		const trader = marketMaker(value, index, controlId);
+		return { color: trader.color, markup: withTiming(trader.markup, begin, end) };
+	}
+
 	// Empty text selects a preset or the original gray fallback.
 	const preset = Number.isInteger(index) && index >= 0 && index < 10;
 	let colorIndex = preset ? index : 3;

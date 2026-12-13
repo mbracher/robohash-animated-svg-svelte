@@ -60,11 +60,38 @@ try {
 			await running('sample_99', true);
 			await page.getByRole('button', { name: 'Stop all robots' }).click();
 			await running('sample_99', false);
+			await page.getByLabel('Market Makers', { exact: true }).check();
+			await page.locator('#preview .trading_jacket').waitFor();
+			assert.equal(await page.locator('.presets pattern').count(), 10);
+			await running('variant_0', false);
+			assert.equal(
+				await page
+					.locator('#variant_0 animateTransform')
+					.first()
+					.evaluate((el) => el.getAttribute('begin')),
+				'variant_0.robotstart;variant_0_play.click'
+			);
+			assert.equal(await page.locator('textarea').inputValue(), 'hello');
 			await checkPreview(false);
+			const mouth = page.locator('#preview .trader_mouth');
+			const restingWidth = await mouth.evaluate((el) => el.getBBox().width);
+			await page.locator('#preview').click();
+			await checkPreview(true);
+			await page.waitForFunction(
+				(width) =>
+					Math.abs(
+						globalThis.document.querySelector('#preview .trader_mouth').getBBox().width - width
+					) > 3,
+				restingWidth
+			);
+			await page.locator('#preview').click();
+			await checkPreview(false);
+			assert.equal(await mouth.evaluate((el) => el.getBBox().width), restingWidth);
 			assert.deepEqual(errors, []);
 			await page.getByRole('link', { name: 'try vanilla JavaScript / TypeScript' }).click();
 			await page.getByRole('button', { name: 'Pause' }).first().waitFor();
 			assert.equal(await page.locator('article svg').count(), 3);
+			await page.locator('article .trading_jacket').waitFor();
 			await page.getByRole('link', { name: 'Svelte demo' }).click();
 			await page.locator('#preview').waitFor();
 			await page.waitForLoadState('networkidle');

@@ -1,6 +1,6 @@
 # Robohash animated SVG for Svelte
 
-Turn a username, account ID, or any text into an animated robot avatar. The same text always produces the same robot. Use the [Svelte component](#svelte) or generate the same avatars with [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript) without installing Svelte.
+Turn a username, account ID, or any text into an animated robot or Market Maker avatar. The same text and style always produce the same avatar. Use the [Svelte component](#svelte) or generate the same avatars with [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript) without installing Svelte.
 
 **One robot, any size.** The browser draws the robot as a vector graphic. The same SVG stays sharp from a 32 px chat avatar to a full-page illustration. Resizing it requires no new image request.
 
@@ -9,6 +9,12 @@ Turn a username, account ID, or any text into an animated robot avatar. The same
 ![Blue robot](static/robot_01.svg) ![Orange robot](static/robot_05.svg) ![Purple robot](static/robot_07.svg)
 
 [Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Try the vanilla demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse all ten SVGs](static/)
+
+## Market Makers
+
+Choose **Market Makers** in the demo to see traders in patterned floor jackets. The text determines the jacket colors and pattern, floor badge, hairstyle and accessories. The trader nods, blinks and moves their mouth using the same playback controls as the robots.
+
+Pass `avatarStyle="market-maker"` to `RobohashAnimatedSvg` or use `createRobot(target, { avatarStyle: 'market-maker', value: 'hello' })` in JavaScript. Omit the style to keep the original robots.
 
 ## Svelte
 
@@ -55,17 +61,18 @@ For a specific size, pass matching props such as `width={48} height={48}`.
 
 ### Props
 
-| Prop          | Default   | What it does                                                                            |
-| ------------- | --------- | --------------------------------------------------------------------------------------- |
-| `value`       | `''`      | Selects the robot from text. Case and whitespace matter.                                |
-| `index`       | `-1`      | Selects a preset from `0` to `9` when `value` is empty. The default shows a gray robot. |
-| `width`       | `300`     | Sets the SVG width in pixels.                                                           |
-| `height`      | `300`     | Sets the SVG height in pixels.                                                          |
-| `startOnLoad` | `false`   | Starts the animation as soon as the robot loads.                                        |
-| `clickable`   | `false`   | Lets a click on the robot toggle playback.                                              |
-| `controlId`   | Generated | Sets the SVG element ID used by the animation controls.                                 |
+| Prop          | Default   | What it does                                                                                                |
+| ------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `avatarStyle` | `'robot'` | Choose `'robot'` or `'market-maker'`.                                                                       |
+| `value`       | `''`      | Selects the avatar from text. Case and whitespace matter.                                                   |
+| `index`       | `-1`      | Selects a preset from `0` to `9` when `value` is empty. The default shows a gray robot or the first trader. |
+| `width`       | `300`     | Sets the SVG width in pixels.                                                                               |
+| `height`      | `300`     | Sets the SVG height in pixels.                                                                              |
+| `startOnLoad` | `false`   | Starts the animation as soon as the robot loads.                                                            |
+| `clickable`   | `false`   | Lets a click on the robot toggle playback.                                                                  |
+| `controlId`   | Generated | Sets the SVG element ID used by the animation controls.                                                     |
 
-**Optional server-side rendering:** Give each robot a unique, stable `controlId`, even when two robots share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls. Client-only instances can use the generated ID.
+**Optional server-side rendering:** Give each robot a unique, stable `controlId`, even when two robots share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls and `profile_fabric` for the jacket pattern. Client-only instances can use the generated ID.
 
 ### Show when a job is running
 

@@ -55,3 +55,33 @@ test('all ten variants use isolated SMIL timing', () => {
 		}
 	}
 });
+
+test('Market Makers have repeatable jackets and isolated patterns', () => {
+	const avatarStyle = 'market-maker';
+	const value = '<script>alert(1)</script>';
+	const html = svg({ avatarStyle, value });
+	assert.equal(html, svg({ avatarStyle, value, index: 2 }));
+	assert.doesNotMatch(html, /<script>|robot_head/);
+	assert.match(html, /id="preview_fabric"/);
+	assert.match(html, /fill="url\(#preview_fabric\)"/);
+	assert.notEqual(html, svg({ avatarStyle, value: 'hello' }));
+	const fabrics = new Set();
+	for (let index = 0; index < 10; index++) {
+		const preset = svg({ avatarStyle, index, controlId: 'floor', clickable: true });
+		assert.match(preset, /begin="floor.robotstart;floor_play.click"/);
+		assert.match(preset, /fill="url\(#floor_fabric\)"/);
+		fabrics.add(preset.match(/<pattern.*?<g fill="[^"]+">(.*?)<\/g>/s)[1]);
+	}
+	assert.equal(fabrics.size, 10);
+});
+
+test('Market Maker presets showcase nine frames and one trader without glasses', () => {
+	const styles = new Set();
+	for (let index = 0; index < 10; index++) {
+		const html = svg({ avatarStyle: 'market-maker', index });
+		const frame = html.match(/data-frame="([^"]+)"/);
+		if (frame) styles.add(frame[1]);
+	}
+	assert.equal(styles.size, 9);
+	assert.doesNotMatch(svg({ avatarStyle: 'market-maker', index: 0 }), /trader_glasses/);
+});

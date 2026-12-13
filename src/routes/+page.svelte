@@ -6,6 +6,10 @@
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
 	let seed = 'hello';
+	let avatarStyle: 'robot' | 'market-maker' = 'robot';
+	$: trading = avatarStyle === 'market-maker';
+	$: plural = trading ? 'Market Makers' : 'robots';
+	$: singular = trading ? 'Market Maker' : 'robot';
 	const variants: Robot[] = [];
 	const samples: Robot[] = [];
 	let previewRunning = true;
@@ -29,17 +33,26 @@
 		}
 	});
 
+	// New SVG parts need the current playback state when the style changes.
+	let variantAutoplay = variantRunning.slice();
+	let sampleAutoplay = sampleRunning.slice();
+	function changeStyle() {
+		previewAutoplay = previewRunning;
+		variantAutoplay = variantRunning.slice();
+		sampleAutoplay = sampleRunning.slice();
+	}
+
 	function shuffle() {
 		previewAutoplay = previewRunning;
-		seed = 'robot-' + Math.random().toString(36).slice(2, 8);
+		seed = avatarStyle + '-' + Math.random().toString(36).slice(2, 8);
 	}
 </script>
 
 <svelte:head>
-	<title>Robohash | Animated SVG robot avatars</title>
+	<title>Robohash | Animated SVG robots and Market Makers</title>
 	<meta
 		name="description"
-		content="Turn text into a repeatable animated robot avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
+		content="Turn text into a repeatable animated avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
 	/>
 </svelte:head>
 
@@ -74,10 +87,35 @@
 <main>
 	<section id="generator">
 		<div class="intro">
-			<h1>Turn text into<br />a <em>robot.</em></h1>
+			<div class="styles" role="group" aria-label="Avatar style">
+				<label>
+					<input
+						type="radio"
+						name="style"
+						bind:group={avatarStyle}
+						value="robot"
+						on:change={changeStyle}
+					/> Robots
+				</label>
+				<label>
+					<input
+						type="radio"
+						name="style"
+						bind:group={avatarStyle}
+						value="market-maker"
+						on:change={changeStyle}
+					/> Market Makers
+				</label>
+			</div>
+			<h1 class:trading>Turn text into<br />a <em>{singular}.</em></h1>
 			<p>
-				Type any text to create an animated SVG avatar right in your browser. The same text always
-				gives you the same robot. No backend required.
+				{#if trading}
+					Create a trader in a colorful jacket inspired by the trading floor. The same text always
+					gives you the same pattern, badge and face.
+				{:else}
+					Type any text to create an animated SVG avatar right in your browser. The same text always
+					gives you the same robot. No backend required.
+				{/if}
 			</p>
 			<p class="versions">
 				<a href="#usage">Use with Svelte</a> or
@@ -130,6 +168,7 @@
 				on:click|self={() => robot.toggle()}
 			>
 				<RobohashAnimatedSvg
+					{avatarStyle}
 					width={500}
 					height={500}
 					value={seed}
@@ -146,11 +185,11 @@
 	<section id="gallery">
 		<div class="row">
 			<div>
-				<h2>Robot gallery</h2>
-				<p>Click any robot to start or stop its animation.</p>
+				<h2>{trading ? 'Market Maker' : 'Robot'} gallery</h2>
+				<p>Click any {singular} to start or stop its animation.</p>
 			</div>
 			<button class="outline" on:click={toggleAll}>
-				{allRunning ? 'Stop all robots' : 'Start all robots'}
+				{allRunning ? 'Stop' : 'Start'} all {plural}
 			</button>
 		</div>
 		<div class="presets">
@@ -162,12 +201,13 @@
 					on:click|self={() => variants[i].toggle()}
 				>
 					<span>#{String(i + 1).padStart(2, '0')}</span><RobohashAnimatedSvg
+						{avatarStyle}
 						width={200}
 						height={200}
 						index={i}
 						controlId="variant_{i}"
 						clickable
-						startOnLoad
+						startOnLoad={variantAutoplay[i]}
 						bind:this={variants[i]}
 						on:beginEvent={() => (variantRunning[i] = true)}
 						on:endEvent={() => (variantRunning[i] = false)}
@@ -176,22 +216,24 @@
 			{/each}
 		</div>
 		<details bind:this={more}>
-			<summary>Explore 100 more robots</summary>
-			<p>These robots use the numbers 0 through 99 as text. Try one in the generator above.</p>
+			<summary>Explore 100 more {plural}</summary>
+			<p>These {plural} use the numbers 0 through 99 as text. Try one in the generator above.</p>
 			<div class="samples">
 				{#each sampleRunning.keys() as i (i)}
 					<button
 						class="tile"
-						aria-label="Toggle robot {i}"
+						aria-label="Toggle {singular} {i}"
 						aria-pressed={sampleRunning[i]}
 						on:click|self={() => samples[i].toggle()}
 					>
 						<span>{i}</span><RobohashAnimatedSvg
+							{avatarStyle}
 							width={100}
 							height={100}
 							value={i.toString()}
 							clickable
 							controlId="sample_{i}"
+							startOnLoad={sampleAutoplay[i]}
 							bind:this={samples[i]}
 							on:beginEvent={() => (sampleRunning[i] = true)}
 							on:endEvent={() => (sampleRunning[i] = false)}
@@ -214,19 +256,22 @@
 			</article>
 			<article>
 				<b>02</b>
-				<h3>Assemble the robot</h3>
+				<h3>Assemble the {singular}</h3>
 				<p>
-					Different sections of the hash pick a color, body, face, eyes, mouth and accessory. Your
-					browser assembles and renders the robot from bundled SVG parts without contacting
-					robohash.org.
+					{#if trading}The hash picks a jacket color and pattern, a badge number, and features such
+						as hair, glasses and a headset.{:else}Different sections of the hash pick a color, body,
+						face, eyes, mouth and accessory. Your browser assembles and renders the robot from
+						bundled SVG parts without contacting robohash.org.{/if}
 				</p>
 			</article>
 			<article>
 				<b>03</b>
 				<h3>Bring it to life</h3>
 				<p>
-					SVG’s built-in animation system (SMIL) moves the head, eyes, mouth and accessories. Click
-					the robot to toggle motion or let your app control it.
+					SVG’s built-in animation system (SMIL) animates the {trading
+						? 'head, eyes and mouth'
+						: 'head, eyes, mouth and accessories'}. Click the {singular} to toggle motion or let your
+					app control it.
 				</p>
 			</article>
 		</div>
@@ -236,7 +281,7 @@
 		<h3>Svelte 5</h3>
 		<p>
 			Install the package and pass a stable user ID as <code>value</code> for a profile avatar. Give
-			each robot a unique <code>controlId</code> when rendering on the server.
+			each avatar a unique <code>controlId</code> when rendering on the server.
 		</p>
 		<pre><code>npm install robohash-animated-svg-svelte</code></pre>
 		<pre><code
@@ -244,7 +289,7 @@
   import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
 \x3c/script>
 
-<RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad clickable />`}</code
+<RobohashAnimatedSvg value="hello" avatarStyle="${avatarStyle}" controlId="profile" startOnLoad clickable />`}</code
 			></pre>
 		<p>
 			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
@@ -254,7 +299,7 @@
 				See the event stream example ↗
 			</a>
 		</p>
-		<h3>One robot, any size</h3>
+		<h3>One avatar, any size</h3>
 		<p>
 			Resize this window to see the preview scale. The browser draws the same SVG at any size, from
 			a small chat avatar to a full-page illustration. It stays sharp without fetching a new image.
@@ -281,11 +326,11 @@
 				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
 for (const value of ['Ada', 'Lin', 'Sam']) {
-  createRobot(document.body, { value, width: 96, height: 96, clickable: true });
+  createRobot(document.body, { value, avatarStyle: "${avatarStyle}", width: 96, height: 96, clickable: true });
 }`}</code
 			></pre>
 		<p>
-			Use <code>robot.setValue(name)</code> on the returned robot to change it as someone types.
+			Use <code>robot.setValue(name)</code> on the returned avatar to change it as someone types.
 			<a
 				href="https://github.com/mbracher/robohash-animated-svg-svelte#plain-html-with-a-browser-module"
 			>
@@ -426,6 +471,31 @@ for (const value of ['Ada', 'Lin', 'Sam']) {
 		letter-spacing: -0.045em;
 		line-height: 0.98;
 		font-weight: 750;
+	}
+	.styles {
+		display: flex;
+		gap: 18px;
+		margin-bottom: 20px;
+	}
+	.styles label {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+		cursor: pointer;
+	}
+	.styles input {
+		margin: 0;
+		width: 18px;
+		height: 18px;
+		accent-color: #7051cf;
+	}
+	h1.trading {
+		font-size: clamp(34px, 5.25vw, 66px);
+	}
+	@media (max-width: 760px) {
+		h1.trading {
+			font-size: min(10.6vw, 66px);
+		}
 	}
 	em {
 		font-style: normal;

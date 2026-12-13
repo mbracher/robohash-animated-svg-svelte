@@ -113,14 +113,14 @@
 	<body>
 		<main>
 			<header><a href="./">← Svelte demo</a><span>Vanilla JS / TS</span></header>
-			<h1>Type a name. Meet a robot.</h1>
-			<p>Edit any name to change its robot. Try the same name twice, then pause just one.</p>
+			<h1>Type a name. Meet an avatar.</h1>
+			<p>Edit any name to change its avatar. Charlie wears a Market Maker jacket.</p>
 			<div id="team"></div>
 			<template id="card">
 				<article>
 					<div class="portrait"></div>
 					<footer>
-						<input aria-label="Robot name" spellcheck="false" /><button>Pause</button>
+						<input aria-label="Avatar name" spellcheck="false" /><button>Pause</button>
 					</footer>
 				</article>
 			</template>
@@ -144,6 +144,7 @@
 				input.value = name;
 				const robot = createRobot(card.querySelector('.portrait'), {
 					value: name,
+					avatarStyle: name === 'Charlie' ? 'market-maker' : 'robot',
 					startOnLoad: autoplay
 				});
 				input.addEventListener('input', () => robot.setValue(input.value));

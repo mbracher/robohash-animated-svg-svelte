@@ -1,6 +1,7 @@
-import { robotArtwork, robotTiming } from './robot.js';
+import { avatarArtwork, robotTiming, type AvatarStyle } from './robot.js';
 
 export interface RobotOptions {
+	avatarStyle?: AvatarStyle;
 	value?: string;
 	index?: number;
 	width?: number;
@@ -16,6 +17,7 @@ let nextId = 0;
 export function createRobot(
 	target: Element,
 	{
+		avatarStyle = 'robot',
 		value = '',
 		index = -1,
 		width = 300,
@@ -34,7 +36,7 @@ export function createRobot(
 	// Only validated timing references and bundled SVG parts enter the markup.
 	function render(text: string, autoplay: boolean) {
 		const timing = robotTiming(controlId, autoplay, clickable);
-		const artwork = robotArtwork(text, index, timing.begin, timing.end);
+		const artwork = avatarArtwork(text, index, avatarStyle, timing);
 		svg.setAttribute('color', artwork.color);
 		svg.innerHTML =
 			artwork.markup +
