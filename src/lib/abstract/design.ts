@@ -42,9 +42,24 @@ export type LightKind = keyof typeof lightForms;
 export function isLight(kind: string): kind is LightKind {
 	return typeof kind === 'string' && Object.hasOwn(lightForms, kind);
 }
+export function isSciFi(kind: string): kind is LightKind | 'heat-field' {
+	return isLight(kind) || kind === 'heat-field';
+}
 
 export const forms = {
 	...lightForms,
+	'heat-field': [
+		'Thermal mass',
+		'Twin chambers',
+		'Vent',
+		'Updraft',
+		'Fault line',
+		'Wake',
+		'Spiral',
+		'Fin stack',
+		'Flare crown',
+		'Twisted ladder'
+	],
 	molecular: [
 		'Cluster',
 		'Double helix',
@@ -131,7 +146,7 @@ export function abstractDesign(value: string, index: number) {
 		body,
 		hot,
 		shade: mix(body, 56),
-		edge: mix(body, 15),
+		edge: mix(body, 15, `var(--rh-edge,${ink})`),
 		base: mix(body, 40),
 		steel: mix(body, 26, '#dce4f1'),
 		light: mix(body, 12, 'white')

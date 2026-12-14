@@ -8,11 +8,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { localSeason, seasonalOverlay, type Season } from './season.js';
+	import {
+		backgroundStyle,
+		defaultBackground,
+		watchScheme,
+		type AvatarBackground
+	} from './background.js';
 	import { avatarTiming } from './timing.js';
 	import { avatarArtwork, type AvatarKind } from './avatar.js';
 
 	export let avatarStyle: AvatarKind = 'robot';
 	export let kind: AvatarKind | undefined = undefined;
+	export let background: AvatarBackground = defaultBackground;
 	export let autoSeason = true;
 	export let season: Season | undefined = undefined;
 	export let width = 300;
@@ -24,14 +31,24 @@
 	export let clickable = false;
 
 	let mounted = false;
+	let scheme: AvatarBackground = 'dark';
+	let stopWatching: (() => void) | undefined;
 	onMount(() => {
 		mounted = true;
+		return () => stopWatching?.();
 	});
 	$: activeSeason =
 		season === undefined && mounted && autoSeason ? localSeason() : (season ?? 'none');
 
 	let svg: SVGSVGElement;
 	let running: SVGRectElement;
+
+	function followTheme(enabled: boolean) {
+		stopWatching?.();
+		stopWatching = enabled ? watchScheme(svg, (next) => (scheme = next)) : undefined;
+	}
+	$: if (mounted) followTheme(background === 'auto');
+	$: panel = background === 'auto' ? scheme : background;
 
 	// The host only signals activity. SVG owns the timeline, including click controls.
 	export function start() {
@@ -80,6 +97,7 @@
 	{width}
 	{height}
 	color={artwork.color}
+	style={backgroundStyle(kind ?? avatarStyle, panel)}
 >
 	<!-- Only bundled artwork and allowlisted timing IDs can reach these SVG groups. -->
 	<!-- eslint-disable svelte/no-at-html-tags -->

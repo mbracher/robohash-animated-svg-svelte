@@ -1,6 +1,6 @@
 import type { Season } from '../season.js';
 import { withTiming } from '../timing.js';
-import { designDigits, isLight, type AbstractKind, ink } from './design.js';
+import { designDigits, type AbstractKind, ink, isSciFi } from './design.js';
 import { at, mark, repeat, spin, transform, turn } from './svg.js';
 
 const colors = {
@@ -27,7 +27,8 @@ export function abstractSeason(
 		dataflow: 1,
 		'holographic-core': 2,
 		bioluminescence: 0,
-		'signal-scope': 1
+		'signal-scope': 1,
+		'heat-field': 2
 	}[kind];
 	const motif =
 		repeat(3, (i) => {
@@ -62,8 +63,9 @@ export function abstractSeason(
 					);
 			}
 		}) + mark(profile, 6, palette[form % 3]);
-	const corner = isLight(kind) ? 21 : 36;
-	const detail = isLight(kind) ? `<g transform="scale(.62)">${motif}</g>` : motif;
+	const framed = isSciFi(kind);
+	const corner = framed ? 21 : 36;
+	const detail = framed ? `<g transform="scale(.62)">${motif}</g>` : motif;
 	const art =
 		at(300 - corner, corner, spin(12, detail)) +
 		at(corner, 300 - corner, transform('scale', ['1', '.72', '1'], 3, detail));

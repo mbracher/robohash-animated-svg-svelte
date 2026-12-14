@@ -1,9 +1,16 @@
 import { localSeason, seasonalOverlay, type Season } from './season.js';
 export { localSeason, type Season } from './season.js';
+import {
+	backgroundProperties,
+	defaultBackground,
+	watchScheme,
+	type AvatarBackground
+} from './background.js';
 import { avatarTiming } from './timing.js';
 import { avatarArtwork, type AvatarKind } from './avatar.js';
 
 export interface RobotOptions {
+	background?: AvatarBackground;
 	autoSeason?: boolean;
 	season?: Season;
 	kind?: AvatarKind;
@@ -24,9 +31,10 @@ export function createRobot(
 	target: Element,
 	{
 		avatarStyle = 'robot',
+		kind,
+		background = defaultBackground,
 		autoSeason = true,
 		season = autoSeason ? localSeason() : 'none',
-		kind,
 		value = '',
 		index = -1,
 		width = 300,
@@ -66,8 +74,22 @@ export function createRobot(
  </rect>
  </g>`;
 	}
+	let stopWatching: (() => void) | undefined;
+	function paint(mode: AvatarBackground) {
+		for (const [key, value] of Object.entries(backgroundProperties(kind ?? avatarStyle, mode))) {
+			svg.style.setProperty(key, value);
+		}
+	}
+	function setBackground(mode: AvatarBackground) {
+		stopWatching?.();
+		stopWatching = undefined;
+		if (mode === 'auto') {
+			stopWatching = watchScheme(svg, paint);
+		} else paint(mode);
+	}
 	render(value, startOnLoad);
 	target.append(svg);
+	setBackground(background);
 
 	function isRunning() {
 		return getComputedStyle(svg.querySelector('rect[visibility]')!).visibility === 'visible';
@@ -86,6 +108,7 @@ export function createRobot(
 			if (isRunning()) stop();
 			else start();
 		},
+		setBackground,
 		setSeason(next: Season) {
 			if (season === next) return;
 			const controls = svg.lastElementChild!;
@@ -108,8 +131,10 @@ export function createRobot(
 			value = text;
 		},
 		destroy() {
+			stopWatching?.();
 			svg.remove();
 		}
 	};
 }
 export type { AvatarKind } from './avatar.js';
+export type { AvatarBackground } from './background.js';

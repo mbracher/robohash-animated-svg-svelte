@@ -45,6 +45,11 @@
 			p {
 				margin: 12px 0 30px;
 			}
+			.appearance {
+				display: flex;
+				flex-wrap: wrap;
+				column-gap: 20px;
+			}
 			#team {
 				display: grid;
 				grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
@@ -131,12 +136,23 @@
 			<header><a href="./">← Svelte demo</a><span>Vanilla JS / TS</span></header>
 			<h1>Type a name. Meet the team.</h1>
 			<p>
-				Try the same name on all nine cards to compare styles. Edit a name to change just that
+				Try the same name on all ten cards to compare styles. Edit a name to change just that
 				avatar, or stop and restart each animation independently.
 			</p>
-			<div class="season">
-				<label for="season">Season</label
-				><select id="season"></select>
+			<div class="appearance">
+				<div class="season">
+					<label for="season">Season</label
+					><select id="season"></select>
+				</div>
+				<div class="season">
+					<label for="background">Background</label>
+					<select id="background" autocomplete="off">
+						<option value="auto">Auto</option>
+						<option value="dark">Dark</option>
+						<option value="light">Light</option>
+						<option value="transparent" selected>Transparent</option>
+					</select>
+				</div>
 			</div>
 			<div id="team"></div>
 			<template id="card">
@@ -150,11 +166,11 @@
 			<p>
 				Omit <code>kind</code> for a robot. Choose <code>knight</code>, <code>market-maker</code>,
 				<code>molecular</code>, <code>mechanical</code>, <code>dataflow</code>,
-				<code>holographic-core</code>, <code>bioluminescence</code> or <code>signal-scope</code> for
-				the other styles. The browser builds each SVG locally from its name and style. Native SVG
-				animation (SMIL) handles movement and timing. The buttons call <code>start()</code> and
-				<code>stop()</code>, and <code>setValue()</code> updates the artwork without changing
-				playback.
+				<code>holographic-core</code>, <code>bioluminescence</code>, <code>signal-scope</code> or
+				<code>heat-field</code> for the other styles. The browser builds each SVG locally from its
+				name and style. Native SVG animation (SMIL) handles movement and timing. The buttons call
+				<code>start()</code> and <code>stop()</code>, and <code>setValue()</code> updates the
+				artwork without changing playback.
 			</p>
 			<a
 				href="https://github.com/mbracher/robohash-animated-svg-svelte#vanilla-javascript-and-typescript"
@@ -171,6 +187,7 @@
 			import { labels, seasons } from './demo-season.js';
 
 			const picker = document.querySelector('#season');
+			const background = document.querySelector('#background');
 			const automatic = localSeason();
 			picker.add(new Option(`Auto (${labels[automatic]})`, 'auto'));
 			for (const season of seasons) picker.add(new Option(labels[season], season));
@@ -187,6 +204,9 @@
 				for (const avatar of instances) avatar.setSeason(season);
 			}
 			picker.addEventListener('change', updateSeason);
+			background.addEventListener('change', () => {
+				for (const avatar of instances) avatar.setBackground(background.value);
+			});
 			const avatars = [
 				{ name: 'Alice', label: 'Robot' },
 				{ name: 'Bob', kind: 'knight', label: 'Knight' },
@@ -196,7 +216,8 @@
 				{ name: 'Foxtrot', kind: 'dataflow', label: 'Dataflow' },
 				{ name: 'Core', kind: 'holographic-core', label: 'Holographic core' },
 				{ name: 'Hotel', kind: 'bioluminescence', label: 'Bioluminescence' },
-				{ name: 'Pulse', kind: 'signal-scope', label: 'Signal scope' }
+				{ name: 'Pulse', kind: 'signal-scope', label: 'Signal scope' },
+				{ name: 'Ember', kind: 'heat-field', label: 'Heat field' }
 			];
 			for (const { name, kind, label } of avatars) {
 				const card = template.content.firstElementChild.cloneNode(true);
@@ -209,6 +230,7 @@
 				const avatar = createRobot(card.querySelector('.portrait'), {
 					kind,
 					season: automatic,
+					background: background.value,
 					value: name,
 					startOnLoad: autoplay
 				});

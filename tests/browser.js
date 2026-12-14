@@ -106,9 +106,55 @@ try {
 				['Dataflow', 'dataflow'],
 				['Holographic core', 'holographic-core'],
 				['Bioluminescence', 'bioluminescence'],
-				['Signal scope', 'signal-scope']
+				['Signal scope', 'signal-scope'],
+				['Heat field', 'heat-field']
 			];
 			const sveltePresets = {};
+			const backgrounds = page.locator('#background');
+			const panelColors = (selector) =>
+				page
+					.locator(selector + ' .avatar-backdrop > rect')
+					.evaluateAll((panels) => panels.map((panel) => globalThis.getComputedStyle(panel).fill));
+
+			await page.emulateMedia({ colorScheme: 'dark' });
+			const app = page.locator('main');
+			const checkBackground = async () => {
+				// Compare each seed with itself, since the plain panels use the avatar color.
+				const panels = () => panelColors(':is(#preview, #variant_0, #sample_99)');
+				const motion = page.locator('#preview animateTransform').first();
+				const started = await motion.evaluate((el) => el.getStartTime());
+				assert.equal(await backgrounds.inputValue(), 'dark');
+				assert.equal(await page.locator('#preview .avatar-backdrop:visible').count(), 1);
+				const dark = await panels();
+				assert.equal(dark.length, 3);
+				await backgrounds.selectOption('light');
+				const light = await panels();
+				assert.ok(light.every((color, i) => color !== dark[i]));
+				await app.evaluate((el) => (el.style.colorScheme = 'light'));
+				await page.getByRole('button', { name: 'Auto', exact: true }).click();
+				assert.equal(await backgrounds.inputValue(), 'auto');
+				assert.deepEqual(await panels(), light);
+				await app.evaluate((el) => (el.style.colorScheme = 'dark'));
+				assert.deepEqual(await panels(), dark);
+				await app.evaluate((el) => {
+					el.style.colorScheme = '';
+					el.dataset.theme = 'light';
+				});
+				assert.deepEqual(await panels(), light);
+				await running('variant_0', false);
+				await page.getByRole('button', { name: 'Transparent', exact: true }).click();
+				await app.evaluate((el) => el.removeAttribute('data-theme'));
+				assert.equal(await backgrounds.inputValue(), 'transparent');
+				assert.equal(await page.locator('.avatar-backdrop:visible').count(), 0);
+				await page.getByRole('button', { name: 'Dark', exact: true }).click();
+				assert.deepEqual(await panels(), dark);
+				await checkPreview(true);
+				assert.equal(await motion.evaluate((el) => el.getStartTime()), started);
+				await running('variant_0', false);
+			};
+			assert.equal(await backgrounds.inputValue(), 'transparent');
+			assert.equal(await page.locator('.avatar-backdrop:visible').count(), 0);
+			await backgrounds.selectOption('dark');
 			for (const [label, kind] of abstractStyles) {
 				await page.getByRole('button', { name: label, exact: true }).click();
 				await page.locator('#preview > .' + kind).waitFor();
@@ -123,6 +169,7 @@ try {
 				await checkPreview(true);
 				const motion = page.locator('#preview > .' + kind + ' animateTransform').first();
 				const started = await motion.evaluate((el) => el.getStartTime());
+				await checkBackground();
 				await picker.selectOption('christmas');
 				await checkDetail('preview', true);
 				assert.equal(await motion.evaluate((el) => el.getStartTime()), started);
@@ -152,6 +199,7 @@ try {
 			await page.locator('#preview').click();
 			await checkPreview(true);
 			await arm.waitFor({ state: 'visible' });
+			await checkBackground();
 			await page.waitForFunction(
 				(width) =>
 					Math.abs(
@@ -177,26 +225,61 @@ try {
 			await checkPreview(true);
 			const plume = page.locator('#preview .knight_plume animateTransform');
 			await plume.evaluate((el) => el.getStartTime());
+			await checkBackground();
 			await page.getByRole('button', { name: 'Robots', exact: true }).click();
 			await page.locator('#preview .robot_head').waitFor();
 			await checkPreview(true);
+			await checkBackground();
 			assert.deepEqual(errors, []);
 			await page.getByRole('link', { name: 'try vanilla JavaScript / TypeScript' }).click();
 			await page.locator('article').first().locator('.robot_head').waitFor();
 			const knight = page.getByRole('article').filter({ hasText: 'Knight' });
 			await knight.getByRole('button', { name: 'Stop Knight animation' }).click();
 			const knightId = await knight.locator('svg').getAttribute('id');
+			const field = page.locator('article .heat-field');
+			const fieldMotion = field.locator('animateTransform').first();
+			const fieldStart = await fieldMotion.evaluate((el) => el.getStartTime());
+			assert.equal(await backgrounds.inputValue(), 'transparent');
+			assert.equal(await page.locator('article .avatar-backdrop:visible').count(), 0);
+			await backgrounds.selectOption('dark');
+			const dark = await panelColors('article');
+			assert.equal(dark.length, 10);
+			await backgrounds.selectOption('transparent');
+			assert.equal(await page.locator('article .avatar-backdrop:visible').count(), 0);
+			await backgrounds.selectOption('light');
+			assert.equal(await page.locator('article .avatar-backdrop:visible').count(), 10);
+			const light = await panelColors('article');
+			assert.ok(light.every((color, i) => color !== dark[i]));
+			await backgrounds.selectOption('auto');
+			assert.deepEqual(await panelColors('article'), dark);
+			await page.emulateMedia({ colorScheme: 'light' });
+			await page.waitForFunction(
+				(color) =>
+					globalThis.getComputedStyle(
+						globalThis.document.querySelector('article .heat-field .avatar-backdrop > rect')
+					).fill === color,
+				light.at(-1)
+			);
+			assert.deepEqual(await panelColors('article'), light);
+			await app.evaluate((el) => el.classList.add('dark'));
+			assert.deepEqual(await panelColors('article'), dark);
+			await field.evaluate((el) => el.closest('article').setAttribute('data-bs-theme', 'light'));
+			assert.deepEqual(await panelColors('article'), [...dark.slice(0, -1), light.at(-1)]);
+			await backgrounds.selectOption('dark');
+			await app.evaluate((el) => el.classList.remove('dark'));
+			assert.deepEqual(await panelColors('article'), dark);
+			assert.equal(await fieldMotion.evaluate((el) => el.getStartTime()), fieldStart);
 			await running(knightId, false);
 			for (const season of ['easter', 'christmas', 'new-year', 'none', 'spring']) {
 				if (season !== 'easter') await picker.selectOption(season);
 				assert.equal(
 					await page.locator('article svg > g[data-season]').count(),
-					season === 'none' ? 0 : 9
+					season === 'none' ? 0 : 10
 				);
 				if (season !== 'none')
 					assert.equal(
 						await page.locator(`article svg > g[data-season="${season}"] + g:last-child`).count(),
-						9
+						10
 					);
 				await running(knightId, false);
 				if (season === 'christmas' || season === 'new-year') {
@@ -242,7 +325,7 @@ try {
 			await running(knightId, false);
 			await knight.getByRole('button', { name: 'Start Knight animation' }).click();
 			await running(knightId, true);
-			assert.equal(await page.locator('article svg').count(), 9);
+			assert.equal(await page.locator('article svg').count(), 10);
 			await page.locator('article .trading_jacket').waitFor();
 			await page.locator('article .knight_head').waitFor();
 			await page.getByRole('link', { name: 'Svelte demo' }).click();
@@ -255,6 +338,20 @@ try {
 				route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' })
 			);
 			await page.goto('/vanilla.html');
+			const defaults = await page.evaluate(
+				async (kinds) => {
+					const { createRobot } = await import('/vanilla.js');
+					return kinds.map((kind) => {
+						const avatar = createRobot(globalThis.document.body, { kind });
+						const panel = avatar.svg.querySelector('.avatar-backdrop');
+						const display = globalThis.getComputedStyle(panel).display;
+						avatar.destroy();
+						return display;
+					});
+				},
+				['robot', 'knight', 'market-maker', ...Object.keys(sveltePresets)]
+			);
+			assert.deepEqual(defaults, Array(10).fill('none'));
 			// Check preset indexes against the Svelte gallery using the shipped entry point.
 			const vanillaPresets = await page.evaluate(async (kinds) => {
 				const { createRobot } = await import('/vanilla.js');

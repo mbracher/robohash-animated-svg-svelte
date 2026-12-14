@@ -1,3 +1,4 @@
+import { backdrop } from '../background.js';
 import { designDigits, type LightKind } from './design.js';
 import {
 	animate,
@@ -71,8 +72,10 @@ export function lightDesign(kind: LightKind, digits: number[], id: string) {
 		outputs,
 		id,
 		background: palette.background,
-		body: `hsl(${palette.primary[primary]} 94% 67%)`,
-		hot: `hsl(${palette.accent[accent]} 100% 69%)`
+		body: `hsl(${palette.primary[primary]} 94% var(--rh-body,67%))`,
+		hot: `hsl(${palette.accent[accent]} 100% var(--rh-accent,69%))`,
+		glow: `hsl(${palette.primary[primary]} 94% 67%)`,
+		hotGlow: `hsl(${palette.accent[accent]} 100% 69%)`
 	};
 }
 export type Light = ReturnType<typeof lightDesign>;
@@ -91,7 +94,7 @@ export function dashed(art: string, dash: string, distance: number, seconds: num
 	return `<g stroke-dasharray="${dash}">${animate('stroke-dashoffset', ['0', String(distance)], seconds)}${art}</g>`;
 }
 export function lightFrame(d: Light) {
-	const defs = [d.body, d.hot]
+	const defs = [d.glow, d.hotGlow]
 		.map(
 			(c, i) =>
 				`<radialGradient id="${d.id}_light${i}"><stop stop-color="${c}" stop-opacity=".85"/><stop offset=".38" stop-color="${c}" stop-opacity=".23"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
@@ -107,15 +110,18 @@ export function lightFrame(d: Light) {
 		)
 	);
 	return (
-		`<defs>${defs}</defs><rect x="-200" y="-200" width="400" height="400" rx="26" fill="${d.background}"/>` +
-		fade(0.29, glow(d, 198, d.kind === 'bioluminescence')) +
-		(d.kind === 'bioluminescence'
-			? fade(0.34, stars)
-			: fade(0.15, path(grid, d.body, 0.9)) +
-				fade(
-					0.55,
-					path('M-177 -155v-22h22M155 -177h22v22M177 155v22h-22M-155 177h-22v-22', d.body, 1.4)
-				))
+		`<defs>${defs}</defs>` +
+		backdrop(
+			d.background,
+			fade(0.29, glow(d, 198, d.kind === 'bioluminescence')) +
+				(d.kind === 'bioluminescence'
+					? fade(0.34, stars)
+					: fade(0.15, path(grid, d.body, 0.9)) +
+						fade(
+							0.55,
+							path('M-177 -155v-22h22M155 -177h22v22M177 155v22h-22M-155 177h-22v-22', d.body, 1.4)
+						))
+		)
 	);
 }
 
