@@ -63,7 +63,8 @@ export function backgroundProperties(kind: string, mode: AvatarBackground): Reco
 		return {
 			'--rh-frame': light || dark ? 'inline' : '',
 			'--rh-panel': light ? '#f8faff' : dark ? darkPanel : '',
-			'--rh-edge': dark && abstract ? '#95a9c5' : ''
+			'--rh-edge': dark && abstract ? '#95a9c5' : '',
+			'--rh-pigment-lift': dark && kind === 'pigment-drift' ? '51%' : ''
 		};
 	}
 	const transparent = !light && !dark;

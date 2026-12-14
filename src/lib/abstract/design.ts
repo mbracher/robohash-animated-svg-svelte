@@ -85,6 +85,18 @@ export const forms = {
 		'Index drum',
 		'Surface scanner'
 	],
+	'pigment-drift': [
+		'Tributaries',
+		'Knot',
+		'Rain script',
+		'Confluence',
+		'Feather',
+		'Rift',
+		'Fan',
+		'Helix',
+		'Bloom',
+		'Delta'
+	],
 	molecular: [
 		'Cluster',
 		'Double helix',

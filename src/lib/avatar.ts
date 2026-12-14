@@ -4,6 +4,7 @@ import { lightLattice } from './abstract/light-lattice.js';
 import { kineticInstruments } from './abstract/kinetic-instruments.js';
 import { heatField } from './abstract/heat-field.js';
 import { signalScope } from './abstract/signal-scope.js';
+import { pigmentDriftArtwork } from './abstract/pigment-drift.js';
 import { plainBackdrop } from './background.js';
 import { lightArtwork } from './abstract/light.js';
 import {
@@ -53,6 +54,11 @@ export function avatarArtwork(
 				: lightArtwork(kind, value, index, controlId, lightRenderers[kind]);
 		const art = `<g class="${kind}" data-form="${forms[kind][form]}" transform="translate(150 150) scale(.75)" stroke-linejoin="round" stroke-linecap="round">${markup}</g>`;
 		return { color, markup: withTiming(art, begin, end) };
+	}
+	if (kind === 'pigment-drift') {
+		const { form, color, markup } = pigmentDriftArtwork(value, index);
+		const art = `<g class="${kind}" data-form="${forms[kind][form]}" transform="translate(150 150) scale(.75)" stroke-linejoin="round" stroke-linecap="round">${markup}</g>`;
+		return { color, markup: plainBackdrop + withTiming(art, begin, end) };
 	}
 	if (isAbstract(kind)) {
 		const design = abstractDesign(value, index);

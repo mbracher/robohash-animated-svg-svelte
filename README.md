@@ -1,6 +1,6 @@
 # Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [light lattice](#light-lattice) or [heat field](#heat-field). The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
+Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [Pigment Drift](#pigment-drift), [light lattice](#light-lattice) or [heat field](#heat-field). The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg)
 
@@ -41,7 +41,7 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same twelve styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same thirteen styles and playback controls.
 
 | `kind`                | What changes with the text                                                                        | Animation                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -55,6 +55,7 @@ Omit `kind` for the default robot. Both APIs support the same twelve styles and 
 | `bioluminescence`     | Growth pattern, density, channels, center shape and two colors                                    | Filaments ripple, cells orbit and spores spiral      |
 | `signal-scope`        | Display, density, channels, center shape and two colors                                           | Traces sweep, signals pulse and spectra rise         |
 | `light-lattice`       | Form, density, layout, node design and two colors                                                 | Towers rise, signals converge and surfaces turn      |
+| `pigment-drift`       | Form, structure, brush pattern and weight, pose and two ink colors                                | Strokes curl, branch, separate and gather            |
 | `kinetic-instruments` | Instrument, frame, moving parts, pose, metal finishes and light color                             | Arms pivot, drums rotate and scanners traverse rails |
 | `heat-field`          | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                  |
 
@@ -68,6 +69,13 @@ Omit `kind` for the default robot. Both APIs support the same twelve styles and 
 <RobohashAnimatedSvg kind="holographic-core" value="Core" controlId="core" startOnLoad />
 <RobohashAnimatedSvg kind="bioluminescence" value="Hotel" controlId="bloom" startOnLoad />
 <RobohashAnimatedSvg kind="signal-scope" value="Pulse" controlId="scope" startOnLoad />
+<RobohashAnimatedSvg
+	kind="pigment-drift"
+	value="Sumi"
+	background="auto"
+	controlId="pigment"
+	startOnLoad
+/>
 <RobohashAnimatedSvg
 	kind="kinetic-instruments"
 	value="Axis"
@@ -99,7 +107,7 @@ For `molecular`, `mechanical` and `dataflow`, six ten-way choices from SHA-512 s
 
 ### Avatar backgrounds
 
-All twelve styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
+All thirteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
 
 In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light` or `dark`. Otherwise it looks for the nearest ancestor with `data-theme="light"`, `data-theme="dark"`, the equivalent `data-bs-theme`, or a `.light` or `.dark` class. With no app setting, it follows the device’s `prefers-color-scheme`. Only `auto` uses a temporary dark panel during server rendering until the avatar mounts in the browser.
 
@@ -108,6 +116,12 @@ In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light
 ```
 
 Change the Svelte `background` prop or call `avatar.setBackground('auto')` in vanilla JavaScript to switch without restarting playback. Both entry points export the `AvatarBackground` type.
+
+### Pigment Drift
+
+Pigment Drift starts with Tributaries, an open brushstroke that divides into swaying branches. Six digits select form, structure, brush pattern and weight, pose, primary ink and secondary ink. The secondary ink also sets the signal color and shifts the starting pose. Each of the ten forms has five stroke patterns.
+
+The default transparent mode leaves the host surface visible. Dark panels brighten the strokes, grain and signal points while preserving the original seed and motion. Choose `background="auto"` to follow the host theme.
 
 ### Kinetic Instruments
 
@@ -226,7 +240,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | Prop          | Default       | What it does                                                                                                           |
 | ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`       | Selects one of the [twelve styles](#choose-a-style).                                                                   |
+| `kind`        | `robot`       | Selects one of the [thirteen styles](#choose-a-style).                                                                 |
 | `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
 | `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
 | `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
@@ -268,9 +282,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the twelve names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the thirteen names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all twelve styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all thirteen styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -290,6 +304,7 @@ if (team) {
 	createRobot(team, { ...options, kind: 'bioluminescence' });
 	createRobot(team, { ...options, kind: 'signal-scope' });
 	createRobot(team, { ...options, kind: 'light-lattice', background: 'auto' });
+	createRobot(team, { ...options, kind: 'pigment-drift', background: 'auto' });
 	createRobot(team, { ...options, kind: 'kinetic-instruments', background: 'auto' });
 	createRobot(team, { ...options, kind: 'heat-field', background: 'transparent' });
 }

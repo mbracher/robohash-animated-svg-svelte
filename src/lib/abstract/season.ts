@@ -22,6 +22,7 @@ export function abstractSeason(
 	const [form] = designDigits(value, index);
 	const palette = colors[season];
 	const profile = {
+		'pigment-drift': 0,
 		molecular: 0,
 		mechanical: 2,
 		dataflow: 1,
