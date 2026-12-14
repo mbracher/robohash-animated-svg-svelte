@@ -30,6 +30,7 @@
 		'holographic-core',
 		'bioluminescence',
 		'signal-scope',
+		'light-lattice',
 		'heat-field'
 	] as const;
 	let kind: (typeof kinds)[number] = 'robot';
@@ -43,6 +44,7 @@
 		'holographic-core': 'Holographic core',
 		bioluminescence: 'Bioluminescence',
 		'signal-scope': 'Signal scope',
+		'light-lattice': 'Light lattice',
 		'heat-field': 'Heat field'
 	};
 	const nouns = {
@@ -55,6 +57,7 @@
 		'holographic-core': 'holographic core',
 		bioluminescence: 'light bloom',
 		'signal-scope': 'signal scope',
+		'light-lattice': 'light lattice',
 		'heat-field': 'heat field'
 	};
 	const parts = {
@@ -69,6 +72,7 @@
 		bioluminescence: 'a growth pattern, density, input and output channels, nucleus and two colors',
 		'signal-scope':
 			'a display, trace density, input and output channels, center shape and two colors',
+		'light-lattice': 'a form, density, layout, node design and two colors',
 		'heat-field': 'a surface, structure, heat distribution, angle and two color ranges'
 	};
 	const movements = {
@@ -81,6 +85,7 @@
 		'holographic-core': 'rotating projections to the central processing pulse',
 		bioluminescence: 'pulsing filaments to rippling membranes',
 		'signal-scope': 'sweeping beams to traveling waveforms',
+		'light-lattice': 'rising towers to folding surfaces',
 		'heat-field': 'turning thermal surfaces to sweeping scans'
 	};
 	$: panel = background === 'auto' ? scheme : background;

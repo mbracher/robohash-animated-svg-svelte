@@ -161,6 +161,18 @@ const lightForms = {
 		'Sea fan',
 		'Vortex'
 	],
+	'light-lattice': [
+		'Wire cube',
+		'Pulse city',
+		'Facet relay',
+		'Folded tape',
+		'Lightway',
+		'Circuit tree',
+		'Spiral stair',
+		'Sail fan',
+		'Wave terrain',
+		'Suspension bridge'
+	],
 	'signal-scope': [
 		'Phase portrait',
 		'Waterfall',
@@ -262,6 +274,7 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 			const hues = {
 				'holographic-core': [188, 52],
 				bioluminescence: [169, 300],
+				'light-lattice': [187, 91],
 				'signal-scope': [135, 16]
 			}[kind];
 			assert.ok(html.includes('hsl(' + hues[0] + ' 94% 67%)'));

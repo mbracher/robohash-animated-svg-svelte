@@ -59,23 +59,77 @@ const palettes = {
 		accent: [49, 29, 60, 16, 75, 336, 39, 7, 299, 25]
 	}
 };
+
+// Each row sets the lit hue, shadow hue and edge lightness. Orange shadows
+// cross red at 0°, so use -18° to interpolate along the short arc.
+const latticeSurfaces = [
+	[187, 230, 67],
+	[23, -18, 64],
+	[149, 194, 63],
+	[212, 260, 70],
+	[83, 156, 62],
+	[268, 225, 73],
+	[355, 313, 69],
+	[322, 267, 67],
+	[47, 8, 61],
+	[240, 216, 91]
+];
+// The second color digit sets the accent's distance around the color wheel
+// and the background. Keep the two signals distinct where their paths meet.
+const latticeAccents = [
+	[-163, '#040e24'],
+	[-141, '#220b1e'],
+	[-67, '#051a21'],
+	[-96, '#031b19'],
+	[143, '#150927'],
+	[92, '#24091b'],
+	[-115, '#160b21'],
+	[169, '#210c12'],
+	[68, '#081628'],
+	[118, '#0f0b29']
+] as const;
+function lightColors(kind: LightKind, primary: number, accent: number) {
+	if (kind === 'light-lattice') {
+		const [hue, shadowHue, edgeLightness] = latticeSurfaces[primary];
+		const [offset, background] = latticeAccents[accent];
+		return { hue, shadowHue, edgeLightness, background, accentHue: (hue + offset + 360) % 360 };
+	}
+	const palette = palettes[kind];
+	const hue = palette.primary[primary];
+	return {
+		hue,
+		shadowHue: hue,
+		edgeLightness: 67,
+		background: palette.background,
+		accentHue: palette.accent[accent]
+	};
+}
+
 export function lightDesign(kind: LightKind, digits: number[], id: string) {
 	const [form, density, layout, core, primary, accent] = digits;
-	const palette = palettes[kind];
+	const { hue, shadowHue, edgeLightness, accentHue, background } = lightColors(
+		kind,
+		primary,
+		accent
+	);
 	const [inputs, outputs] = layouts[layout];
 	return {
 		kind,
 		form,
 		density,
+		layout,
 		core,
 		inputs,
 		outputs,
 		id,
-		background: palette.background,
-		body: `hsl(${palette.primary[primary]} 94% var(--rh-body,67%))`,
-		hot: `hsl(${palette.accent[accent]} 100% var(--rh-accent,69%))`,
-		glow: `hsl(${palette.primary[primary]} 94% 67%)`,
-		hotGlow: `hsl(${palette.accent[accent]} 100% 69%)`
+		background,
+		hue,
+		shadowHue,
+		accentHue,
+		body: `hsl(${hue} 94% var(--rh-body,${edgeLightness}%))`,
+		hot: `hsl(${accentHue} 100% var(--rh-accent,69%))`,
+		glow: `hsl(${hue} 94% ${edgeLightness}%)`,
+		hotGlow: `hsl(${accentHue} 100% 69%)`
 	};
 }
 export type Light = ReturnType<typeof lightDesign>;
@@ -193,6 +247,9 @@ export function lightArtwork(
 	draw: (d: Light) => string
 ) {
 	const d = lightDesign(kind, designDigits(value, index, presets), id);
+	// Lattice forms carry their own pulses and occupy the full frame.
+	if (kind === 'light-lattice')
+		return { color: d.body, form: d.form, markup: lightFrame(d) + draw(d) };
 	const { tracks, packets } = channels(d);
 	const markup = lightFrame(d) + tracks + draw(d) + packets + processor(d);
 	return { color: d.body, form: d.form, markup };

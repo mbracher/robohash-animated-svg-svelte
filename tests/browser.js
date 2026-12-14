@@ -107,9 +107,11 @@ try {
 				['Holographic core', 'holographic-core'],
 				['Bioluminescence', 'bioluminescence'],
 				['Signal scope', 'signal-scope'],
+				['Light lattice', 'light-lattice'],
 				['Heat field', 'heat-field']
 			];
 			const sveltePresets = {};
+			const kinds = ['robot', 'knight', 'market-maker', ...abstractStyles.map(([, kind]) => kind)];
 			const backgrounds = page.locator('#background');
 			const panelColors = (selector) =>
 				page
@@ -243,11 +245,11 @@ try {
 			assert.equal(await page.locator('article .avatar-backdrop:visible').count(), 0);
 			await backgrounds.selectOption('dark');
 			const dark = await panelColors('article');
-			assert.equal(dark.length, 10);
+			assert.equal(dark.length, kinds.length);
 			await backgrounds.selectOption('transparent');
 			assert.equal(await page.locator('article .avatar-backdrop:visible').count(), 0);
 			await backgrounds.selectOption('light');
-			assert.equal(await page.locator('article .avatar-backdrop:visible').count(), 10);
+			assert.equal(await page.locator('article .avatar-backdrop:visible').count(), kinds.length);
 			const light = await panelColors('article');
 			assert.ok(light.every((color, i) => color !== dark[i]));
 			await backgrounds.selectOption('auto');
@@ -274,12 +276,12 @@ try {
 				if (season !== 'easter') await picker.selectOption(season);
 				assert.equal(
 					await page.locator('article svg > g[data-season]').count(),
-					season === 'none' ? 0 : 10
+					season === 'none' ? 0 : kinds.length
 				);
 				if (season !== 'none')
 					assert.equal(
 						await page.locator(`article svg > g[data-season="${season}"] + g:last-child`).count(),
-						10
+						kinds.length
 					);
 				await running(knightId, false);
 				if (season === 'christmas' || season === 'new-year') {
@@ -325,7 +327,7 @@ try {
 			await running(knightId, false);
 			await knight.getByRole('button', { name: 'Start Knight animation' }).click();
 			await running(knightId, true);
-			assert.equal(await page.locator('article svg').count(), 10);
+			assert.equal(await page.locator('article svg').count(), kinds.length);
 			await page.locator('article .trading_jacket').waitFor();
 			await page.locator('article .knight_head').waitFor();
 			await page.getByRole('link', { name: 'Svelte demo' }).click();
@@ -338,20 +340,17 @@ try {
 				route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' })
 			);
 			await page.goto('/vanilla.html');
-			const defaults = await page.evaluate(
-				async (kinds) => {
-					const { createRobot } = await import('/vanilla.js');
-					return kinds.map((kind) => {
-						const avatar = createRobot(globalThis.document.body, { kind });
-						const panel = avatar.svg.querySelector('.avatar-backdrop');
-						const display = globalThis.getComputedStyle(panel).display;
-						avatar.destroy();
-						return display;
-					});
-				},
-				['robot', 'knight', 'market-maker', ...Object.keys(sveltePresets)]
-			);
-			assert.deepEqual(defaults, Array(10).fill('none'));
+			const defaults = await page.evaluate(async (kinds) => {
+				const { createRobot } = await import('/vanilla.js');
+				return kinds.map((kind) => {
+					const avatar = createRobot(globalThis.document.body, { kind });
+					const panel = avatar.svg.querySelector('.avatar-backdrop');
+					const display = globalThis.getComputedStyle(panel).display;
+					avatar.destroy();
+					return display;
+				});
+			}, kinds);
+			assert.deepEqual(defaults, Array(kinds.length).fill('none'));
 			// Check preset indexes against the Svelte gallery using the shipped entry point.
 			const vanillaPresets = await page.evaluate(async (kinds) => {
 				const { createRobot } = await import('/vanilla.js');
@@ -367,6 +366,62 @@ try {
 				return result;
 			}, Object.keys(sveltePresets));
 			assert.deepEqual(vanillaPresets, sveltePresets);
+			// Exercise the documented text seeds and measure the animated paths,
+			// independently of the outer group's rotation and the playback indicator.
+			const latticeForms = await page.evaluate(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				const seeds = [
+					'Arlo',
+					'Iris',
+					'Jade',
+					'Stella',
+					'hello',
+					'Nova',
+					'Orion',
+					'Lumen',
+					'Vega',
+					'Atlas'
+				];
+				return seeds.map((value) => {
+					const avatar = createRobot(globalThis.document.body, {
+						kind: 'light-lattice',
+						value,
+						autoSeason: false,
+						startOnLoad: true
+					});
+					const { svg } = avatar;
+					const art = svg.querySelector('.light-lattice');
+					svg.pauseAnimations();
+					const geometry = art.querySelector('animate[attributeName="d"]')?.parentNode;
+					const signal = art.querySelector(
+						'animate[attributeName="stroke-dashoffset"]'
+					)?.parentNode;
+					const sample = (time) => {
+						svg.setCurrentTime(time);
+						// Circuit tree sends pulses down fixed paths.
+						if (!geometry) return globalThis.getComputedStyle(signal).strokeDashoffset;
+						const point = geometry.getPointAtLength(geometry.getTotalLength() / 2);
+						return [point.x, point.y].join(' ');
+					};
+					if (sample(0) === sample(0.83)) throw new Error('No motion for ' + value);
+					// The relay's exposed signals adapt to the panel. Its edges stay
+					// luminous against the same dark facets in every mode.
+					if (art.dataset.form === 'Facet relay') {
+						const colors = (mode) => {
+							avatar.setBackground(mode);
+							return [signal, geometry].map((el) => globalThis.getComputedStyle(el).stroke);
+						};
+						const modes = ['dark', 'light', 'transparent'].map(colors);
+						if (new Set(modes.map(([stroke]) => stroke)).size !== 3)
+							throw new Error('Signal contrast did not follow the background');
+						if (new Set(modes.map(([, edge]) => edge)).size !== 1)
+							throw new Error('Facet edges changed with the background');
+					}
+					avatar.destroy();
+					return art.dataset.form;
+				});
+			});
+			assert.deepEqual(latticeForms, sveltePresets['light-lattice']);
 			const robots = await page.evaluateHandle(async () => {
 				const { createRobot } = await import('/vanilla.js');
 				return [

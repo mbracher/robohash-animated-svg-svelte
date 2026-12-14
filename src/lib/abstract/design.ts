@@ -25,6 +25,18 @@ export const lightForms = {
 		'Sea fan',
 		'Vortex'
 	],
+	'light-lattice': [
+		'Wire cube',
+		'Pulse city',
+		'Facet relay',
+		'Folded tape',
+		'Lightway',
+		'Circuit tree',
+		'Spiral stair',
+		'Sail fan',
+		'Wave terrain',
+		'Suspension bridge'
+	],
 	'signal-scope': [
 		'Phase portrait',
 		'Waterfall',
