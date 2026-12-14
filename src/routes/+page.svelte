@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
+	import { echoGallery } from './echo-gallery.js';
 	import { defaultBackground, watchScheme, type AvatarBackground } from '../lib/background.js';
 	import { forms, isAbstract, isSciFi } from '../lib/abstract/design.js';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
 	import { seasons, labels } from '../demo-season.js';
@@ -34,7 +35,8 @@
 		'light-lattice',
 		'heat-field',
 		'kinetic-instruments',
-		'grain-flow'
+		'grain-flow',
+		'echo-stack'
 	] as const;
 	let kind: (typeof kinds)[number] = 'robot';
 	const names = {
@@ -51,7 +53,8 @@
 		'light-lattice': 'Light lattice',
 		'heat-field': 'Heat field',
 		'kinetic-instruments': 'Kinetic Instruments',
-		'grain-flow': 'Grain Flow'
+		'grain-flow': 'Grain Flow',
+		'echo-stack': 'Echo stack'
 	};
 	const nouns = {
 		robot: 'robot',
@@ -67,7 +70,8 @@
 		'light-lattice': 'light lattice',
 		'heat-field': 'heat field',
 		'kinetic-instruments': 'kinetic instrument',
-		'grain-flow': 'sand sculpture'
+		'grain-flow': 'sand sculpture',
+		'echo-stack': 'echo stack'
 	};
 	const parts = {
 		robot: 'a color, body, face, eyes, mouth and accessory',
@@ -86,7 +90,9 @@
 		'heat-field': 'a surface, structure, heat distribution, angle and two color ranges',
 		'kinetic-instruments':
 			'an instrument, frame, moving parts, pose, metal finishes and light color',
-		'grain-flow': 'a form, its construction, grain layers, proportions, tilt and two colors'
+		'grain-flow': 'a form, its construction, grain layers, proportions, tilt and two colors',
+		'echo-stack':
+			'a surface, layer count and spacing, profile, tilt, color family, shade and accent'
 	};
 	const movements = {
 		robot: 'a head tilt to a blinking eye',
@@ -102,10 +108,12 @@
 		'light-lattice': 'rising towers to folding surfaces',
 		'heat-field': 'turning thermal surfaces to sweeping scans',
 		'kinetic-instruments': 'sliding calipers to spinning gyroscopes',
-		'grain-flow': 'windblown ridges to sand climbing a rotating pyramid'
+		'grain-flow': 'windblown ridges to sand climbing a rotating pyramid',
+		'echo-stack': 'turning cross sections to waves of light'
 	};
 	$: panel = background === 'auto' ? scheme : background;
 	$: singular = nouns[kind];
+	$: article = kind === 'echo-stack' ? 'an' : 'a';
 	$: formNames = isAbstract(kind) ? forms[kind] : undefined;
 	let variantAutoplay = Array<boolean>(10).fill(true);
 	let sampleAutoplay = Array<boolean>(100).fill(false);
@@ -126,21 +134,52 @@
 
 	let more: HTMLDetailsElement;
 	let showSamples = false;
-	function toggleAll() {
-		const mountSamples = !showSamples && formNames !== undefined;
+	let grid: HTMLElement;
+	let batch: ReturnType<typeof echoGallery> | undefined;
+	let preparing = false;
+	let batchSupported = false;
+	function useBatch(active: boolean) {
+		if (active) batch ??= echoGallery(grid, sampleRunning, () => panel, preparing);
+		else {
+			batch?.destroy();
+			batch = undefined;
+		}
+	}
+	$: useBatch(
+		batchSupported &&
+			kind === 'echo-stack' &&
+			grid?.isConnected &&
+			(preparing || sampleRunning.filter(Boolean).length >= 16)
+	);
+	onDestroy(() => batch?.destroy());
+	async function toggleAll() {
+		// In Firefox, prepare the first sheet before starting the SVG clocks.
+		preparing = !allRunning && batchSupported && kind === 'echo-stack';
+		const autoplaySamples = !showSamples && formNames !== undefined && !preparing;
 		if (!allRunning) {
 			// WebKit can miss start events dispatched before a new SVG's first frame.
 			// Start lazy samples on their own timeline and signal only mounted avatars.
-			if (mountSamples) sampleAutoplay = Array<boolean>(sampleRunning.length).fill(true);
+			if (autoplaySamples) sampleAutoplay = Array<boolean>(sampleRunning.length).fill(true);
 			more.open = true;
 			showSamples = true;
+			if (preparing) {
+				await tick();
+				useBatch(true);
+				const current = batch;
+				await current?.ready;
+				if (current !== batch || kind !== 'echo-stack') {
+					preparing = false;
+					return;
+				}
+			}
 		}
 		const action = allRunning ? 'stop' : 'start';
 		for (const avatar of [robot, ...variants]) avatar[action]();
-		if (!mountSamples) {
+		if (!autoplaySamples) {
 			for (const avatar of samples) avatar[action]();
 		}
 	}
+	$: if (allRunning || kind !== 'echo-stack') preparing = false;
 	const repo = 'https://github.com/mbracher/robohash-animated-svg-svelte';
 
 	onMount(() => {
@@ -148,8 +187,16 @@
 		const requested = new URLSearchParams(window.location.search).get('kind');
 		const initial = kinds.find((option) => option === requested);
 		if (initial) selectKind(initial);
+		// The SVG fast path is quicker in Chromium and WebKit. Gecko spends
+		// most of the gallery's frame time computing bounds for changing paths.
+		batchSupported =
+			navigator.userAgent.includes('Gecko/') &&
+			typeof OffscreenCanvas !== 'undefined' &&
+			typeof Worker !== 'undefined' &&
+			!!OffscreenCanvas.prototype.transferToImageBitmap;
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			previewAutoplay = false;
+			if (kind === 'echo-stack') variantAutoplay = Array<boolean>(10).fill(false);
 			for (const avatar of [robot, ...variants]) avatar.stop();
 		}
 		return watchScheme(generator, (next) => (scheme = next));
@@ -202,7 +249,7 @@
 	<section id="generator" bind:this={generator}>
 		<div class="intro">
 			<h1 class:long={kind === 'market-maker' || kind === 'pigment-drift' || isSciFi(kind)}>
-				Turn text into<br />a <em>{singular}.</em>
+				Turn text into<br />{article} <em>{singular}.</em>
 			</h1>
 			<p>
 				Choose a style and type any text. Your browser creates the same animated SVG avatar for the
@@ -311,11 +358,12 @@
 			<div>
 				<h2>{names[kind]} gallery</h2>
 				<p>
-					Click a {singular} to start or stop it. To use preset #01, omit <code>value</code> and set
+					Click {article}
+					{singular} to start or stop it. To use preset #01, omit <code>value</code> and set
 					<code>index</code> to 0.
 				</p>
 			</div>
-			<button class="outline" on:click={toggleAll}>
+			<button class="outline" disabled={preparing} on:click={toggleAll}>
 				{allRunning ? 'Stop all' : 'Start all'}
 				{singular}s
 			</button>
@@ -365,8 +413,14 @@
 		>
 			<summary>Explore 100 more {singular}s</summary>
 			<p>These {singular}s use the numbers 0 through 99 as text. Try one in the generator above.</p>
+			{#if kind === 'echo-stack' && batchSupported}
+				<p>
+					For large groups, this gallery draws the moving layers in background workers using the
+					same keyframes as the SVG.
+				</p>
+			{/if}
 			{#if showSamples || !formNames}
-				<div class="samples" class:grains={kind === 'grain-flow'}>
+				<div class="samples" bind:this={grid} class:grains={kind === 'grain-flow'}>
 					{#each sampleRunning.keys() as i (i)}
 						<button
 							class="tile"
@@ -949,6 +1003,24 @@ const avatar = createRobot(document.body, {
 	.samples.grains .tile {
 		aspect-ratio: 1;
 		content-visibility: auto;
+	}
+	.samples :global(canvas) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+	.samples :global(canvas + svg) {
+		z-index: 0;
+	}
+	/* The worker paints the backdrop under the surfaces. The SVG keeps
+	   its native marker, scale and seasonal overlays above the canvas. */
+	.samples :global(canvas + svg .echo-stack) {
+		--rh-frame: none;
+	}
+	.samples :global(canvas + svg .echo-surfaces) {
+		display: none;
 	}
 	.samples span {
 		font-size: 10px;

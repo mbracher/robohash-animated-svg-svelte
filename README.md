@@ -1,12 +1,12 @@
 # Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [Pigment Drift](#pigment-drift), [light lattice](#light-lattice), [heat field](#heat-field) or [Grain Flow](#grain-flow) sand sculpture. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
+Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [Pigment Drift](#pigment-drift), [light lattice](#light-lattice), [echo stack](#echo-stack), [heat field](#heat-field) or [Grain Flow](#grain-flow) sand sculpture. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg)
 
 ![Molecular cluster](docs/molecular.svg) ![Planetary gears](docs/mechanical.svg) ![Dataflow feedback loop](docs/dataflow.svg)
 
-![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg) ![Light lattice, Facet relay](docs/light-lattice.svg) ![Grain Flow pyramid](docs/grain-flow.svg)
+![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg) ![Light lattice, Facet relay](docs/light-lattice.svg) ![Grain Flow pyramid](docs/grain-flow.svg) ![Echo stack](docs/echo-stack.svg)
 
 [Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Compare styles in vanilla JavaScript](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse the ten standalone robot SVGs](static/)
 
@@ -41,7 +41,7 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same fourteen styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same fifteen styles and playback controls.
 
 | `kind`                | What changes with the text                                                                        | Animation                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -57,6 +57,7 @@ Omit `kind` for the default robot. Both APIs support the same fourteen styles an
 | `light-lattice`       | Form, density, layout, node design and two colors                                                 | Towers rise, signals converge and surfaces turn      |
 | `pigment-drift`       | Form, structure, brush pattern and weight, pose and two ink colors                                | Strokes curl, branch, separate and gather            |
 | `kinetic-instruments` | Instrument, frame, moving parts, pose, metal finishes and light color                             | Arms pivot, drums rotate and scanners traverse rails |
+| `echo-stack`          | Surface, layer count and spacing, profile, tilt, palette and shade                                | Layers turn as a pulse sweeps through                |
 | `heat-field`          | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                  |
 | `grain-flow`          | Sand form, construction, layers, proportions, tilt and two colors                                 | Grains drift, spiral and form a turning pyramid      |
 
@@ -82,6 +83,13 @@ Omit `kind` for the default robot. Both APIs support the same fourteen styles an
 	value="Axis"
 	background="auto"
 	controlId="instrument"
+	startOnLoad
+/>
+<RobohashAnimatedSvg
+	kind="echo-stack"
+	value="Reverb"
+	background="auto"
+	controlId="echo"
 	startOnLoad
 />
 <RobohashAnimatedSvg kind="light-lattice" value="Lumen" controlId="lattice" startOnLoad />
@@ -115,7 +123,7 @@ For `molecular`, `mechanical` and `dataflow`, six ten-way choices from SHA-512 s
 
 ### Avatar backgrounds
 
-All fourteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
+All fifteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
 
 In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light` or `dark`. Otherwise it looks for the nearest ancestor with `data-theme="light"`, `data-theme="dark"`, the equivalent `data-bs-theme`, or a `.light` or `.dark` class. With no app setting, it follows the device’s `prefers-color-scheme`. Only `auto` uses a temporary dark panel during server rendering until the avatar mounts in the browser.
 
@@ -206,6 +214,16 @@ The default transparent SVG inherits the host’s CSS `color-scheme`. Set `color
 | 8       | Fountain     | Jets fan out or cross above a basin.                           |
 | 9       | Double helix | Two strands twist around a shared axis.                        |
 
+### Echo stack
+
+Use `kind="echo-stack"` for turning cross sections with a pulse that lights successive layers. In index order the forms are Chamber, Sounding, Accordion, Conduit, Shears, Membrane, Hourglass, Nautilus, Crown and Fork. Try the text values `84` and `97` to compare two Nautilus spirals.
+
+Use `background="dark"` for luminous rims on the original seed-colored panel, `light` for darker outlines on a pale panel, or `auto` to follow the host. The default `transparent` leaves the page visible between the layers. Changing the background keeps the same pose and playback phase.
+
+Each form has ten profiles, ten layer counts, ten spacing patterns and ten tilts. The profile and spacing also control the motion. Three more hash digits select a color family, shade and accent, giving 100 primary shades and 1,000 color pairs. Together, the eight digits allow **100 million possible combinations**. Some combinations can look similar.
+
+The library renders Echo stack as SVG with native SMIL playback. In the demo, Firefox uses background workers to draw the 100-sample gallery when many Echo stacks are playing. Those thumbnails share the SVG's projected layers, keyframes and clock. The preview, presets and embedded library avatars stay fully vector. Browsers without worker canvas support use the SVGs throughout.
+
 ### Dataflow on dark backgrounds
 
 Choose `holographic-core`, `bioluminescence` or `signal-scope` to show a repeating six-second cycle. Packets arrive from the left, the center pulses and packets leave on the right. Use the same playback controls as the other kinds to indicate activity. The animation illustrates a transfer and uses no live telemetry.
@@ -269,7 +287,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | Prop          | Default       | What it does                                                                                                           |
 | ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`       | Selects one of the [fourteen styles](#choose-a-style).                                                                 |
+| `kind`        | `robot`       | Selects one of the [fifteen styles](#choose-a-style).                                                                  |
 | `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
 | `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
 | `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
@@ -311,9 +329,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the fourteen names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the fifteen names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all fourteen styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all fifteen styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -335,6 +353,7 @@ if (team) {
 	createRobot(team, { ...options, kind: 'light-lattice', background: 'auto' });
 	createRobot(team, { ...options, kind: 'pigment-drift', background: 'auto' });
 	createRobot(team, { ...options, kind: 'kinetic-instruments', background: 'auto' });
+	createRobot(team, { ...options, kind: 'echo-stack', background: 'auto' });
 	createRobot(team, { ...options, kind: 'heat-field', background: 'transparent' });
 	createRobot(team, { ...options, kind: 'grain-flow', background: 'auto' });
 }

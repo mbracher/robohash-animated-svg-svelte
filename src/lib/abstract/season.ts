@@ -30,6 +30,7 @@ export function abstractSeason(
 		bioluminescence: 0,
 		'signal-scope': 1,
 		'light-lattice': 2,
+		'echo-stack': 2,
 		'heat-field': 2,
 		'kinetic-instruments': 2,
 		'grain-flow': 3
