@@ -98,6 +98,30 @@ try {
 			await running('sample_99', true);
 			await page.getByRole('button', { name: 'Stop all robots' }).click();
 			await running('sample_99', false);
+			// Switch into the abstract styles from a stopped character and keep the
+			// same text. Presets must animate with or without a seasonal overlay.
+			const abstractStyles = [
+				['Molecular', 'molecular'],
+				['Mechanical', 'mechanical'],
+				['Dataflow', 'dataflow']
+			];
+			for (const [label, kind] of abstractStyles) {
+				await page.getByRole('button', { name: label, exact: true }).click();
+				await page.locator('#preview > .' + kind).waitFor();
+				await checkPreview(false);
+				assert.equal(await page.locator('.presets .' + kind).count(), 10);
+				await page.locator('#preview').click();
+				await checkPreview(true);
+				const motion = page.locator('#preview > .' + kind + ' animateTransform').first();
+				const started = await motion.evaluate((el) => el.getStartTime());
+				await picker.selectOption('christmas');
+				await checkDetail('preview', true);
+				assert.equal(await motion.evaluate((el) => el.getStartTime()), started);
+				await page.locator('#preview').click();
+				await checkPreview(false);
+				await checkDetail('preview', false);
+				await picker.selectOption('spring');
+			}
 			await page.getByRole('button', { name: 'Market Makers', exact: true }).click();
 			await page.locator('#preview .trading_jacket').waitFor();
 			assert.equal(await page.locator('.presets pattern').count(), 10);
@@ -155,12 +179,12 @@ try {
 				if (season !== 'easter') await picker.selectOption(season);
 				assert.equal(
 					await page.locator('article svg > g[data-season]').count(),
-					season === 'none' ? 0 : 3
+					season === 'none' ? 0 : 6
 				);
 				if (season !== 'none')
 					assert.equal(
 						await page.locator(`article svg > g[data-season="${season}"] + g:last-child`).count(),
-						3
+						6
 					);
 				await running(knightId, false);
 				if (season === 'christmas' || season === 'new-year') {
@@ -188,12 +212,25 @@ try {
 					await checkDetail(await page.locator('article svg').first().getAttribute('id'), true);
 				}
 			}
+			for (const [label, kind] of abstractStyles) {
+				const card = page.getByRole('article').filter({ hasText: label });
+				const id = await card.locator('svg').getAttribute('id');
+				await running(id, true);
+				await card.getByRole('button').click();
+				await running(id, false);
+				await card.getByRole('textbox').fill('worker-01');
+				await running(id, false);
+				await card.locator('svg > .' + kind + '[data-form]').waitFor();
+				await card.getByRole('button').click();
+				await running(id, true);
+				await checkDetail(id, true);
+			}
 			await page.getByLabel('Knight name').fill('Alice');
 			assert.equal(await knight.locator('g[data-season="spring"]').count(), 1);
 			await running(knightId, false);
 			await knight.getByRole('button', { name: 'Start Knight animation' }).click();
 			await running(knightId, true);
-			assert.equal(await page.locator('article svg').count(), 3);
+			assert.equal(await page.locator('article svg').count(), 6);
 			await page.locator('article .trading_jacket').waitFor();
 			await page.locator('article .knight_head').waitFor();
 			await page.getByRole('link', { name: 'Svelte demo' }).click();

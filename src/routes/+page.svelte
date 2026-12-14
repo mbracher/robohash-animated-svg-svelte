@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { onMount } from 'svelte';
+	import { forms, isAbstract } from '../lib/abstract/design.js';
+	import { onMount, tick } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
 	import { seasons, labels } from '../demo-season.js';
@@ -14,10 +15,42 @@
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
 	let seed = 'hello';
-	const kinds = ['robot', 'knight', 'market-maker'] as const;
+	const kinds = ['robot', 'knight', 'market-maker', 'molecular', 'mechanical', 'dataflow'] as const;
 	let kind: (typeof kinds)[number] = 'robot';
-	const names = { robot: 'Robot', knight: 'Knight', 'market-maker': 'Market Maker' };
-	$: singular = kind === 'market-maker' ? names[kind] : kind;
+	const names = {
+		robot: 'Robot',
+		knight: 'Knight',
+		'market-maker': 'Market Maker',
+		molecular: 'Molecular',
+		mechanical: 'Mechanical',
+		dataflow: 'Dataflow'
+	};
+	const nouns = {
+		robot: 'robot',
+		knight: 'knight',
+		'market-maker': 'Market Maker',
+		molecular: 'molecule',
+		mechanical: 'machine',
+		dataflow: 'dataflow'
+	};
+	const parts = {
+		robot: 'a color, body, face, eyes, mouth and accessory',
+		'market-maker': 'a jacket pattern, hand signal, facial hair, glasses and floor badge',
+		knight: 'a helmet with a matching visor, metal finish, plume and badge',
+		molecular: 'a structure, atom count, thickness, atom shape, viewing angle and colors',
+		mechanical: 'a mechanism, moving parts, build, viewing angle and colors',
+		dataflow: 'a layout, component count, processor shape, viewing angle and colors'
+	};
+	const movements = {
+		robot: 'a head tilt to a blinking eye',
+		'market-maker': 'a trader’s raised hand to a blink',
+		knight: 'a swaying plume to a moving visor',
+		molecular: 'rotating molecular bonds to twisting strands',
+		mechanical: 'meshing gears to reciprocating pistons',
+		dataflow: 'packets splitting across workers to layers stacking into a batch'
+	};
+	$: singular = nouns[kind];
+	$: formNames = isAbstract(kind) ? forms[kind] : undefined;
 	let variantAutoplay = Array<boolean>(10).fill(true);
 	let sampleAutoplay = Array<boolean>(100).fill(false);
 	function selectKind(next: typeof kind) {
@@ -36,8 +69,13 @@
 	$: allRunning = previewRunning && variantRunning.every(Boolean) && sampleRunning.every(Boolean);
 
 	let more: HTMLDetailsElement;
-	function toggleAll() {
-		if (!allRunning) more.open = true;
+	let showSamples = false;
+	async function toggleAll() {
+		if (!allRunning) {
+			more.open = true;
+			showSamples = true;
+			await tick();
+		}
 		const action = allRunning ? 'stop' : 'start';
 		for (const avatar of [robot, ...variants, ...samples]) avatar[action]();
 	}
@@ -59,10 +97,10 @@
 
 <svelte:head>
 	<link rel="stylesheet" href={asset('season.css')} />
-	<title>Robohash | Animated SVG robots, knights and Market Makers</title>
+	<title>Robohash | Animated SVG avatars</title>
 	<meta
 		name="description"
-		content="Turn text into a repeatable animated robot, knight or Market Maker avatar in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
+		content="Turn text into an animated character, molecule, machine or dataflow in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
 	/>
 </svelte:head>
 
@@ -97,7 +135,9 @@
 <main data-season={season}>
 	<section id="generator">
 		<div class="intro">
-			<h1 class:trading={kind === 'market-maker'}>Turn text into<br />a <em>{singular}.</em></h1>
+			<h1 class:trading={kind === 'market-maker'}>
+				Turn text into<br />a <em>{singular}.</em>
+			</h1>
 			<p>
 				Choose a style and type any text. Your browser creates the same animated SVG avatar for the
 				same style and text. No backend required.
@@ -111,7 +151,7 @@
 			<div class="kinds" role="group" aria-label="Avatar style">
 				{#each kinds as option (option)}
 					<button aria-pressed={kind === option} on:click={() => selectKind(option)}>
-						{names[option]}s
+						{names[option]}{isAbstract(option) ? '' : 's'}
 					</button>
 				{/each}
 			</div>
@@ -204,6 +244,7 @@
 				<button
 					class="tile"
 					aria-label="Toggle preset {i + 1}"
+					class:abstract={formNames}
 					aria-pressed={variantRunning[i]}
 					on:click|self={() => variants[i].toggle()}
 				>
@@ -221,37 +262,45 @@
 						on:beginEvent={() => (variantRunning[i] = true)}
 						on:endEvent={() => (variantRunning[i] = false)}
 					/>
+					{#if formNames}<small>{formNames[i]}</small>{/if}
 				</button>
 			{/each}
 		</div>
-		<details bind:this={more}>
+		<details
+			bind:this={more}
+			on:toggle={() => {
+				if (more.open) showSamples = true;
+			}}
+		>
 			<summary>Explore 100 more {singular}s</summary>
 			<p>These {singular}s use the numbers 0 through 99 as text. Try one in the generator above.</p>
-			<div class="samples">
-				{#each sampleRunning.keys() as i (i)}
-					<button
-						class="tile"
-						aria-label="Toggle {singular} {i}"
-						aria-pressed={sampleRunning[i]}
-						on:click|self={() => samples[i].toggle()}
-					>
-						<span>{i}</span><RobohashAnimatedSvg
-							{kind}
-							{autoSeason}
-							season={override}
-							width={100}
-							height={100}
-							value={i.toString()}
-							clickable
-							controlId="sample_{i}"
-							startOnLoad={sampleAutoplay[i]}
-							bind:this={samples[i]}
-							on:beginEvent={() => (sampleRunning[i] = true)}
-							on:endEvent={() => (sampleRunning[i] = false)}
-						/>
-					</button>
-				{/each}
-			</div>
+			{#if showSamples || !formNames}
+				<div class="samples">
+					{#each sampleRunning.keys() as i (i)}
+						<button
+							class="tile"
+							aria-label="Toggle {singular} {i}"
+							aria-pressed={sampleRunning[i]}
+							on:click|self={() => samples[i].toggle()}
+						>
+							<span>{i}</span><RobohashAnimatedSvg
+								{kind}
+								{autoSeason}
+								season={override}
+								width={100}
+								height={100}
+								value={i.toString()}
+								clickable
+								controlId="sample_{i}"
+								startOnLoad={sampleAutoplay[i]}
+								bind:this={samples[i]}
+								on:beginEvent={() => (sampleRunning[i] = true)}
+								on:endEvent={() => (sampleRunning[i] = false)}
+							/>
+						</button>
+					{/each}
+				</div>
+			{/if}
 		</details>
 	</section>
 	<section id="how">
@@ -269,24 +318,16 @@
 				<b>02</b>
 				<h3>Assemble the {singular}</h3>
 				<p>
-					Different sections of the hash pick {kind === 'robot'
-						? 'a color, body, face, eyes, mouth and accessory'
-						: kind === 'market-maker'
-							? 'a jacket pattern, hand signal, facial hair, glasses and floor badge'
-							: 'a helmet with a matching visor, metal finish, plume and badge'}. Your browser
-					assembles and renders the {singular} from bundled SVG parts without contacting robohash.org.
+					Different sections of the hash pick {parts[kind]}. Your browser assembles and renders the {singular}
+					from bundled SVG parts without contacting robohash.org.
 				</p>
 			</article>
 			<article>
 				<b>03</b>
 				<h3>Pure SVG animation (SMIL)</h3>
 				<p>
-					The SVG defines every movement, from {kind === 'market-maker'
-						? 'a trader’s raised hand to a blink'
-						: kind === 'knight'
-							? 'a swaying plume to a moving visor'
-							: 'a head tilt to a blinking eye'}. SMIL handles timing and repetition without a
-					JavaScript animation loop or CSS animations. Click the {singular} to toggle playback.
+					The SVG defines every movement, from {movements[kind]}. SMIL handles timing and repetition
+					without a JavaScript animation loop or CSS animations. Click the {singular} to toggle playback.
 				</p>
 			</article>
 		</div>
@@ -359,8 +400,8 @@ const avatar = createRobot(document.body, {
 		<h3>Standalone robot SVGs</h3>
 		<p>
 			Download <a href={asset('robot_01.svg')} download>robot_01.svg</a> for an animated robot without
-			JavaScript. The ten standalone files are robot presets. For knights and Market Makers, use either
-			generator above.
+			JavaScript. The ten standalone files are robot presets. For the other styles, use either generator
+			above.
 		</p>
 		<pre><code>&lt;img src="robot_01.svg" width="120" height="120" alt="Robot avatar"&gt;</code
 			></pre>
@@ -554,15 +595,16 @@ const avatar = createRobot(document.body, {
 		}
 	}
 	.kinds {
-		flex-wrap: wrap;
-		display: inline-flex;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		max-width: 470px;
 		margin-bottom: 16px;
 		padding: 3px;
 		border: 1.5px solid;
 		border-radius: 13px;
 	}
 	.kinds button {
-		padding: 0 clamp(6px, 1vw, 14px);
+		padding: 4px;
 		font-size: clamp(13px, 1.5vw, 15px);
 		border: none;
 		min-height: 36px;
@@ -671,6 +713,15 @@ const avatar = createRobot(document.body, {
 	.tile {
 		border-radius: 14px;
 		background: #d7e9ff;
+	}
+	.tile.abstract {
+		flex-direction: column;
+		gap: 0;
+		padding: 8px 0 10px;
+	}
+	.tile.abstract small {
+		pointer-events: none;
+		font-size: clamp(12px, 1.25vw, 14px);
 	}
 	.tile:nth-child(5n + 2) {
 		background: #ffdfbd;

@@ -112,3 +112,4 @@ export function createRobot(
 		}
 	};
 }
+export type { AvatarKind } from './avatar.js';

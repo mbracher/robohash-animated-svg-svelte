@@ -70,10 +70,10 @@
 				background: #dcecff;
 				border-bottom: 2px solid;
 			}
-			article:nth-child(2) .portrait {
+			article:nth-child(3n + 2) .portrait {
 				background: #ffebbe;
 			}
-			article:nth-child(3) .portrait {
+			article:nth-child(3n) .portrait {
 				background: #d6efdf;
 			}
 			main[data-season] article .portrait {
@@ -131,7 +131,7 @@
 			<header><a href="./">← Svelte demo</a><span>Vanilla JS / TS</span></header>
 			<h1>Type a name. Meet the team.</h1>
 			<p>
-				Try the same name on all three cards to compare styles. Edit a name to change just that
+				Try the same name on all six cards to compare styles. Edit a name to change just that
 				avatar, or stop and restart each animation independently.
 			</p>
 			<div class="season">
@@ -148,11 +148,12 @@
 			</template>
 			<h2>How it works without Svelte</h2>
 			<p>
-				Omit <code>kind</code> for a robot. Choose <code>knight</code> or
-				<code>market-maker</code> for the other styles. The browser builds each SVG locally from its
-				name and style. Native SVG animation (SMIL) handles movement and timing. The buttons call
-				<code>start()</code> and <code>stop()</code>, and <code>setValue()</code> updates the
-				artwork without changing playback.
+				Omit <code>kind</code> for a robot. Choose <code>knight</code>, <code>market-maker</code>,
+				<code>molecular</code>, <code>mechanical</code> or <code>dataflow</code> for the other
+				styles. The browser builds each SVG locally from its name and style. Native SVG animation
+				(SMIL) handles movement and timing. The buttons call <code>start()</code> and
+				<code>stop()</code>, and <code>setValue()</code> updates the artwork without changing
+				playback.
 			</p>
 			<a
 				href="https://github.com/mbracher/robohash-animated-svg-svelte#vanilla-javascript-and-typescript"
@@ -188,7 +189,10 @@
 			const avatars = [
 				{ name: 'Alice', label: 'Robot' },
 				{ name: 'Bob', kind: 'knight', label: 'Knight' },
-				{ name: 'Charlie', kind: 'market-maker', label: 'Market Maker' }
+				{ name: 'Charlie', kind: 'market-maker', label: 'Market Maker' },
+				{ name: 'Delta', kind: 'molecular', label: 'Molecular' },
+				{ name: 'Echo', kind: 'mechanical', label: 'Mechanical' },
+				{ name: 'Foxtrot', kind: 'dataflow', label: 'Dataflow' }
 			];
 			for (const { name, kind, label } of avatars) {
 				const card = template.content.firstElementChild.cloneNode(true);

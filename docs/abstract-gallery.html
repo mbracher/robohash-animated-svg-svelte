@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Abstract avatars · Robohash design study</title>
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			:root {
+				color: #20283a;
+				background: #f8f8f4;
+				font:
+					16px/1.4 system-ui,
+					sans-serif;
+				--accent: #4146bd;
+				--muted: #586379;
+				--line: #d6dae0;
+			}
+			body {
+				margin: 0 auto;
+				width: min(1240px, 93%);
+				padding: 28px 0 42px;
+			}
+			button,
+			input,
+			select {
+				font: inherit;
+				color: inherit;
+			}
+			button,
+			input,
+			select,
+			dialog {
+				background: white;
+				border: 1px solid var(--line);
+				border-radius: 11px;
+			}
+			button,
+			input,
+			select {
+				padding: 10px 15px;
+				min-height: 44px;
+			}
+			button {
+				font-weight: 600;
+				cursor: pointer;
+			}
+			button:hover {
+				border-color: var(--accent);
+				color: var(--accent);
+			}
+			button:focus-visible,
+			select:focus-visible,
+			input:focus-visible {
+				outline: 3px solid #6766fd;
+				outline-offset: 3px;
+			}
+			h1,
+			h2,
+			p {
+				margin: 0;
+			}
+			header,
+			.row,
+			.tools,
+			footer {
+				display: flex;
+				align-items: center;
+				gap: 12px;
+				flex-wrap: wrap;
+			}
+			header,
+			.row,
+			footer {
+				justify-content: space-between;
+			}
+			header {
+				margin-bottom: 26px;
+			}
+			small,
+			.code,
+			.number {
+				font:
+					600 12px/1.4 ui-monospace,
+					monospace;
+				letter-spacing: 0.07em;
+				color: var(--muted);
+			}
+			small {
+				text-transform: uppercase;
+			}
+			h1 {
+				font-size: clamp(30px, 4vw, 48px);
+				letter-spacing: -0.055em;
+				line-height: 1.13;
+				margin: 6px 0;
+			}
+			p,
+			footer {
+				color: var(--muted);
+				font-size: 14px;
+			}
+			nav {
+				display: flex;
+				border: 1px solid var(--line);
+				background: #eaecf0;
+				border-radius: 13px;
+				padding: 4px;
+			}
+			nav button {
+				background: transparent;
+				border: 0;
+			}
+			button[aria-pressed='true'],
+			#motion,
+			#playLarge {
+				color: white;
+				background: #20283a;
+			}
+			#motion:hover,
+			#playLarge:hover {
+				background: var(--accent);
+			}
+			.tools {
+				margin-bottom: 14px;
+				gap: 8px;
+			}
+			label {
+				font-weight: 600;
+				font-size: 14px;
+			}
+			#seed {
+				min-width: 0;
+				width: min(290px, 49%);
+				font-family: ui-monospace, monospace;
+			}
+			#motion {
+				min-width: 118px;
+			}
+			#status {
+				margin-left: auto;
+				color: var(--accent);
+				font-weight: 600;
+			}
+			#cards {
+				display: grid;
+				grid-template-columns: repeat(5, minmax(0, 1fr));
+				gap: 14px;
+			}
+			.tile {
+				padding: 12px 14px 14px;
+				text-align: left;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				align-items: stretch;
+				border-radius: 17px;
+			}
+			.tile[aria-current='true'],
+			#siblings [aria-current='true'] {
+				border-color: var(--accent);
+				box-shadow: 0 0 0 1px var(--accent);
+				background: #efefff;
+			}
+			.tile[aria-current='true'] small {
+				color: var(--accent);
+			}
+			.tile .row {
+				gap: 4px;
+			}
+			.tile strong {
+				font-size: clamp(14px, 1.3vw, 17px);
+				font-weight: 650;
+				letter-spacing: -0.025em;
+			}
+			canvas {
+				display: block;
+				width: 100%;
+				height: auto;
+				aspect-ratio: 1;
+			}
+			.tile canvas {
+				margin: 4px 0 8px;
+			}
+			footer {
+				padding-top: 18px;
+				gap: 6px;
+			}
+			details {
+				margin-top: 22px;
+				border-top: 1px solid var(--line);
+				padding-top: 15px;
+			}
+			summary {
+				font-weight: 600;
+				cursor: pointer;
+			}
+			details p {
+				max-width: 84ch;
+				line-height: 1.6;
+				margin: 10px 0;
+			}
+			dialog {
+				width: min(920px, 94%);
+				max-height: 92dvh;
+				color: inherit;
+				padding: 22px;
+				border-radius: 19px;
+			}
+			dialog::backdrop {
+				background: #111b34a3;
+			}
+			#compare {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 24px;
+				margin-top: 12px;
+			}
+			#siblings {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 7px;
+				margin: 12px 0;
+			}
+			#siblings button {
+				padding: 5px;
+				border-radius: 8px;
+			}
+			#traits {
+				display: grid;
+				gap: 6px;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				margin-top: 10px;
+			}
+			#traits label {
+				font-size: 12px;
+			}
+			#traits select {
+				display: block;
+				width: 100%;
+				padding: 5px;
+				min-height: 44px;
+				margin-top: 4px;
+			}
+			#big {
+				max-height: 40vh;
+				object-fit: contain;
+			}
+			@media (max-width: 980px) {
+				#cards {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+				#status {
+					margin-left: 0;
+				}
+			}
+			@media (max-width: 660px) {
+				body {
+					padding-top: 16px;
+				}
+				header {
+					margin-bottom: 14px;
+				}
+				nav {
+					width: 100%;
+				}
+				nav button {
+					font-size: 14px;
+					flex: 1;
+					padding: 8px 3px;
+				}
+				.tools {
+					gap: 6px;
+				}
+				#seed {
+					flex: 1;
+				}
+				#motion {
+					min-width: 98px;
+				}
+				.tools button {
+					padding: 8px;
+					font-size: 14px;
+				}
+				#cards {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+					gap: 9px;
+				}
+				.tile {
+					padding: 10px;
+				}
+				.code,
+				.number,
+				small {
+					font-size: 11px;
+				}
+				#compare {
+					grid-template-columns: 1fr;
+				}
+				#big {
+					height: 30vh;
+				}
+				dialog {
+					padding: 14px;
+				}
+				#status {
+					width: 100%;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div>
+				<small>Robohash / Design study</small>
+				<h1>Abstract avatars</h1>
+				<p>Choose a form to explore its variations or change individual parts.</p>
+			</div>
+			<nav aria-label="Category">
+				<button data-category="molecular" aria-pressed="true">Molecular</button>
+				<button data-category="mechanical" aria-pressed="false">Mechanical</button>
+				<button data-category="dataflow" aria-pressed="false">Dataflow</button>
+			</nav>
+		</header>
+		<main>
+			<div class="tools">
+				<label for="seed">Seed</label
+				><input id="seed" value="worker-01" maxlength="512" spellcheck="false" />
+				<button id="shuffle">Shuffle</button>
+				<button id="motion">Play all</button>
+				<p aria-live="polite" id="status"></p>
+			</div>
+			<div id="cards"></div>
+			<footer>
+				<span>10 forms × 100,000 combinations per form</span
+				><span>1,000,000 combinations per category</span>
+			</footer>
+			<details>
+				<summary>How the combinations work</summary>
+				<p>
+					Six digits describe each design. Read them from left to right as form, assembly, part
+					style, pose, body color and accent. Each digit runs from 0 to 9. A seed selects one design
+					using SHA-512. The other nine cards show alternative forms with their own combinations.
+				</p>
+				<p>
+					The assembly sets a component count and a lighter or heavier build. Parts combine five
+					shapes with two finishes. A plus sign marks the second finish. Poses combine five angles
+					with two viewing depths. That makes 10,000 structural choices before the 100 color pairs.
+					Motion and seasons are excluded.
+				</p>
+				<p>
+					These are design combinations. Similar designs can look alike, and different seeds can
+					select the same combination. This study uses a local canvas preview and runs independently
+					of the SVG library.
+				</p>
+			</details>
+		</main>
+		<dialog aria-labelledby="selected">
+			<div class="row">
+				<h2 id="selected"></h2>
+				<button id="close">Close</button>
+			</div>
+			<div id="compare">
+				<div>
+					<canvas id="big" width="850" height="850" aria-label="Selected design"></canvas>
+					<div class="row"><small id="id"></small><button id="playLarge">Play</button></div>
+					<div id="traits"></div>
+				</div>
+				<div>
+					<div class="row">
+						<strong>Same form, other parts</strong><button id="again">More</button>
+					</div>
+					<div id="siblings"></div>
+					<p>
+						Select any variation to inspect it. Use the six controls to change one feature at a
+						time.
+					</p>
+				</div>
+			</div>
+		</dialog>
+		<script src="./abstract-art.js"></script>
+		<script>
+			const art = globalThis.abstractArt;
+			const $ = (s) => document.querySelector(s);
+			const dialog = $('dialog');
+			let category = 'molecular',
+				running = false,
+				playing = false,
+				seconds = 0,
+				last,
+				frame,
+				revision = 0;
+			let cards = [],
+				selection,
+				original,
+				group = 0;
+			function draw() {
+				if (dialog.open) art.render($('#big'), category, selection, seconds);
+				else for (const { canvas, code } of cards) art.render(canvas, category, code, seconds);
+			}
+			function tick(time) {
+				if (time - last >= 32) {
+					seconds += Math.min(0.08, (time - last) / 1000);
+					last = time;
+					draw();
+				}
+				frame = requestAnimationFrame(tick);
+			}
+			function updateMotion() {
+				cancelAnimationFrame(frame);
+				$('#motion').textContent = running ? 'Pause all' : 'Play all';
+				$('#playLarge').textContent = playing ? 'Pause' : 'Play';
+				draw();
+				if (dialog.open ? playing : running) {
+					last = performance.now();
+					frame = requestAnimationFrame(tick);
+				}
+			}
+			function makeCanvas(parent, code, size) {
+				const canvas = document.createElement('canvas');
+				canvas.width = canvas.height = size;
+				canvas.setAttribute('aria-hidden', 'true');
+				parent.append(canvas);
+				art.render(canvas, category, code);
+				return canvas;
+			}
+			async function refresh() {
+				const ticket = ++revision,
+					seed = $('#seed').value;
+				const code = await art.fromText(seed);
+				const names = art.forms[category];
+				const generated = await Promise.all(
+					names.map(async (_, i) => {
+						const other = await art.fromText(seed + '|' + i);
+						return i === code[0] ? code : [i, ...other.slice(1)];
+					})
+				);
+				if (ticket !== revision) return;
+				$('#status').textContent = 'Seed match · ' + names[code[0]] + ' · ' + code.join('');
+				$('#cards').replaceChildren();
+				cards = generated.map((digits, i) => {
+					const btn = document.createElement('button');
+					btn.className = 'tile';
+					btn.dataset.code = digits.join('');
+					btn.setAttribute('aria-current', String(i === code[0]));
+					btn.innerHTML =
+						'<span class="row"><span class="number">' +
+						String(i + 1).padStart(2, '0') +
+						'</span><small>' +
+						(i === code[0] ? 'Seed match' : '') +
+						'</small></span>';
+					const canvas = makeCanvas(btn, digits, 440);
+					btn.insertAdjacentHTML(
+						'beforeend',
+						'<span class="row"><strong>' +
+							names[i] +
+							'</strong><span class="code">' +
+							digits.join('') +
+							'</span></span>'
+					);
+					btn.onclick = () => {
+						selection = digits.slice();
+						original = digits.slice();
+						group = 0;
+						playing = running;
+						dialog.showModal();
+						dialog.scrollTop = 0;
+						inspect();
+						siblings();
+						updateMotion();
+					};
+					$('#cards').append(btn);
+					return { canvas, code: digits };
+				});
+				draw();
+			}
+			function inspect() {
+				$('#selected').textContent = art.forms[category][selection[0]];
+				$('#id').textContent = 'Design ' + selection.join('');
+				controls.forEach((select, i) => {
+					for (const option of select.options)
+						option.textContent = option.value + ' · ' + optionName(i, Number(option.value));
+					select.value = selection[i];
+				});
+				for (const b of document.querySelectorAll('#siblings button'))
+					b.setAttribute('aria-current', String(b.dataset.code === selection.join('')));
+				draw();
+			}
+			function siblings() {
+				$('#siblings').replaceChildren();
+				for (let i = 1; i <= 9; i++) {
+					const code = art.variation(original, group * 9 + i);
+					const b = document.createElement('button');
+					b.dataset.code = code.join('');
+					makeCanvas(b, code, 240);
+					const text = document.createElement('span');
+					text.className = 'code';
+					text.textContent = b.dataset.code;
+					b.append(text);
+					b.onclick = () => {
+						selection = code.slice();
+						inspect();
+					};
+					$('#siblings').append(b);
+				}
+			}
+			function optionName(i, j) {
+				const profiles =
+					category === 'dataflow'
+						? ['Box', 'Hex', 'Wedge', 'Octagon', 'Drum']
+						: ['Round', 'Diamond', 'Hex', 'Triangle', 'Star'];
+				const hueNames = [
+					'Red',
+					'Amber',
+					'Lime',
+					'Green',
+					'Jade',
+					'Teal',
+					'Cyan',
+					'Blue',
+					'Indigo',
+					'Violet',
+					'Pink',
+					'Rose'
+				];
+				if (i === 0) return art.forms[category][j];
+				if (i === 1) return (j < 5 ? 'Light ' : 'Heavy ') + ((j % 5) + 1);
+				if (i === 2) return profiles[j % 5] + (j >= 5 ? ' +' : '');
+				if (i === 3) return (j < 5 ? 'Front ' : 'Tilt ') + [-36, -18, 0, 18, 36][j % 5] + '°';
+				const hue = i === 4 ? art.huesFor(j, 0)[0] : art.huesFor(selection[4], j)[1];
+				return hueNames[Math.round(hue / 30) % 12];
+			}
+			const controls = art.traits.map((trait, i) => {
+				const label = document.createElement('label');
+				label.textContent = trait;
+				const select = document.createElement('select');
+				for (let j = 0; j < 10; j++) select.add(new Option(String(j), String(j)));
+				select.onchange = () => {
+					selection[i] = Number(select.value);
+					if (i === 0) {
+						original = selection.slice();
+						group = 0;
+						siblings();
+					}
+					inspect();
+				};
+				label.append(select);
+				$('#traits').append(label);
+				return select;
+			});
+			$('#again').onclick = () => {
+				group++;
+				siblings();
+				inspect();
+			};
+			$('#close').onclick = () => dialog.close();
+			dialog.onclose = () => {
+				playing = false;
+				updateMotion();
+			};
+			$('#playLarge').onclick = () => {
+				playing = !playing;
+				updateMotion();
+			};
+			$('#motion').onclick = () => {
+				running = !running;
+				updateMotion();
+			};
+			$('#seed').oninput = refresh;
+			$('#shuffle').onclick = () => {
+				$('#seed').value = 'worker-' + Math.random().toString(36).slice(2, 8);
+				refresh();
+			};
+			for (const button of document.querySelectorAll('nav button'))
+				button.onclick = () => {
+					category = button.dataset.category;
+					for (const item of document.querySelectorAll('nav button'))
+						item.setAttribute('aria-pressed', String(item === button));
+					refresh();
+				};
+			refresh();
+		</script>
+	</body>
+</html>

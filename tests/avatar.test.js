@@ -135,3 +135,91 @@ test('Market Makers vary signals, facial hair and badge codes across presets', (
 	assert.equal(facialHair.size, 6);
 	assert.equal(codes.size, 10);
 });
+
+const abstractForms = {
+	molecular: [
+		'Cluster',
+		'Double helix',
+		'Cage',
+		'Branching chain',
+		'Spiral',
+		'Crystal lattice',
+		'Twin rings',
+		'Orbital shell',
+		'Folded ribbon',
+		'Starburst'
+	],
+	mechanical: [
+		'Planetary gears',
+		'Radial press',
+		'Cam wave',
+		'Gyroscope',
+		'Mechanical iris',
+		'Kinetic sculpture',
+		'Magnetic engine',
+		'Belt drive',
+		'Scissor lift',
+		'Turbine'
+	],
+	dataflow: [
+		'Broadcast',
+		'Reduce',
+		'Pipeline',
+		'Parallel workers',
+		'Feedback',
+		'Batch',
+		'Sort',
+		'Filter',
+		'Buffer',
+		'Shuffle'
+	]
+};
+
+for (const [kind, forms] of Object.entries(abstractForms)) {
+	test(`all ten ${kind} presets are independent animated SVGs`, () => {
+		const geometry = new Set();
+		for (const [index, name] of forms.entries()) {
+			const html = svg({ kind, index, startOnLoad: true, clickable: true });
+			assert.ok(html.includes(`class="${kind}" data-form="${name}"`));
+			assert.doesNotMatch(html, /NaN|undefined|Infinity|<canvas|<script|<foreignObject|robot_body/);
+			const motion = html.match(/<animate(?:Transform)?\b[^>]*>/g);
+			assert.ok(motion?.length);
+			for (const tag of motion) {
+				assert.match(tag, /begin="0s;preview.robotstart;preview_play.click"/);
+				assert.match(tag, /end="preview.robotstop;preview_stop.click"/);
+				assert.match(tag, /restart="whenNotActive"/);
+			}
+			const still = html.replace(/<animate[^>]*>/g, '');
+			geometry.add(Array.from(still.matchAll(/ (?:d|transform)="([^"]*)"/g), (m) => m[1]).join(''));
+		}
+		assert.equal(geometry.size, 10);
+		for (const index of [1.5, -1, 10, NaN, '2'])
+			assert.equal(svg({ kind, index }), svg({ kind, index: 0 }));
+	});
+	test(`${kind} respects the gallery seed, aliases and untrusted text`, () => {
+		const value = 'worker-01';
+		const html = svg({ kind, value });
+		// The existing design gallery maps this value to 765203.
+		assert.ok(html.includes(`data-form="${forms[7]}"`));
+		assert.ok(html.includes('hsl(214 78% 48%)'));
+		assert.ok(html.includes('hsl(355 88% 53%)'));
+		assert.equal(html, svg({ avatarStyle: kind, value, index: 9 }));
+		assert.equal(html, svg({ kind, avatarStyle: 'robot', value }));
+		assert.notEqual(html, svg({ kind, value: 'Worker-01' }));
+		assert.doesNotMatch(svg({ kind, value: '<script>alert(1)</script>' }), /<script>/);
+		for (const season of ['christmas', 'new-year', 'spring', 'easter']) {
+			const decorated = svg({ kind, value, season });
+			assert.match(decorated, new RegExp(`data-season="${season}"`));
+			assert.ok(decorated.includes(`data-form="${forms[7]}"`));
+			assert.doesNotMatch(decorated, /<script|NaN|undefined|Infinity/);
+		}
+	});
+}
+test('molecular gradients are local to the avatar', () => {
+	const html = svg({ kind: 'molecular', controlId: 'sample', index: 0 });
+	for (const ref of html.matchAll(/url\(#([^)]+)\)/g)) {
+		assert.match(ref[1], /^sample_atom[0-2]$/);
+		assert.ok(html.includes(`id="${ref[1]}"`));
+	}
+	assert.match(html, /url\(#sample_atom0\)/);
+});
