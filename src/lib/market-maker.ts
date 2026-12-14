@@ -134,7 +134,8 @@ const signals = [
 
 function signalingArm(index: number, sleeve: string, duration: number) {
 	const { name, outline, detail } = signals[index];
-	return `<g class="trader_arm" data-signal="${name}">
+	return `<g class="trader_arm" data-signal="${name}" visibility="hidden">
+	<set attributeName="visibility" to="visible" dur="indefinite"/>
 	<animateTransform attributeName="transform" type="translate" dur="${duration}ms" repeatCount="indefinite"
 		values="0 0;0 0;3 71;3 71;0 -12;0 0;0 -7;0 0" keyTimes="0;.19;.32;.65;.78;.83;.9;1"/>
 	<g>

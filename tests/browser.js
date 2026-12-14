@@ -145,11 +145,13 @@ try {
 			assert.equal(await page.locator('textarea').inputValue(), 'hello');
 			await checkPreview(false);
 			const arm = page.locator('#preview .trader_arm');
+			assert.equal(await arm.isVisible(), false);
 			const restingTop = await arm.evaluate((el) => el.getCTM().f);
 			const mouth = page.locator('#preview .trader_mouth');
 			const restingWidth = await mouth.evaluate((el) => el.getBBox().width);
 			await page.locator('#preview').click();
 			await checkPreview(true);
+			await arm.waitFor({ state: 'visible' });
 			await page.waitForFunction(
 				(width) =>
 					Math.abs(
@@ -163,6 +165,7 @@ try {
 			);
 			await page.locator('#preview').click();
 			await checkPreview(false);
+			await arm.waitFor({ state: 'hidden' });
 			assert.ok(Math.abs((await arm.evaluate((el) => el.getCTM().f)) - restingTop) < 1);
 			assert.equal(await mouth.evaluate((el) => el.getBBox().width), restingWidth);
 			assert.deepEqual(errors, []);

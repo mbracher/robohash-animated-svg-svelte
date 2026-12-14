@@ -17,7 +17,7 @@ export function avatarTiming(controlId: string, startOnLoad: boolean, clickable:
 // Apply the same SVG event references to the selected parts at render time.
 export function withTiming(part: string, begin: string, end: string) {
 	return part.replace(
-		/<animate(Transform)? /g,
-		`<animate$1 begin="${begin}" end="${end}" restart="whenNotActive" `
+		/<(animateTransform|animate|set) /g,
+		`<$1 begin="${begin}" end="${end}" restart="whenNotActive" `
 	);
 }
