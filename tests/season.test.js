@@ -52,3 +52,24 @@ test('only allowlisted artwork is returned for each season and style', async () 
 		}
 	}
 });
+
+test('bulbs and rocket effects follow the same playback events as the avatar', () => {
+	const timing = {
+		begin: 'lights.robotstart;lights_play.click',
+		end: 'lights.robotstop;lights_stop.click'
+	};
+	for (const [season, count] of [
+		['christmas', 6],
+		['new-year', 5]
+	]) {
+		const html = seasonalOverlay(season, 'robot', 'hello', 0, timing);
+		const lights = html.match(/<animate [^>]+>/g);
+		assert.equal(lights.length, count);
+		for (const tag of lights) {
+			assert.ok(
+				tag.includes(`begin="${timing.begin}" end="${timing.end}" restart="whenNotActive"`)
+			);
+		}
+		if (season === 'christmas') assert.equal(new Set(lights).size, 6);
+	}
+});

@@ -156,6 +156,26 @@ try {
 						3
 					);
 				await running(knightId, false);
+				if (season === 'christmas' || season === 'new-year') {
+					const robot = page.locator('article').first();
+					const glow = 'article:first-child svg g[data-season] [opacity="0"]';
+					await page.waitForFunction(
+						(selector) =>
+							Array.from(globalThis.document.querySelectorAll(selector)).some(
+								(el) => Number(globalThis.getComputedStyle(el).opacity) > 0.1
+							),
+						glow
+					);
+					await robot.getByRole('button', { name: 'Stop Robot animation' }).click();
+					await page.waitForFunction(
+						(selector) =>
+							Array.from(globalThis.document.querySelectorAll(selector)).every(
+								(el) => Number(globalThis.getComputedStyle(el).opacity) === 0
+							),
+						glow
+					);
+					await robot.getByRole('button', { name: 'Start Robot animation' }).click();
+				}
 				if (season !== 'none') {
 					await checkDetail(knightId, false);
 					await checkDetail(await page.locator('article svg').first().getAttribute('id'), true);

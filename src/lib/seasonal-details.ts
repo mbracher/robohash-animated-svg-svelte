@@ -1,3 +1,4 @@
+import { stringLights, fireworks } from './seasonal-lights.js';
 import hash from 'js-sha512';
 import type { AvatarKind } from './avatar.js';
 import type { Season } from './season.js';
@@ -46,6 +47,14 @@ export function seasonalDetail(
 			: 0;
 	const options = details[season];
 	const detail = options[seed % options.length];
+	const lights =
+		kind !== 'robot'
+			? ''
+			: season === 'christmas'
+				? stringLights
+				: season === 'new-year'
+					? fireworks
+					: '';
 	const position = season === 'new-year' && kind === 'robot' ? '35 163' : '261 91';
 	const drift = motion(
 		'translate',
@@ -53,7 +62,7 @@ export function seasonalDetail(
 		3 + (seed % 5) * 0.4
 	);
 	return withTiming(
-		`<g transform="translate(${position})" stroke="#241f34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><g>${drift}${detail}</g></g>`,
+		`${lights}<g transform="translate(${position})" stroke="#241f34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><g>${drift}${detail}</g></g>`,
 		timing.begin,
 		timing.end
 	);
