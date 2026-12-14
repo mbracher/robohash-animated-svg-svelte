@@ -1,12 +1,14 @@
 import { holographicCore } from './abstract/holographic-core.js';
 import { bioluminescence } from './abstract/bioluminescence.js';
 import { lightLattice } from './abstract/light-lattice.js';
+import { kineticInstruments } from './abstract/kinetic-instruments.js';
 import { heatField } from './abstract/heat-field.js';
 import { signalScope } from './abstract/signal-scope.js';
 import { plainBackdrop } from './background.js';
 import { lightArtwork } from './abstract/light.js';
 import {
 	abstractDesign,
+	instrumentDigits,
 	forms,
 	isAbstract,
 	isSciFi,
@@ -38,6 +40,12 @@ export function avatarArtwork(
 	end: string,
 	controlId: string
 ) {
+	if (kind === 'kinetic-instruments') {
+		const digits = instrumentDigits(value, index);
+		const { color, markup } = kineticInstruments(digits, controlId);
+		const art = `<g class="${kind}" data-form="${forms[kind][digits[0]]}" transform="translate(150 150)" stroke-linejoin="round" stroke-linecap="round">${markup}</g>`;
+		return { color, markup: withTiming(art, begin, end) };
+	}
 	if (isSciFi(kind)) {
 		const { form, color, markup } =
 			kind === 'heat-field'

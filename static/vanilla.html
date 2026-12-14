@@ -136,7 +136,7 @@
 			<header><a href="./">← Svelte demo</a><span>Vanilla JS / TS</span></header>
 			<h1>Type a name. Meet the team.</h1>
 			<p>
-				Try the same name on all eleven cards to compare styles. Edit a name to change just that
+				Try the same name on all twelve cards to compare styles. Edit a name to change just that
 				avatar, or stop and restart each animation independently.
 			</p>
 			<div class="appearance">
@@ -167,10 +167,11 @@
 				Omit <code>kind</code> for a robot. Choose <code>knight</code>, <code>market-maker</code>,
 				<code>molecular</code>, <code>mechanical</code>, <code>dataflow</code>,
 				<code>holographic-core</code>, <code>bioluminescence</code>, <code>signal-scope</code>,
-				<code>light-lattice</code> or <code>heat-field</code> for the other styles. The browser
-				builds each SVG locally from its name and style. Native SVG animation (SMIL) handles
-				movement and timing. The buttons call <code>start()</code> and <code>stop()</code>, and
-				<code>setValue()</code> updates the artwork without changing playback.
+				<code>light-lattice</code>, <code>kinetic-instruments</code> or <code>heat-field</code> for
+				the other styles. The browser builds each SVG locally from its name and style. Native SVG
+				animation (SMIL) handles movement and timing. The buttons call <code>start()</code> and
+				<code>stop()</code>, and <code>setValue()</code> updates the artwork without changing
+				playback.
 			</p>
 			<a
 				href="https://github.com/mbracher/robohash-animated-svg-svelte#vanilla-javascript-and-typescript"
@@ -218,6 +219,7 @@
 				{ name: 'Hotel', kind: 'bioluminescence', label: 'Bioluminescence' },
 				{ name: 'Pulse', kind: 'signal-scope', label: 'Signal scope' },
 				{ name: 'Lumen', kind: 'light-lattice', label: 'Light lattice' },
+				{ name: 'Axis', kind: 'kinetic-instruments', label: 'Kinetic Instruments' },
 				{ name: 'Ember', kind: 'heat-field', label: 'Heat field' }
 			];
 			for (const { name, kind, label } of avatars) {

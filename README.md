@@ -41,21 +41,22 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same eleven styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same twelve styles and playback controls.
 
-| `kind`             | What changes with the text                                                                        | Animation                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `robot` (default)  | Color, body, face, eyes, mouth and accessory                                                      | Head, eyes, mouth and accessories move             |
-| `knight`           | Armor, helmet with a matching visor, crest, badge and colors                                      | Plume sways, eyes blink and visor moves            |
-| `market-maker`     | Jacket pattern, contrasting sleeves, hairstyle, facial hair, glasses, hand signal and floor badge | Trader raises a hand, nods, blinks and talks       |
-| `molecular`        | Structure, atom count, thickness, atom shape, viewing angle and colors                            | Atoms orbit, strands twist and bonds turn          |
-| `mechanical`       | Mechanism, component count, build, details, viewing angle and colors                              | Gears mesh, pistons slide and blades open          |
-| `dataflow`         | Layout, component count, track width, processor shape, viewing angle and colors                   | Packets split, combine and move between processors |
-| `holographic-core` | Projection, density, channels, center shape and two colors                                        | Rings turn, crystals rotate and apertures open     |
-| `bioluminescence`  | Growth pattern, density, channels, center shape and two colors                                    | Filaments ripple, cells orbit and spores spiral    |
-| `signal-scope`     | Display, density, channels, center shape and two colors                                           | Traces sweep, signals pulse and spectra rise       |
-| `light-lattice`    | Form, density, layout, node design and two colors                                                 | Towers rise, signals converge and surfaces turn    |
-| `heat-field`       | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                |
+| `kind`                | What changes with the text                                                                        | Animation                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `robot` (default)     | Color, body, face, eyes, mouth and accessory                                                      | Head, eyes, mouth and accessories move               |
+| `knight`              | Armor, helmet with a matching visor, crest, badge and colors                                      | Plume sways, eyes blink and visor moves              |
+| `market-maker`        | Jacket pattern, contrasting sleeves, hairstyle, facial hair, glasses, hand signal and floor badge | Trader raises a hand, nods, blinks and talks         |
+| `molecular`           | Structure, atom count, thickness, atom shape, viewing angle and colors                            | Atoms orbit, strands twist and bonds turn            |
+| `mechanical`          | Mechanism, component count, build, details, viewing angle and colors                              | Gears mesh, pistons slide and blades open            |
+| `dataflow`            | Layout, component count, track width, processor shape, viewing angle and colors                   | Packets split, combine and move between processors   |
+| `holographic-core`    | Projection, density, channels, center shape and two colors                                        | Rings turn, crystals rotate and apertures open       |
+| `bioluminescence`     | Growth pattern, density, channels, center shape and two colors                                    | Filaments ripple, cells orbit and spores spiral      |
+| `signal-scope`        | Display, density, channels, center shape and two colors                                           | Traces sweep, signals pulse and spectra rise         |
+| `light-lattice`       | Form, density, layout, node design and two colors                                                 | Towers rise, signals converge and surfaces turn      |
+| `kinetic-instruments` | Instrument, frame, moving parts, pose, metal finishes and light color                             | Arms pivot, drums rotate and scanners traverse rails |
+| `heat-field`          | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                  |
 
 ```svelte
 <RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
@@ -67,6 +68,13 @@ Omit `kind` for the default robot. Both APIs support the same eleven styles and 
 <RobohashAnimatedSvg kind="holographic-core" value="Core" controlId="core" startOnLoad />
 <RobohashAnimatedSvg kind="bioluminescence" value="Hotel" controlId="bloom" startOnLoad />
 <RobohashAnimatedSvg kind="signal-scope" value="Pulse" controlId="scope" startOnLoad />
+<RobohashAnimatedSvg
+	kind="kinetic-instruments"
+	value="Axis"
+	background="auto"
+	controlId="instrument"
+	startOnLoad
+/>
 <RobohashAnimatedSvg kind="light-lattice" value="Lumen" controlId="lattice" startOnLoad />
 ```
 
@@ -74,7 +82,7 @@ To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For exa
 
 ### Abstract presets
 
-Each abstract style uses six ten-way choices from SHA-512. For the first three abstract styles, form, assembly, part style, pose, body color and accent give one million possible combinations per style. Different combinations can look similar. Seasons change the corner decorations independently.
+For `molecular`, `mechanical` and `dataflow`, six ten-way choices from SHA-512 select form, assembly, part style, pose, body color and accent. These give one million possible combinations per style. Different combinations can look similar. Seasons change the corner decorations independently.
 
 | `index` | Molecular       | Mechanical        | Dataflow         |
 | ------- | --------------- | ----------------- | ---------------- |
@@ -91,7 +99,7 @@ Each abstract style uses six ten-way choices from SHA-512. For the first three a
 
 ### Avatar backgrounds
 
-All eleven styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
+All twelve styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
 
 In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light` or `dark`. Otherwise it looks for the nearest ancestor with `data-theme="light"`, `data-theme="dark"`, the equivalent `data-bs-theme`, or a `.light` or `.dark` class. With no app setting, it follows the device’s `prefers-color-scheme`. Only `auto` uses a temporary dark panel during server rendering until the avatar mounts in the browser.
 
@@ -100,6 +108,29 @@ In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light
 ```
 
 Change the Svelte `background` prop or call `avatar.setBackground('auto')` in vanilla JavaScript to switch without restarting playback. Both entry points export the `AvatarBackground` type.
+
+### Kinetic Instruments
+
+Use `kind="kinetic-instruments"` for a precision instrument with articulated joints and moving optical components. Each instrument has five layouts in light or reinforced builds. The seed also selects the mounting frame and moving parts independently. For example, two survey arms with the same reach can have different bases, probes and joint housings.
+
+Leave the background transparent to show the page behind the moving parts. Set `background="dark"` for a dark panel with a glow tinted by the alloy, `background="light"` for a pale panel or `background="auto"` to follow the host theme. Changing the background preserves the instrument and its position in the animation.
+
+Ten alloys and ten light colors pair with a choice of tint, sheen and placement of the metal finishes. A moving part can be anodized on one instrument and polished chrome on another. Try `unit-765` and `unit-6574` to compare two magenta calipers at rest.
+
+The first six SHA-512 choices select instrument, assembly, edge profile, pose, base alloy and light color. Four more select the frame, tooling, alloy treatment and distribution of finishes. This gives ten billion theoretical design codes across all ten instruments. Some combinations can look similar.
+
+| `index` | Instrument       | Parts that vary                     |
+| ------- | ---------------- | ----------------------------------- |
+| 0       | Phase caliper    | Guides, jaws and contact tips       |
+| 1       | Inertial stack   | Axles, platters and balance weights |
+| 2       | Arc encoder      | Braces, sweep arms and readers      |
+| 3       | Survey arm       | Bases, links and probes             |
+| 4       | Gyroscope        | Cages, yokes and rotor spokes       |
+| 5       | Folding array    | Spines, hinges and slatted panels   |
+| 6       | Optical carousel | Platforms, sockets and lenses       |
+| 7       | Micro press      | Columns, rams and press shoes       |
+| 8       | Index drum       | End supports, spools and inserts    |
+| 9       | Surface scanner  | Beds, rails and optical heads       |
 
 ### Light lattice
 
@@ -195,7 +226,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | Prop          | Default       | What it does                                                                                                           |
 | ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`       | Selects one of the [eleven styles](#choose-a-style).                                                                   |
+| `kind`        | `robot`       | Selects one of the [twelve styles](#choose-a-style).                                                                   |
 | `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
 | `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
 | `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
@@ -237,9 +268,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the eleven names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the twelve names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all eleven styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all twelve styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -259,6 +290,7 @@ if (team) {
 	createRobot(team, { ...options, kind: 'bioluminescence' });
 	createRobot(team, { ...options, kind: 'signal-scope' });
 	createRobot(team, { ...options, kind: 'light-lattice', background: 'auto' });
+	createRobot(team, { ...options, kind: 'kinetic-instruments', background: 'auto' });
 	createRobot(team, { ...options, kind: 'heat-field', background: 'transparent' });
 }
 ```

@@ -31,7 +31,8 @@
 		'bioluminescence',
 		'signal-scope',
 		'light-lattice',
-		'heat-field'
+		'heat-field',
+		'kinetic-instruments'
 	] as const;
 	let kind: (typeof kinds)[number] = 'robot';
 	const names = {
@@ -45,7 +46,8 @@
 		bioluminescence: 'Bioluminescence',
 		'signal-scope': 'Signal scope',
 		'light-lattice': 'Light lattice',
-		'heat-field': 'Heat field'
+		'heat-field': 'Heat field',
+		'kinetic-instruments': 'Kinetic Instruments'
 	};
 	const nouns = {
 		robot: 'robot',
@@ -58,7 +60,8 @@
 		bioluminescence: 'light bloom',
 		'signal-scope': 'signal scope',
 		'light-lattice': 'light lattice',
-		'heat-field': 'heat field'
+		'heat-field': 'heat field',
+		'kinetic-instruments': 'kinetic instrument'
 	};
 	const parts = {
 		robot: 'a color, body, face, eyes, mouth and accessory',
@@ -73,7 +76,9 @@
 		'signal-scope':
 			'a display, trace density, input and output channels, center shape and two colors',
 		'light-lattice': 'a form, density, layout, node design and two colors',
-		'heat-field': 'a surface, structure, heat distribution, angle and two color ranges'
+		'heat-field': 'a surface, structure, heat distribution, angle and two color ranges',
+		'kinetic-instruments':
+			'an instrument, frame, moving parts, pose, metal finishes and light color'
 	};
 	const movements = {
 		robot: 'a head tilt to a blinking eye',
@@ -86,7 +91,8 @@
 		bioluminescence: 'pulsing filaments to rippling membranes',
 		'signal-scope': 'sweeping beams to traveling waveforms',
 		'light-lattice': 'rising towers to folding surfaces',
-		'heat-field': 'turning thermal surfaces to sweeping scans'
+		'heat-field': 'turning thermal surfaces to sweeping scans',
+		'kinetic-instruments': 'sliding calipers to spinning gyroscopes'
 	};
 	$: panel = background === 'auto' ? scheme : background;
 	$: singular = nouns[kind];

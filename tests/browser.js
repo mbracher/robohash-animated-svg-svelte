@@ -108,7 +108,8 @@ try {
 				['Bioluminescence', 'bioluminescence'],
 				['Signal scope', 'signal-scope'],
 				['Light lattice', 'light-lattice'],
-				['Heat field', 'heat-field']
+				['Heat field', 'heat-field'],
+				['Kinetic Instruments', 'kinetic-instruments']
 			];
 			const sveltePresets = {};
 			const kinds = ['robot', 'knight', 'market-maker', ...abstractStyles.map(([, kind]) => kind)];
@@ -366,6 +367,44 @@ try {
 				return result;
 			}, Object.keys(sveltePresets));
 			assert.deepEqual(vanillaPresets, sveltePresets);
+			// The caliper reticle sits over the page, while the lens sits on dark metal.
+			// Compare one exact frame across themes. The glass and moving jaws stay put.
+			const instrumentPaint = await page.evaluate(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				const avatar = createRobot(globalThis.document.body, {
+					kind: 'kinetic-instruments',
+					index: 0,
+					autoSeason: false,
+					startOnLoad: true
+				});
+				const art = avatar.svg.querySelector('.kinetic-instruments');
+				const motion = art.querySelector('animateTransform');
+				const marker = art.querySelector('path[d="M-16 0H16M0 -16V16"]');
+				const glass = art.querySelector('radialGradient[id$="_lens"] stop[offset=".24"]');
+				const halo = art.querySelector('.avatar-backdrop circle');
+				avatar.svg.pauseAnimations();
+				const jaw = () => motion.parentElement.getCTM().e;
+				avatar.svg.setCurrentTime(0);
+				const initial = jaw();
+				avatar.svg.setCurrentTime(1);
+				if (jaw() === initial) throw new Error('Caliper jaw did not move');
+				const results = ['dark', 'light', 'transparent'].map((mode) => {
+					avatar.setBackground(mode);
+					if (!motion.isConnected) throw new Error('Instrument was replaced on theme change');
+					return {
+						stroke: globalThis.getComputedStyle(marker).stroke,
+						glass: globalThis.getComputedStyle(glass).stopColor,
+						halo: globalThis.getComputedStyle(halo).opacity,
+						position: jaw()
+					};
+				});
+				avatar.destroy();
+				return results;
+			});
+			assert.equal(new Set(instrumentPaint.map((p) => p.stroke)).size, 3);
+			assert.equal(new Set(instrumentPaint.map((p) => p.glass)).size, 1);
+			assert.equal(new Set(instrumentPaint.map((p) => p.position)).size, 1);
+			assert.ok(Number(instrumentPaint[0].halo) > Number(instrumentPaint[1].halo));
 			// Exercise the documented text seeds and measure the animated paths,
 			// independently of the outer group's rotation and the playback indicator.
 			const latticeForms = await page.evaluate(async () => {
