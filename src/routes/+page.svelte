@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { forms, isAbstract, isLight } from '../lib/abstract/design.js';
+	import { defaultBackground, watchScheme, type AvatarBackground } from '../lib/background.js';
+	import { forms, isAbstract, isSciFi } from '../lib/abstract/design.js';
 	import { onMount, tick } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
@@ -15,6 +16,10 @@
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
 	let seed = 'hello';
+	const modes = ['auto', 'dark', 'light', 'transparent'] as const;
+	let background: AvatarBackground = defaultBackground;
+	let generator: HTMLElement;
+	let scheme: 'light' | 'dark' = 'dark';
 	const kinds = [
 		'robot',
 		'knight',
@@ -24,7 +29,8 @@
 		'dataflow',
 		'holographic-core',
 		'bioluminescence',
-		'signal-scope'
+		'signal-scope',
+		'heat-field'
 	] as const;
 	let kind: (typeof kinds)[number] = 'robot';
 	const names = {
@@ -36,7 +42,8 @@
 		dataflow: 'Dataflow',
 		'holographic-core': 'Holographic core',
 		bioluminescence: 'Bioluminescence',
-		'signal-scope': 'Signal scope'
+		'signal-scope': 'Signal scope',
+		'heat-field': 'Heat field'
 	};
 	const nouns = {
 		robot: 'robot',
@@ -47,7 +54,8 @@
 		dataflow: 'dataflow',
 		'holographic-core': 'holographic core',
 		bioluminescence: 'light bloom',
-		'signal-scope': 'signal scope'
+		'signal-scope': 'signal scope',
+		'heat-field': 'heat field'
 	};
 	const parts = {
 		robot: 'a color, body, face, eyes, mouth and accessory',
@@ -60,7 +68,8 @@
 			'a projection, density, input and output channels, center shape and two colors',
 		bioluminescence: 'a growth pattern, density, input and output channels, nucleus and two colors',
 		'signal-scope':
-			'a display, trace density, input and output channels, center shape and two colors'
+			'a display, trace density, input and output channels, center shape and two colors',
+		'heat-field': 'a surface, structure, heat distribution, angle and two color ranges'
 	};
 	const movements = {
 		robot: 'a head tilt to a blinking eye',
@@ -71,8 +80,10 @@
 		dataflow: 'packets splitting across workers to layers stacking into a batch',
 		'holographic-core': 'rotating projections to the central processing pulse',
 		bioluminescence: 'pulsing filaments to rippling membranes',
-		'signal-scope': 'sweeping beams to traveling waveforms'
+		'signal-scope': 'sweeping beams to traveling waveforms',
+		'heat-field': 'turning thermal surfaces to sweeping scans'
 	};
+	$: panel = background === 'auto' ? scheme : background;
 	$: singular = nouns[kind];
 	$: formNames = isAbstract(kind) ? forms[kind] : undefined;
 	let variantAutoplay = Array<boolean>(10).fill(true);
@@ -111,6 +122,7 @@
 			previewAutoplay = false;
 			for (const avatar of [robot, ...variants]) avatar.stop();
 		}
+		return watchScheme(generator, (next) => (scheme = next));
 	});
 
 	function shuffle() {
@@ -157,9 +169,9 @@
 	<a class="outline" href={repo}>GitHub <span aria-hidden="true">↗</span></a>
 </header>
 <main data-season={season}>
-	<section id="generator">
+	<section id="generator" bind:this={generator}>
 		<div class="intro">
-			<h1 class:long={kind === 'market-maker' || isLight(kind)}>
+			<h1 class:long={kind === 'market-maker' || isSciFi(kind)}>
 				Turn text into<br />a <em>{singular}.</em>
 			</h1>
 			<p>
@@ -174,19 +186,33 @@
 			</p>
 			<div class="kinds" role="group" aria-label="Avatar style">
 				{#each kinds as option (option)}
-					<button aria-pressed={kind === option} on:click={() => selectKind(option)}>
+					<button
+						class:wide={isSciFi(option)}
+						aria-pressed={kind === option}
+						on:click={() => selectKind(option)}
+					>
 						{names[option]}{isAbstract(option) ? '' : 's'}
 					</button>
 				{/each}
 			</div>
-			<div class="season">
-				<label for="season">Season</label>
-				<select id="season" bind:value={choice}>
-					<option value="auto">Auto ({labels[automatic]})</option>
-					{#each seasons as option (option)}
-						<option value={option}>{labels[option]}</option>
-					{/each}
-				</select>
+			<div class="appearance">
+				<div class="season">
+					<label for="season">Season</label>
+					<select id="season" bind:value={choice}>
+						<option value="auto">Auto ({labels[automatic]})</option>
+						{#each seasons as option (option)}
+							<option value={option}>{labels[option]}</option>
+						{/each}
+					</select>
+				</div>
+				<div class="season">
+					<label for="background">Background</label>
+					<select id="background" autocomplete="off" bind:value={background}>
+						{#each modes as mode (mode)}<option value={mode}>
+								{mode === 'auto' ? `Auto (${scheme})` : mode[0].toUpperCase() + mode.slice(1)}
+							</option>{/each}
+					</select>
+				</div>
 			</div>
 			<label for="seed">Your text</label>
 			<div class="field">
@@ -236,6 +262,7 @@
 					{kind}
 					{autoSeason}
 					season={override}
+					{background}
 					width={500}
 					height={500}
 					value={seed}
@@ -249,7 +276,7 @@
 			</button>
 		</div>
 	</section>
-	<section id="gallery" class:luminous={isLight(kind)}>
+	<section id="gallery" class:framed={panel !== 'transparent'} class:pale={panel === 'light'}>
 		<div class="row">
 			<div>
 				<h2>{names[kind]} gallery</h2>
@@ -262,6 +289,15 @@
 				{allRunning ? 'Stop all' : 'Start all'}
 				{singular}s
 			</button>
+		</div>
+		<div class="background-switch" role="group" aria-label="Gallery background">
+			<span>Background</span>
+			{#each modes as mode (mode)}
+				<button aria-pressed={background === mode} on:click={() => (background = mode)}>
+					<span aria-hidden="true" class="swatch {mode}"></span>
+					{mode[0].toUpperCase() + mode.slice(1)}
+				</button>
+			{/each}
 		</div>
 		<div class="presets">
 			{#each variantRunning.keys() as i (i)}
@@ -276,6 +312,7 @@
 						{kind}
 						{autoSeason}
 						season={override}
+						{background}
 						width={200}
 						height={200}
 						index={i}
@@ -311,6 +348,7 @@
 								{kind}
 								{autoSeason}
 								season={override}
+								{background}
 								width={100}
 								height={100}
 								value={i.toString()}
@@ -370,7 +408,7 @@
   import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
 \x3c/script>
 
-<RobohashAnimatedSvg ${kind === 'robot' ? '' : `kind="${kind}" `}${choice === 'auto' ? '' : !autoSeason ? 'autoSeason={false} ' : `season="${season}" `}value="hello" controlId="profile" startOnLoad clickable />`}</code
+<RobohashAnimatedSvg ${kind === 'robot' ? '' : `kind="${kind}" `}background="${background}" ${choice === 'auto' ? '' : !autoSeason ? 'autoSeason={false} ' : `season="${season}" `}value="hello" controlId="profile" startOnLoad clickable />`}</code
 			></pre>
 		<p>
 			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
@@ -407,7 +445,7 @@
 				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
 const avatar = createRobot(document.body, {
-  ${kind === 'robot' ? '' : `kind: '${kind}',\n  `}${choice === 'auto' ? '' : !autoSeason ? 'autoSeason: false,\n  ' : `season: '${season}',\n  `}value: 'hello',
+  ${kind === 'robot' ? '' : `kind: '${kind}',\n  `}background: '${background}',\n  ${choice === 'auto' ? '' : !autoSeason ? 'autoSeason: false,\n  ' : `season: '${season}',\n  `}value: 'hello',
   startOnLoad: true,
   clickable: true
 });`}</code
@@ -620,7 +658,7 @@ const avatar = createRobot(document.body, {
 	}
 	.kinds {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		max-width: 470px;
 		margin-bottom: 16px;
 		padding: 3px;
@@ -634,22 +672,109 @@ const avatar = createRobot(document.body, {
 		min-height: 36px;
 		overflow-wrap: anywhere;
 	}
-	@media (max-width: 455px), (min-width: 761px) and (max-width: 980px) {
+	@media (min-width: 456px) and (max-width: 760px), (min-width: 981px) {
 		.kinds {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
-		.kinds button:last-child {
+		.kinds button {
 			grid-column: span 2;
 		}
+		.kinds button.wide {
+			grid-column: span 3;
+		}
 	}
-	.luminous .tile span {
+	.appearance,
+	.background-switch {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		column-gap: 18px;
+	}
+	.appearance {
+		max-width: 470px;
+		column-gap: 12px;
+	}
+	.appearance .season {
+		flex: 1;
+		min-width: 0;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 6px;
+	}
+	.appearance select {
+		width: 100%;
+	}
+	@media (max-width: 390px) {
+		.appearance select {
+			padding: 0 4px;
+			font-size: 14px;
+		}
+	}
+	.background-switch {
+		gap: 6px;
+		margin: 0 0 20px;
+		font-size: 15px;
+		font-weight: 600;
+	}
+	.background-switch > span {
+		margin-right: 6px;
+	}
+	.background-switch button {
+		gap: 7px;
+		min-height: 38px;
+		padding: 5px 12px;
+		border: 1.5px solid transparent;
+	}
+	.background-switch button[aria-pressed='true'] {
+		background: white;
+		border-color: currentColor;
+	}
+	.swatch {
+		width: 16px;
+		height: 16px;
+		border-radius: 4px;
+		background: #081427;
+		border: 1px solid #19191c66;
+	}
+	.swatch.light {
+		background: #eff6ff;
+	}
+	.swatch.auto {
+		background: linear-gradient(135deg, #081427 50%, #eff6ff 50%);
+	}
+	.swatch.transparent {
+		background: repeating-conic-gradient(#bcbcc5 0 25%, white 0 50%) 0 0/8px 8px;
+	}
+	@media (max-width: 620px) {
+		.background-switch > span {
+			width: 100%;
+		}
+		.background-switch {
+			gap: 2px;
+		}
+		.background-switch button {
+			font-size: 13px;
+			padding: 5px 6px;
+			gap: 4px;
+		}
+	}
+	@media (max-width: 365px) {
+		.background-switch .swatch {
+			display: none;
+		}
+	}
+	.framed .tile span {
 		color: white;
 		background: #091425d9;
 		border-radius: 4px;
 		padding: 2px 4px;
 		z-index: 1;
 	}
-	.luminous .tile.abstract {
+	.framed.pale .tile span {
+		color: #19191c;
+		background: #ffffffd9;
+	}
+	.framed .tile.abstract {
 		padding: 0 0 8px;
 		gap: 6px;
 	}

@@ -19,7 +19,7 @@ const { sin, cos, PI } = Math;
 export function bioluminescence(d: Light) {
 	const { body, hot, density } = d;
 	const n = density + 5;
-	const violet = '#a884ff';
+	const violet = 'var(--rh-violet,#a884ff)';
 	// Fine filaments under a moving chain of bright points.
 	function fibre(line: string, c: string, dir = 1) {
 		return (

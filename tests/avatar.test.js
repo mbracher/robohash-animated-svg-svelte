@@ -176,6 +176,18 @@ const lightForms = {
 };
 const abstractForms = {
 	...lightForms,
+	'heat-field': [
+		'Thermal mass',
+		'Twin chambers',
+		'Vent',
+		'Updraft',
+		'Fault line',
+		'Wake',
+		'Spiral',
+		'Fin stack',
+		'Flare crown',
+		'Twisted ladder'
+	],
 	molecular: [
 		'Cluster',
 		'Double helix',
@@ -240,7 +252,13 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 		const html = svg({ kind, value });
 		// The existing design gallery maps this value to 765203.
 		assert.ok(html.includes(`data-form="${forms[7]}"`));
-		if (Object.hasOwn(lightForms, kind)) {
+		if (kind === 'heat-field') {
+			assert.ok(html.includes('color="#00e6c6"'));
+			for (const ref of html.matchAll(/url\(#([^)]+)\)/g)) {
+				assert.match(ref[1], /^preview_(shell|bands|heat|halo)$/);
+				assert.ok(html.includes('id="' + ref[1] + '"'));
+			}
+		} else if (Object.hasOwn(lightForms, kind)) {
 			const hues = {
 				'holographic-core': [188, 52],
 				bioluminescence: [169, 300],
@@ -276,4 +294,24 @@ test('molecular gradients are local to the avatar', () => {
 		assert.ok(html.includes(`id="${ref[1]}"`));
 	}
 	assert.match(html, /url\(#sample_atom0\)/);
+});
+
+test('all styles default to transparent and background changes preserve the seeded SVG', () => {
+	const artwork = (html) => html.replace(/ style="--rh-[^"]+"/, '');
+	for (const kind of ['robot', 'knight', 'market-maker', ...Object.keys(abstractForms)]) {
+		const props = { kind, value: 'Aurora', season: 'spring', clickable: true };
+		const original = svg(props);
+		const dark = svg({ ...props, background: 'dark' });
+		const light = svg({ ...props, background: 'light' });
+		const transparent = svg({ ...props, background: 'transparent' });
+		const sciFi = Object.hasOwn(lightForms, kind) || kind === 'heat-field';
+		assert.equal(original, transparent);
+		assert.equal(svg({ ...props, background: 'auto' }), dark);
+		assert.equal(svg({ ...props, background: '"><script>alert(1)</script>' }), original);
+		assert.equal((original.match(/class="avatar-backdrop"/g) ?? []).length, 1);
+		assert.match(light, /--rh-panel:#[a-f0-9]{6}/);
+		if (sciFi) assert.match(transparent, /--rh-frame:none/);
+		else assert.match(dark, /--rh-frame:inline/);
+		for (const html of [light, dark]) assert.equal(artwork(html), artwork(original));
+	}
 });

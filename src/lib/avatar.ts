@@ -1,12 +1,14 @@
 import { holographicCore } from './abstract/holographic-core.js';
 import { bioluminescence } from './abstract/bioluminescence.js';
+import { heatField } from './abstract/heat-field.js';
 import { signalScope } from './abstract/signal-scope.js';
+import { plainBackdrop } from './background.js';
 import { lightArtwork } from './abstract/light.js';
 import {
 	abstractDesign,
 	forms,
 	isAbstract,
-	isLight,
+	isSciFi,
 	type AbstractKind
 } from './abstract/design.js';
 import { molecular } from './abstract/molecular.js';
@@ -34,14 +36,11 @@ export function avatarArtwork(
 	end: string,
 	controlId: string
 ) {
-	if (isLight(kind)) {
-		const { form, color, markup } = lightArtwork(
-			kind,
-			value,
-			index,
-			controlId,
-			lightRenderers[kind]
-		);
+	if (isSciFi(kind)) {
+		const { form, color, markup } =
+			kind === 'heat-field'
+				? heatField(value, index, controlId)
+				: lightArtwork(kind, value, index, controlId, lightRenderers[kind]);
 		const art = `<g class="${kind}" data-form="${forms[kind][form]}" transform="translate(150 150) scale(.75)" stroke-linejoin="round" stroke-linecap="round">${markup}</g>`;
 		return { color, markup: withTiming(art, begin, end) };
 	}
@@ -54,12 +53,13 @@ export function avatarArtwork(
 					? mechanical(design)
 					: dataflow(design);
 		const markup = `<g class="${kind}" data-form="${forms[kind][design.form]}" transform="translate(150 150) rotate(${design.tilt}) scale(1.15 ${1.15 * design.depth})" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
-		return { color: design.body, markup: withTiming(markup, begin, end) };
+		return { color: design.body, markup: plainBackdrop + withTiming(markup, begin, end) };
 	}
 	if (kind === 'knight' || kind === 'market-maker') {
 		const { color, markup } =
 			kind === 'knight' ? knightArtwork(value, index) : marketMaker(value, index, controlId);
-		return { color, markup: withTiming(markup, begin, end) };
+		return { color, markup: plainBackdrop + withTiming(markup, begin, end) };
 	}
-	return robotArtwork(value, index, begin, end);
+	const { color, markup } = robotArtwork(value, index, begin, end);
+	return { color, markup: plainBackdrop + markup };
 }

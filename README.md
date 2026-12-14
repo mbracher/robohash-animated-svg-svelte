@@ -41,7 +41,7 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same nine styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same ten styles and playback controls.
 
 | `kind`             | What changes with the text                                                                        | Animation                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
@@ -54,6 +54,7 @@ Omit `kind` for the default robot. Both APIs support the same nine styles and pl
 | `holographic-core` | Projection, density, channels, center shape and two colors                                        | Rings turn, crystals rotate and apertures open     |
 | `bioluminescence`  | Growth pattern, density, channels, center shape and two colors                                    | Filaments ripple, cells orbit and spores spiral    |
 | `signal-scope`     | Display, density, channels, center shape and two colors                                           | Traces sweep, signals pulse and spectra rise       |
+| `heat-field`       | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                |
 
 ```svelte
 <RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
@@ -85,6 +86,26 @@ Each abstract style uses six ten-way choices from SHA-512. For the first three a
 | 7       | Orbital shell   | Belt drive        | Filter           |
 | 8       | Folded ribbon   | Scissor lift      | Buffer           |
 | 9       | Starburst       | Turbine           | Shuffle          |
+
+### Avatar backgrounds
+
+All ten styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
+
+In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light` or `dark`. Otherwise it looks for the nearest ancestor with `data-theme="light"`, `data-theme="dark"`, the equivalent `data-bs-theme`, or a `.light` or `.dark` class. With no app setting, it follows the device’s `prefers-color-scheme`. Only `auto` uses a temporary dark panel during server rendering until the avatar mounts in the browser.
+
+```svelte
+<RobohashAnimatedSvg kind="robot" background="auto" value="Ember" startOnLoad />
+```
+
+Change the Svelte `background` prop or call `avatar.setBackground('auto')` in vanilla JavaScript to switch without restarting playback. Both entry points export the `AvatarBackground` type.
+
+### Heat field
+
+Use `kind="heat-field"` to scan a turning surface. Each of the ten forms has ten structures. For example, Vent can have a continuous rim, a second inner ring or separate rotating sections. Wake can split into parallel trails or a series of pulses.
+
+The other four digits select the heat distribution, viewing angle and two sets of colors. Ten cool and ten hot color ranges combine into 100 palettes. Together the six digits give one million possible designs before animation and seasonal details. Different seeds can share a design.
+
+Presets 0–9 are Thermal mass, Twin chambers, Vent, Updraft, Fault line, Wake, Spiral, Fin stack, Flare crown and Twisted ladder.
 
 ### Dataflow on dark backgrounds
 
@@ -146,18 +167,19 @@ For a specific size, pass matching props such as `width={48} height={48}`.
 
 These props also work as options for `createRobot()`. Both entry points export the `AvatarKind` type. Both APIs accept `avatarStyle` as an alias for `kind`. If you supply both, `kind` wins.
 
-| Prop          | Default   | What it does                                                                                                           |
-| ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `value`       | `''`      | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`   | Selects one of the [nine styles](#choose-a-style).                                                                     |
-| `autoSeason`  | `true`    | Selects artwork by local date when no season is supplied.                                                              |
-| `season`      | Unset     | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
-| `index`       | `-1`      | Selects a preset from `0` to `9` when `value` is empty. Defaults to a gray robot or the first preset for other styles. |
-| `width`       | `300`     | Sets the SVG width in pixels.                                                                                          |
-| `height`      | `300`     | Sets the SVG height in pixels.                                                                                         |
-| `startOnLoad` | `false`   | Starts the animation as soon as the avatar loads.                                                                      |
-| `clickable`   | `false`   | Lets a click on the avatar toggle playback.                                                                            |
-| `controlId`   | Generated | Sets the SVG element ID used by the animation controls.                                                                |
+| Prop          | Default       | What it does                                                                                                           |
+| ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
+| `kind`        | `robot`       | Selects one of the [ten styles](#choose-a-style).                                                                      |
+| `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
+| `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
+| `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
+| `index`       | `-1`          | Selects a preset from `0` to `9` when `value` is empty. Defaults to a gray robot or the first preset for other styles. |
+| `width`       | `300`         | Sets the SVG width in pixels.                                                                                          |
+| `height`      | `300`         | Sets the SVG height in pixels.                                                                                         |
+| `startOnLoad` | `false`       | Starts the animation as soon as the avatar loads.                                                                      |
+| `clickable`   | `false`       | Lets a click on the avatar toggle playback.                                                                            |
+| `controlId`   | Generated     | Sets the SVG element ID used by the animation controls.                                                                |
 
 **Optional server-side rendering:** Give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls, `profile_fabric` for the jacket pattern, `profile_atom0` through `profile_atom2` for molecular gradients and `profile_light0` and `profile_light1` for glow gradients. Client-only instances can use the generated ID.
 
@@ -190,9 +212,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the nine names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the ten names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all nine styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all ten styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -211,6 +233,7 @@ if (team) {
 	createRobot(team, { ...options, kind: 'holographic-core' });
 	createRobot(team, { ...options, kind: 'bioluminescence' });
 	createRobot(team, { ...options, kind: 'signal-scope' });
+	createRobot(team, { ...options, kind: 'heat-field', background: 'transparent' });
 }
 ```
 
