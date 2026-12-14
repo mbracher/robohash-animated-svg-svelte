@@ -85,6 +85,71 @@ function eyewear(index: number, color: string) {
 </g>`;
 }
 
+const facialHair = [
+	'',
+	// Handlebar, pencil moustache, goatee, sideburns and a close beard.
+	'M150 151C136 139 121 166 110 149Q111 169 150 155Q189 169 190 149C179 166 164 139 150 151Z',
+	'M123 157Q137 148 148 150L147 153ZM177 156Q164 147 152 150L153 153Z',
+	'M126 177Q151 194 174 175L169 193Q150 213 131 193ZM144 180L150 175L156 180Z',
+	'M88 105L97 104L105 151L94 143ZM212 105L203 104L195 151L206 143Z',
+	'M91 131Q111 169 126 168Q150 190 174 168Q189 169 209 131L205 160Q201 181 165 199Q150 205 135 199Q99 181 95 160Z'
+];
+
+// From the viewer's perspective the trader's right thumb is on the right
+// for offers. Bids show the back of the hand with the thumb on the left.
+const signals = [
+	{
+		name: 'sell-five',
+		outline:
+			'M26 201L25 187Q15 177 15 159L9 135Q9 126 18 130L26 150L21 116Q22 106 31 111L37 146L36 105Q41 96 47 105L48 146L53 114Q60 106 64 116L60 160L69 148Q80 139 81 151L64 179L54 190L54 201Z',
+		detail: 'M26 159Q38 153 49 159M60 160Q46 164 45 178'
+	},
+	{
+		name: 'buy-two',
+		outline:
+			'M28 201L27 188L9 163Q6 152 17 155L22 160L14 113Q18 104 25 111L36 147L42 106Q49 96 53 108L47 149Q57 145 59 155Q68 153 68 164L65 178L55 190L55 201Z',
+		detail: 'M22 160L25 166M36 147V156M47 149L46 157M59 155L58 162M34 166L37 180M47 165L48 179'
+	},
+	{
+		name: 'sell-one',
+		outline:
+			'M27 201L26 188Q15 180 15 161V150Q17 142 26 146Q30 137 38 142Q42 133 50 139L51 109Q56 99 62 109L62 152Q75 159 64 177L54 190V201Z',
+		detail:
+			'M26 146V160Q20 167 15 160M38 142V158Q33 165 26 160M50 139V152M62 152Q33 146 37 159L51 165Q45 170 45 178'
+	},
+	{
+		name: 'buy-five',
+		outline:
+			'M28 201L27 189L6 155Q5 144 15 149L23 159L16 116Q21 108 27 115L34 146L33 105Q38 96 44 105L45 146L50 112Q57 104 61 114L56 150L64 130Q73 125 74 136L66 165Q65 180 55 189L54 201Z',
+		detail: 'M23 159L25 165M34 156L37 177M45 155V176M56 157L53 176'
+	},
+	{
+		name: 'sell-even',
+		outline:
+			'M27 201L26 187Q13 178 14 150Q15 139 26 143Q29 133 39 138Q44 129 51 137Q63 133 64 146L63 153Q73 159 65 175L55 188V201Z',
+		detail:
+			'M26 143L27 158Q21 165 15 158M39 138V156Q33 163 27 158M51 137V151M63 153Q35 145 37 158L52 164Q46 167 45 177'
+	}
+];
+
+function signalingArm(index: number, sleeve: string, duration: number) {
+	const { name, outline, detail } = signals[index];
+	return `<g class="trader_arm" data-signal="${name}">
+	<animateTransform attributeName="transform" type="translate" dur="${duration}ms" repeatCount="indefinite"
+		values="0 0;0 0;3 71;3 71;0 -12;0 0;0 -7;0 0" keyTimes="0;.19;.32;.65;.78;.83;.9;1"/>
+	<g>
+		<animateTransform attributeName="transform" type="rotate" dur="${duration}ms" repeatCount="indefinite"
+			values="0 41 198;0 41 198;10 41 198;10 41 198;0 41 198;0 41 198" keyTimes="0;.19;.32;.65;.78;1"/>
+		<path d="${outline}"/>
+		<path d="${detail}" stroke-width="2.6" fill="none"/>
+	</g>
+	<path fill="white" d="M20 194H60V218H20Z"/>
+	<path fill="${sleeve}" d="M18 207H63L85 320H6Z"/>
+	<path fill="currentColor" d="M16 224H66L68 236H15Z" stroke-width="3"/>
+	<path fill="${ink}" stroke="none" opacity=".18" d="M49 246L70 257L82 318H59Z"/>
+</g>`;
+}
+
 export function marketMaker(value: string, index: number, controlId: string) {
 	const preset = Number.isInteger(index) && index >= 0 && index < 10 ? index : 0;
 	const parts = hash.sha512.array(value || `floor-${preset}`);
@@ -96,6 +161,13 @@ export function marketMaker(value: string, index: number, controlId: string) {
 	// Keep a quarter of generated traders bare-faced. Presets showcase every frame.
 	const glasses = value ? parts[5] % 12 : preset;
 	const badge = 100 + ((parts[7] * 256 + parts[8]) % 900);
+	const code = parts
+		.slice(13, 16)
+		.map((byte) => String.fromCharCode(65 + (byte % 26)))
+		.join('');
+	const beard =
+		facialHair[value ? parts[16] % facialHair.length : [1, 0, 3, 2, 0, 4, 5, 0, 1, 0][preset]];
+	const signal = (value ? parts[17] : preset) % signals.length;
 	const headset = parts[9] % 2 === 0;
 	const pattern = controlId + '_fabric';
 	// Matching path commands let SMIL interpolate between the smile and speech shapes.
@@ -115,6 +187,8 @@ export function marketMaker(value: string, index: number, controlId: string) {
 <g class="market_maker" stroke="${ink}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="${skin}">
  <g class="trading_jacket">
   <path fill="url(#${pattern})" d="M13 305L24 252Q28 232 51 225L118 200H182L249 225Q272 232 276 252L287 305Z"/>
+  <path class="trader_sleeves" fill="${accent}" d="M13 305L24 252Q28 232 51 225L61 305ZM287 305L276 252Q272 232 249 225L239 305Z"/>
+  <path fill="currentColor" stroke-width="3" d="M22 262L54 244L56 258L19 278ZM278 262L246 244L244 258L281 278Z"/>
   <path fill="${ink}" opacity=".21" stroke="none" d="M39 305L59 258L66 305ZM261 305L241 258L234 305Z"/>
   <path fill="#fffdf3" d="M96 215L117 190H183L204 215L167 305H133Z"/>
   <path d="M120 166V204L150 226L180 204V166Z"/>
@@ -123,11 +197,12 @@ export function marketMaker(value: string, index: number, controlId: string) {
   <path fill="${accent}" stroke="none" d="M143 265L157 253L158 262L142 276ZM140 289L160 273L161 282L139 300Z"/>
   <path fill="white" d="M117 190L150 225L123 243L105 208ZM183 190L150 225L177 243L195 208Z"/>
   <path fill="currentColor" d="M112 190L72 216L93 231L77 242L132 305H148ZM188 190L228 216L207 231L223 242L168 305H152Z"/>
-  <path fill="none" d="M61 305L57 262M239 305L243 262"/>
-  <g transform="rotate(6 213 268)">
-   <rect x="181" y="249" width="64" height="42" rx="5" fill="#fffdf3"/>
-   <path d="M184 256H242" stroke-width="7"/>
-   <text x="213" y="284" fill="${ink}" stroke="none" font-family="monospace" font-size="26" text-anchor="middle" font-weight="bold">${badge}</text>
+
+  <g class="trader_badge" transform="rotate(6 213 268)" font-family="monospace" text-anchor="middle" font-weight="bold">
+   <rect x="181" y="243" width="64" height="49" rx="5" fill="#fffdf3"/>
+   <path fill="${ink}" d="M184 246H242V258H184Z"/>
+   <text x="213" y="256" fill="white" stroke="none" font-size="13" letter-spacing="2">${badge}</text>
+   <text x="213" y="285" fill="${ink}" stroke="none" font-size="27">${code}</text>
   </g>
  </g>
  <g class="trader_head">
@@ -145,6 +220,7 @@ export function marketMaker(value: string, index: number, controlId: string) {
    </g>
   </g>
   <path d="M149 126L141 144L153 146" stroke-width="3" fill="none"/>
+  ${beard ? `<path class="trader_facial_hair" fill="${hair}" stroke-width="2" d="${beard}"/>` : ''}
   <path class="trader_mouth" fill="white" d="${smile}">
    <animate attributeName="d" values="${speech.join(';')}" keyTimes="0;.05;.09;.13;.18;.28;.32;.37;.43;1" dur="${3200 + parts[11] * 6}ms" repeatCount="indefinite"/>
   </path>
@@ -160,6 +236,7 @@ export function marketMaker(value: string, index: number, controlId: string) {
 			: ''
 	}
  </g>
+ ${signalingArm(signal, accent, 3400 + parts[18] * 9)}
 </g>`
 	};
 }

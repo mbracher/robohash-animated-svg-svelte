@@ -111,6 +111,8 @@ try {
 			);
 			assert.equal(await page.locator('textarea').inputValue(), 'hello');
 			await checkPreview(false);
+			const arm = page.locator('#preview .trader_arm');
+			const restingTop = await arm.evaluate((el) => el.getCTM().f);
 			const mouth = page.locator('#preview .trader_mouth');
 			const restingWidth = await mouth.evaluate((el) => el.getBBox().width);
 			await page.locator('#preview').click();
@@ -122,8 +124,13 @@ try {
 					) > 3,
 				restingWidth
 			);
+			await page.waitForFunction(
+				(top) => globalThis.document.querySelector('#preview .trader_arm').getCTM().f > top + 20,
+				restingTop
+			);
 			await page.locator('#preview').click();
 			await checkPreview(false);
+			assert.ok(Math.abs((await arm.evaluate((el) => el.getCTM().f)) - restingTop) < 1);
 			assert.equal(await mouth.evaluate((el) => el.getBBox().width), restingWidth);
 			assert.deepEqual(errors, []);
 			await page.getByRole('button', { name: 'Knights', exact: true }).click();

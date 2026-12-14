@@ -39,11 +39,11 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 Omit `kind` for the default robot. Both APIs support the same three styles and playback controls.
 
-| `kind`            | What changes with the text                                   | Animation                                 |
-| ----------------- | ------------------------------------------------------------ | ----------------------------------------- |
-| `robot` (default) | Color, body, face, eyes, mouth and accessory                 | Head, eyes, mouth and accessories move    |
-| `knight`          | Armor, helmet with a matching visor, crest, badge and colors | Plume sways, eyes blink and visor moves   |
-| `market-maker`    | Jacket pattern, colors, hairstyle, glasses and floor badge   | Trader nods, blinks and moves their mouth |
+| `kind`            | What changes with the text                                                                        | Animation                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `robot` (default) | Color, body, face, eyes, mouth and accessory                                                      | Head, eyes, mouth and accessories move       |
+| `knight`          | Armor, helmet with a matching visor, crest, badge and colors                                      | Plume sways, eyes blink and visor moves      |
+| `market-maker`    | Jacket pattern, contrasting sleeves, hairstyle, facial hair, glasses, hand signal and floor badge | Trader raises a hand, nods, blinks and talks |
 
 ```svelte
 <RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
@@ -51,7 +51,7 @@ Omit `kind` for the default robot. Both APIs support the same three styles and p
 <RobohashAnimatedSvg kind="market-maker" value="hello" controlId="trader" startOnLoad />
 ```
 
-To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. The ten Market Maker presets show nine frame styles and one trader without glasses.
+To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
 
 ### Seasonal artwork
 

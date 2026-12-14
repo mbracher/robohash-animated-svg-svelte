@@ -272,7 +272,7 @@
 					Different sections of the hash pick {kind === 'robot'
 						? 'a color, body, face, eyes, mouth and accessory'
 						: kind === 'market-maker'
-							? 'a jacket pattern, colors, glasses, hairstyle and floor badge'
+							? 'a jacket pattern, hand signal, facial hair, glasses and floor badge'
 							: 'a helmet with a matching visor, metal finish, plume and badge'}. Your browser
 					assembles and renders the {singular} from bundled SVG parts without contacting robohash.org.
 				</p>
@@ -282,7 +282,7 @@
 				<h3>Pure SVG animation (SMIL)</h3>
 				<p>
 					The SVG defines every movement, from {kind === 'market-maker'
-						? 'a trader’s nod to a blink'
+						? 'a trader’s raised hand to a blink'
 						: kind === 'knight'
 							? 'a swaying plume to a moving visor'
 							: 'a head tilt to a blinking eye'}. SMIL handles timing and repetition without a

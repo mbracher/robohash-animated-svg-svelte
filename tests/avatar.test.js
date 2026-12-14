@@ -118,3 +118,20 @@ test('server rendering defers automatic dates but honors explicit seasons', () =
 	assert.doesNotMatch(svg({ season: 'none' }), /data-season=/);
 	assert.match(svg({ autoSeason: false, season: 'spring' }), /data-season="spring"/);
 });
+
+test('Market Makers vary signals, facial hair and badge codes across presets', () => {
+	const signals = new Set();
+	const facialHair = new Set();
+	const codes = new Set();
+	for (let index = 0; index < 10; index++) {
+		const html = svg({ kind: 'market-maker', index });
+		signals.add(html.match(/data-signal="([^"]+)"/)[1]);
+		facialHair.add(html.match(/class="trader_facial_hair"[^>]* d="([^"]+)"/)?.[1] ?? 'clean');
+		codes.add(html.match(/>([A-Z]{3})<\/text>/)[1]);
+		assert.match(html, />[0-9]{3}<\/text>/);
+		assert.match(html, /class="trader_sleeves"/);
+	}
+	assert.equal(signals.size, 5);
+	assert.equal(facialHair.size, 6);
+	assert.equal(codes.size, 10);
+});
