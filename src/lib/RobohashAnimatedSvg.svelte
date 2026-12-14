@@ -43,10 +43,24 @@
 	}
 
 	export function toggle() {
-		if (getComputedStyle(running).visibility === 'visible') stop();
+		if (isRunning()) stop();
 		else start();
 	}
 
+	// A newly inserted decoration joins the current playback state.
+	function isRunning() {
+		return getComputedStyle(running).visibility === 'visible';
+	}
+	$: decoration =
+		activeSeason === 'none'
+			? ''
+			: seasonalOverlay(
+					activeSeason,
+					kind ?? avatarStyle,
+					value,
+					index,
+					avatarTiming(controlId, mounted && running ? isRunning() : startOnLoad, clickable)
+				);
 	$: timing = avatarTiming(controlId, startOnLoad, clickable);
 	$: artwork = avatarArtwork(
 		kind ?? avatarStyle,
@@ -70,7 +84,7 @@
 	<!-- Only bundled artwork and allowlisted timing IDs can reach these SVG groups. -->
 	<!-- eslint-disable svelte/no-at-html-tags -->
 	{@html artwork.markup}
-	{@html seasonalOverlay(activeSeason, kind ?? avatarStyle)}
+	{@html decoration}
 	<!-- eslint-enable svelte/no-at-html-tags -->
 	<!-- The stop target covers play only while the SVG timeline is running. -->
 	<g fill="transparent" cursor="pointer" pointer-events={clickable ? 'visiblePainted' : 'none'}>

@@ -31,7 +31,24 @@ try {
 					})
 					.waitFor();
 			};
+			const checkDetail = async (id, active) => {
+				await page.waitForFunction(
+					({ id, active }) => {
+						const animations = globalThis.document.querySelectorAll(
+							'#' + id + ' g[data-season] animateTransform'
+						);
+						return (
+							animations.length > 0 &&
+							Array.from(animations).every(
+								(a) => a.parentNode.transform.animVal.numberOfItems > 0 === active
+							)
+						);
+					},
+					{ id, active }
+				);
+			};
 			await checkPreview(true);
+			await checkDetail('preview', true);
 			await page.locator('#preview .robot_head').waitFor();
 			assert.equal(
 				await page
@@ -42,6 +59,7 @@ try {
 			await page.getByRole('button', { name: 'Stop animation' }).click();
 			await checkPreview(false);
 			assert.equal(await page.locator('svg > g[data-season="easter"]').count(), 111);
+			await checkDetail('preview', false);
 			await picker.selectOption('none');
 			assert.equal(await page.locator('svg > g[data-season]').count(), 0);
 			await picker.selectOption('auto');
@@ -49,6 +67,8 @@ try {
 			await picker.selectOption('spring');
 			await checkPreview(false);
 			await running('variant_0', true);
+			await checkDetail('variant_0', true);
+			await checkDetail('preview', false);
 			await page.getByRole('button', { name: 'Shuffle' }).click();
 			assert.match(await page.locator('textarea').inputValue(), /^robot-/);
 			await checkPreview(false);
@@ -58,6 +78,7 @@ try {
 			const start = page.getByRole('button', { name: 'Start animation' });
 			await start.click();
 			await checkPreview(true);
+			await checkDetail('preview', true);
 			const head = page.locator('#preview animateTransform').first();
 			const time = await head.evaluate((el) => el.getStartTime());
 			await start.click();
@@ -135,6 +156,10 @@ try {
 						3
 					);
 				await running(knightId, false);
+				if (season !== 'none') {
+					await checkDetail(knightId, false);
+					await checkDetail(await page.locator('article svg').first().getAttribute('id'), true);
+				}
 			}
 			await page.getByLabel('Knight name').fill('Alice');
 			assert.equal(await knight.locator('g[data-season="spring"]').count(), 1);

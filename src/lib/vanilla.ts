@@ -56,7 +56,7 @@ export function createRobot(
 		svg.setAttribute('color', artwork.color);
 		svg.innerHTML =
 			artwork.markup +
-			seasonalOverlay(season, kind ?? avatarStyle) +
+			seasonalOverlay(season, kind ?? avatarStyle, text, index, timing) +
 			`
  <g fill="transparent" cursor="pointer" pointer-events="${clickable ? 'visiblePainted' : 'none'}">
  ${clickable ? `<rect id="${controlId}_play" width="300" height="300"><title>Start animation</title></rect>` : ''}
@@ -90,7 +90,16 @@ export function createRobot(
 			if (season === next) return;
 			const controls = svg.lastElementChild!;
 			svg.querySelector(':scope > g[data-season]')?.remove();
-			controls.insertAdjacentHTML('beforebegin', seasonalOverlay(next, kind ?? avatarStyle));
+			controls.insertAdjacentHTML(
+				'beforebegin',
+				seasonalOverlay(
+					next,
+					kind ?? avatarStyle,
+					value,
+					index,
+					avatarTiming(controlId, isRunning(), clickable)
+				)
+			);
 			season = next;
 		},
 		setValue(text: string) {

@@ -30,15 +30,25 @@ test('local dates include the winter boundaries and Western Easter weekend', () 
 	}
 });
 
-test('only allowlisted static artwork is returned for each season and style', async () => {
+test('only allowlisted artwork is returned for each season and style', async () => {
+	const timing = { begin: 'demo.robotstart', end: 'demo.robotstop' };
 	for (const bad of [undefined, 'none', 'auto', 'constructor', '__proto__', '<script>', ['spring']])
 		assert.equal(seasonalOverlay(bad, 'robot'), '');
 	for (const season of seasons.slice(1)) {
 		for (const kind of ['robot', 'knight', 'market-maker']) {
 			const { overlay } = await import(`../dist/seasonal/${season}/${kind}.js`);
-			const markup = seasonalOverlay(season, kind);
+			const markup = seasonalOverlay(season, kind, '', 0, timing);
 			assert.ok(overlay && markup.includes(overlay));
-			assert.doesNotMatch(markup, /<(?:animate|set|script|foreignObject)|\s(?:id|href|on\w+)=/i);
+			assert.doesNotMatch(markup, /<(?:set|script|foreignObject)|\s(?:id|href|on\w+)=/i);
+			assert.match(markup, /animateTransform begin="demo.robotstart" end="demo.robotstop"/);
+			const variants = [0, 1, 2].map((index) =>
+				seasonalOverlay(season, kind, '', index, timing).replaceAll(/dur="[^"]+"/g, '')
+			);
+			assert.equal(new Set(variants).size, 3);
+			const value = '<script>alert(1)</script>';
+			const seeded = seasonalOverlay(season, kind, value, 0, timing);
+			assert.equal(seeded, seasonalOverlay(season, kind, value, 1, timing));
+			assert.ok(!seeded.includes(value));
 		}
 	}
 });

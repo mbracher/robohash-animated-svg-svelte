@@ -55,7 +55,7 @@ To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For exa
 
 ### Seasonal artwork
 
-Both libraries enable `autoSeason` by default. Svelte checks the visitor’s local date after mounting, and vanilla JavaScript checks it when you create the avatar. Automatic artwork is omitted during server rendering. An explicit `season` always takes precedence, even if `autoSeason` is false. Choose `christmas`, `new-year`, `spring`, `easter` or `none`. Unknown values leave the avatar undecorated. Each style has its own static SVG decorations. Changing the season preserves the underlying avatar and its animation timeline.
+Both libraries enable `autoSeason` by default. Svelte checks the visitor’s local date after mounting, and vanilla JavaScript checks it when you create the avatar. Automatic artwork is omitted during server rendering. An explicit `season` always takes precedence, even if `autoSeason` is false. Choose `christmas`, `new-year`, `spring`, `easter` or `none`. Unknown values leave the avatar undecorated. Each style has its own SVG decorations. The text or preset also picks an animated detail, such as a bee, butterfly or ladybug in spring. These details follow the avatar’s play and stop controls. Changing the season preserves the underlying avatar and its animation timeline.
 
 ```svelte
 <RobohashAnimatedSvg value="hello" autoSeason={false} />

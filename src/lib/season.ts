@@ -1,3 +1,4 @@
+import { seasonalDetail } from './seasonal-details.js';
 import { overlay as christmasRobot } from './seasonal/christmas/robot.js';
 import { overlay as christmasKnight } from './seasonal/christmas/knight.js';
 import { overlay as christmasMarketMaker } from './seasonal/christmas/market-maker.js';
@@ -25,11 +26,17 @@ const overlays = {
 
 export type Season = 'none' | keyof typeof overlays;
 
-export function seasonalOverlay(season: Season, kind: AvatarKind): string {
+export function seasonalOverlay(
+	season: Season,
+	kind: AvatarKind,
+	value: string,
+	index: number,
+	timing: { begin: string; end: string }
+): string {
 	if (typeof season !== 'string' || season === 'none' || !Object.hasOwn(overlays, season))
 		return '';
 	const style = kind === 'knight' || kind === 'market-maker' ? kind : 'robot';
-	return `<g data-season="${season}" aria-hidden="true" pointer-events="none">${overlays[season][style]}</g>`;
+	return `<g data-season="${season}" aria-hidden="true" pointer-events="none">${overlays[season][style]}${seasonalDetail(season, style, value, index, timing)}</g>`;
 }
 
 // Gregorian Easter (Meeus/Jones/Butcher), expressed as days from March 1.
