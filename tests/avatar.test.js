@@ -200,6 +200,18 @@ const abstractForms = {
 		'Flare crown',
 		'Twisted ladder'
 	],
+	'kinetic-instruments': [
+		'Phase caliper',
+		'Inertial stack',
+		'Arc encoder',
+		'Survey arm',
+		'Gyroscope',
+		'Folding array',
+		'Optical carousel',
+		'Micro press',
+		'Index drum',
+		'Surface scanner'
+	],
 	molecular: [
 		'Cluster',
 		'Double helix',
@@ -264,7 +276,11 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 		const html = svg({ kind, value });
 		// The existing design gallery maps this value to 765203.
 		assert.ok(html.includes(`data-form="${forms[7]}"`));
-		if (kind === 'heat-field') {
+		if (kind === 'kinetic-instruments') {
+			assert.match(html, /preview_steel/);
+			assert.match(html, /color="#3579ed"/);
+			assert.match(html, /#ff6185/);
+		} else if (kind === 'heat-field') {
 			assert.ok(html.includes('color="#00e6c6"'));
 			for (const ref of html.matchAll(/url\(#([^)]+)\)/g)) {
 				assert.match(ref[1], /^preview_(shell|bands|heat|halo)$/);
@@ -317,7 +333,8 @@ test('all styles default to transparent and background changes preserve the seed
 		const dark = svg({ ...props, background: 'dark' });
 		const light = svg({ ...props, background: 'light' });
 		const transparent = svg({ ...props, background: 'transparent' });
-		const sciFi = Object.hasOwn(lightForms, kind) || kind === 'heat-field';
+		const sciFi =
+			Object.hasOwn(lightForms, kind) || kind === 'heat-field' || kind === 'kinetic-instruments';
 		assert.equal(original, transparent);
 		assert.equal(svg({ ...props, background: 'auto' }), dark);
 		assert.equal(svg({ ...props, background: '"><script>alert(1)</script>' }), original);

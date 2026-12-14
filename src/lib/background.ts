@@ -1,4 +1,4 @@
-import { isAbstract, isSciFi, type LightKind } from './abstract/design.js';
+import { isAbstract, isSciFi, type SciFiKind } from './abstract/design.js';
 
 type Scheme = 'dark' | 'light';
 export type AvatarBackground = Scheme | 'transparent' | 'auto';
@@ -8,8 +8,9 @@ const lightPanels = {
 	bioluminescence: '#f6f1ff',
 	'signal-scope': '#edf9f2',
 	'light-lattice': '#f0f7fc',
-	'heat-field': '#f3f5fc'
-} satisfies Record<LightKind | 'heat-field', string>;
+	'heat-field': '#f3f5fc',
+	'kinetic-instruments': '#f2f5fa'
+} satisfies Record<SciFiKind, string>;
 
 export const defaultBackground = 'transparent';
 

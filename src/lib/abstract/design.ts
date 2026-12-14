@@ -54,8 +54,9 @@ export type LightKind = keyof typeof lightForms;
 export function isLight(kind: string): kind is LightKind {
 	return typeof kind === 'string' && Object.hasOwn(lightForms, kind);
 }
-export function isSciFi(kind: string): kind is LightKind | 'heat-field' {
-	return isLight(kind) || kind === 'heat-field';
+export type SciFiKind = LightKind | 'heat-field' | 'kinetic-instruments';
+export function isSciFi(kind: string): kind is SciFiKind {
+	return isLight(kind) || kind === 'heat-field' || kind === 'kinetic-instruments';
 }
 
 export const forms = {
@@ -71,6 +72,18 @@ export const forms = {
 		'Fin stack',
 		'Flare crown',
 		'Twisted ladder'
+	],
+	'kinetic-instruments': [
+		'Phase caliper',
+		'Inertial stack',
+		'Arc encoder',
+		'Survey arm',
+		'Gyroscope',
+		'Folding array',
+		'Optical carousel',
+		'Micro press',
+		'Index drum',
+		'Surface scanner'
 	],
 	molecular: [
 		'Cluster',
@@ -135,10 +148,19 @@ export const mix = (color: string, amount: number, other = ink) =>
 export function designDigits(value: string, index: number, defaults = presets) {
 	const digest = value ? hash.sha512(value) : '';
 	const preset = defaults[Number.isInteger(index) ? index : 0] ?? defaults[0];
-	// Six independent ten-way choices, using the same chunks as the design gallery.
+	// Each preset digit selects one 44-bit chunk. The first six match the design gallery.
 	return Array.from(preset, (digit, i) =>
 		digest ? parseInt(digest.slice(11 * i, 11 * i + 11), 16) % 10 : Number(digit)
 	);
+}
+
+// Keep the shared six choices, then select the frame, tooling and two finishes.
+const instrumentPresets = presets.map(
+	(base, i) =>
+		base + ['1000', '2441', '3162', '4323', '0634', '7385', '5916', '8277', '9558', '6799'][i]
+);
+export function instrumentDigits(value: string, index: number) {
+	return designDigits(value, index, instrumentPresets);
 }
 
 export function abstractDesign(value: string, index: number) {
