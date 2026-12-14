@@ -28,6 +28,7 @@ export function abstractSeason(
 		'holographic-core': 2,
 		bioluminescence: 0,
 		'signal-scope': 1,
+		'light-lattice': 2,
 		'heat-field': 2
 	}[kind];
 	const motif =

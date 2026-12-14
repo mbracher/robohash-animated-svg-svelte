@@ -1,5 +1,6 @@
 import { holographicCore } from './abstract/holographic-core.js';
 import { bioluminescence } from './abstract/bioluminescence.js';
+import { lightLattice } from './abstract/light-lattice.js';
 import { heatField } from './abstract/heat-field.js';
 import { signalScope } from './abstract/signal-scope.js';
 import { plainBackdrop } from './background.js';
@@ -25,7 +26,8 @@ export type AvatarKind = CharacterKind | AbstractKind;
 const lightRenderers = {
 	'holographic-core': holographicCore,
 	bioluminescence,
-	'signal-scope': signalScope
+	'signal-scope': signalScope,
+	'light-lattice': lightLattice
 };
 
 export function avatarArtwork(

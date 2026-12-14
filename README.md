@@ -1,12 +1,12 @@
 # Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine or one of four dataflow styles. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
+Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [light lattice](#light-lattice) or [heat field](#heat-field). The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg)
 
 ![Molecular cluster](docs/molecular.svg) ![Planetary gears](docs/mechanical.svg) ![Dataflow feedback loop](docs/dataflow.svg)
 
-![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg)
+![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg) ![Light lattice, Facet relay](docs/light-lattice.svg)
 
 [Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Compare styles in vanilla JavaScript](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse the ten standalone robot SVGs](static/)
 
@@ -41,7 +41,7 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same ten styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same eleven styles and playback controls.
 
 | `kind`             | What changes with the text                                                                        | Animation                                          |
 | ------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
@@ -54,6 +54,7 @@ Omit `kind` for the default robot. Both APIs support the same ten styles and pla
 | `holographic-core` | Projection, density, channels, center shape and two colors                                        | Rings turn, crystals rotate and apertures open     |
 | `bioluminescence`  | Growth pattern, density, channels, center shape and two colors                                    | Filaments ripple, cells orbit and spores spiral    |
 | `signal-scope`     | Display, density, channels, center shape and two colors                                           | Traces sweep, signals pulse and spectra rise       |
+| `light-lattice`    | Form, density, layout, node design and two colors                                                 | Towers rise, signals converge and surfaces turn    |
 | `heat-field`       | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                |
 
 ```svelte
@@ -66,6 +67,7 @@ Omit `kind` for the default robot. Both APIs support the same ten styles and pla
 <RobohashAnimatedSvg kind="holographic-core" value="Core" controlId="core" startOnLoad />
 <RobohashAnimatedSvg kind="bioluminescence" value="Hotel" controlId="bloom" startOnLoad />
 <RobohashAnimatedSvg kind="signal-scope" value="Pulse" controlId="scope" startOnLoad />
+<RobohashAnimatedSvg kind="light-lattice" value="Lumen" controlId="lattice" startOnLoad />
 ```
 
 To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
@@ -89,7 +91,7 @@ Each abstract style uses six ten-way choices from SHA-512. For the first three a
 
 ### Avatar backgrounds
 
-All ten styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
+All eleven styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
 
 In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light` or `dark`. Otherwise it looks for the nearest ancestor with `data-theme="light"`, `data-theme="dark"`, the equivalent `data-bs-theme`, or a `.light` or `.dark` class. With no app setting, it follows the device’s `prefers-color-scheme`. Only `auto` uses a temporary dark panel during server rendering until the avatar mounts in the browser.
 
@@ -98,6 +100,29 @@ In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light
 ```
 
 Change the Svelte `background` prop or call `avatar.setBackground('auto')` in vanilla JavaScript to switch without restarting playback. Both entry points export the `AvatarBackground` type.
+
+### Light lattice
+
+Use `kind="light-lattice"` for glowing structures. The default transparent background hides the grid. Set `background="auto"` to show the grid and follow the host theme. Wires and signals darken on a light panel, while edges on dark surfaces stay bright.
+
+To reproduce [Facet relay](docs/light-lattice.svg), use `index={2} background="dark"` in Svelte or `{ index: 2, background: 'dark' }` in JavaScript and omit `value`. For a variation, pass one of the case-sensitive examples below as `value`. The text selects all six design choices, including the form.
+
+| `index` | Form              | Example `value` | Motion                                              |
+| ------- | ----------------- | --------------- | --------------------------------------------------- |
+| 0       | Wire cube         | `Arlo`          | Wire frames turn in perspective                     |
+| 1       | Pulse city        | `Iris`          | A wave lifts towers and lights their roofs          |
+| 2       | Facet relay       | `Jade`          | Colored signals curve into a rotating faceted shell |
+| 3       | Folded tape       | `Stella`        | A pulse travels along a twisting strip              |
+| 4       | Lightway          | `hello`         | Lights follow the bends of a track                  |
+| 5       | Circuit tree      | `Nova`          | Pulses climb branching paths                        |
+| 6       | Spiral stair      | `Orion`         | Steps turn around a vertical axis                   |
+| 7       | Sail fan          | `Lumen`         | Blades spread and fold around a pivot               |
+| 8       | Wave terrain      | `Vega`          | Ridges rise and fall across a grid                  |
+| 9       | Suspension bridge | `Atlas`         | Cables sway above two lit tracks                    |
+
+Each form has **five shapes**, each with two starting poses. For example, try Lightway with `value="219"` for a fork, `"194"` for a single road, `"42"` for a braid, `"6"` for a hairpin and `"2"` for a closed circuit.
+
+The ten layouts combine shape and pose. Ten choices each for form, density, layout, node design, primary color and accent give **1,000,000 theoretical combinations**. The primary color sets the lit edges and shadows. The accent changes the signals, reflections and dark background. Animation speed and seasonal artwork do not add to that count.
 
 ### Heat field
 
@@ -170,7 +195,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | Prop          | Default       | What it does                                                                                                           |
 | ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`       | Selects one of the [ten styles](#choose-a-style).                                                                      |
+| `kind`        | `robot`       | Selects one of the [eleven styles](#choose-a-style).                                                                   |
 | `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
 | `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
 | `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
@@ -212,9 +237,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the ten names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the eleven names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all ten styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all eleven styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -233,6 +258,7 @@ if (team) {
 	createRobot(team, { ...options, kind: 'holographic-core' });
 	createRobot(team, { ...options, kind: 'bioluminescence' });
 	createRobot(team, { ...options, kind: 'signal-scope' });
+	createRobot(team, { ...options, kind: 'light-lattice', background: 'auto' });
 	createRobot(team, { ...options, kind: 'heat-field', background: 'transparent' });
 }
 ```

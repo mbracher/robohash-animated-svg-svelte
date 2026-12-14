@@ -7,6 +7,7 @@ const lightPanels = {
 	'holographic-core': '#eff6ff',
 	bioluminescence: '#f6f1ff',
 	'signal-scope': '#edf9f2',
+	'light-lattice': '#f0f7fc',
 	'heat-field': '#f3f5fc'
 } satisfies Record<LightKind | 'heat-field', string>;
 
