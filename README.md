@@ -55,19 +55,20 @@ To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For exa
 
 ### Seasonal artwork
 
-Both APIs accept an optional `season` and export the TypeScript type `Season`. Choose `christmas`, `new-year`, `spring`, `easter` or `none` (default). Unknown values leave the avatar undecorated. Each style has its own static SVG decorations. Changing the season preserves the underlying avatar and its animation timeline.
+Both libraries enable `autoSeason` by default. Svelte checks the visitor’s local date after mounting, and vanilla JavaScript checks it when you create the avatar. Automatic artwork is omitted during server rendering. An explicit `season` always takes precedence, even if `autoSeason` is false. Choose `christmas`, `new-year`, `spring`, `easter` or `none`. Unknown values leave the avatar undecorated. Each style has its own static SVG decorations. Changing the season preserves the underlying avatar and its animation timeline.
 
 ```svelte
+<RobohashAnimatedSvg value="hello" autoSeason={false} />
 <RobohashAnimatedSvg value="hello" kind="knight" season="spring" clickable />
 ```
 
 ```js
-const avatar = createRobot(document.body, { value: 'hello', season: 'christmas' });
+const avatar = createRobot(document.body, { value: 'hello', autoSeason: false });
 avatar.setSeason('new-year');
 avatar.setSeason('none');
 ```
 
-Both demos start in **Auto** and use the browser’s local date at page load. Christmas runs December 1–26 and New Year runs December 27–January 5. Spring runs March through May, with Western Easter taking priority from Good Friday through Easter Monday (March 26–29 in 2027). Other dates show no decorations. Choose **None** or a specific season to override Auto. The library never reads the calendar.
+Both demos start in **Auto** and use the browser’s local date at page load. Christmas runs December 1–26 and New Year runs December 27–January 5. Spring runs March through May, with Western Easter taking priority from Good Friday through Easter Monday (March 26–29 in 2027). Other dates show no decorations. Choose **None** or a specific season to override Auto. Both entry points export the `Season` type and `localSeason(date)` helper. To refresh a long-lived vanilla avatar, call `avatar.setSeason(localSeason())`.
 
 ### Resize with the layout
 
@@ -97,7 +98,8 @@ These props also work as options for `createRobot()`. Both APIs accept `avatarSt
 | ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`      | Selects the avatar from text. Case and whitespace matter.                                                              |
 | `kind`        | `robot`   | Selects `robot`, `knight` or `market-maker`.                                                                           |
-| `season`      | `none`    | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
+| `autoSeason`  | `true`    | Selects artwork by local date when no season is supplied.                                                              |
+| `season`      | Unset     | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
 | `index`       | `-1`      | Selects a preset from `0` to `9` when `value` is empty. Defaults to a gray robot or the first preset for other styles. |
 | `width`       | `300`     | Sets the SVG width in pixels.                                                                                          |
 | `height`      | `300`     | Sets the SVG height in pixels.                                                                                         |

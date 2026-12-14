@@ -6,13 +6,15 @@
 </script>
 
 <script lang="ts">
-	import { seasonalOverlay, type Season } from './season.js';
+	import { onMount } from 'svelte';
+	import { localSeason, seasonalOverlay, type Season } from './season.js';
 	import { avatarTiming } from './timing.js';
 	import { avatarArtwork, type AvatarKind } from './avatar.js';
 
 	export let avatarStyle: AvatarKind = 'robot';
 	export let kind: AvatarKind | undefined = undefined;
-	export let season: Season = 'none';
+	export let autoSeason = true;
+	export let season: Season | undefined = undefined;
 	export let width = 300;
 	export let height = 300;
 	export let value = '';
@@ -20,6 +22,13 @@
 	export let startOnLoad = false;
 	export let controlId = nextControlId();
 	export let clickable = false;
+
+	let mounted = false;
+	onMount(() => {
+		mounted = true;
+	});
+	$: activeSeason =
+		season === undefined && mounted && autoSeason ? localSeason() : (season ?? 'none');
 
 	let svg: SVGSVGElement;
 	let running: SVGRectElement;
@@ -61,7 +70,7 @@
 	<!-- Only bundled artwork and allowlisted timing IDs can reach these SVG groups. -->
 	<!-- eslint-disable svelte/no-at-html-tags -->
 	{@html artwork.markup}
-	{@html seasonalOverlay(season, kind ?? avatarStyle)}
+	{@html seasonalOverlay(activeSeason, kind ?? avatarStyle)}
 	<!-- eslint-enable svelte/no-at-html-tags -->
 	<!-- The stop target covers play only while the SVG timeline is running. -->
 	<g fill="transparent" cursor="pointer" pointer-events={clickable ? 'visiblePainted' : 'none'}>

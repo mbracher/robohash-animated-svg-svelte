@@ -1,9 +1,10 @@
-import { seasonalOverlay, type Season } from './season.js';
-export type { Season } from './season.js';
+import { localSeason, seasonalOverlay, type Season } from './season.js';
+export { localSeason, type Season } from './season.js';
 import { avatarTiming } from './timing.js';
 import { avatarArtwork, type AvatarKind } from './avatar.js';
 
 export interface RobotOptions {
+	autoSeason?: boolean;
 	season?: Season;
 	kind?: AvatarKind;
 	avatarStyle?: AvatarKind;
@@ -23,7 +24,8 @@ export function createRobot(
 	target: Element,
 	{
 		avatarStyle = 'robot',
-		season = 'none',
+		autoSeason = true,
+		season = autoSeason ? localSeason() : 'none',
 		kind,
 		value = '',
 		index = -1,

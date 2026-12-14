@@ -44,6 +44,8 @@ try {
 			assert.equal(await page.locator('svg > g[data-season="easter"]').count(), 111);
 			await picker.selectOption('none');
 			assert.equal(await page.locator('svg > g[data-season]').count(), 0);
+			await picker.selectOption('auto');
+			assert.equal(await page.locator('#preview > g[data-season="easter"]').count(), 1);
 			await picker.selectOption('spring');
 			await checkPreview(false);
 			await running('variant_0', true);
@@ -161,11 +163,17 @@ try {
 						width: 64,
 						height: 64
 					}),
-					createRobot(globalThis.document.body, { value: 'hello', startOnLoad: true })
+					createRobot(globalThis.document.body, {
+						value: 'hello',
+						startOnLoad: true,
+						autoSeason: false
+					})
 				];
 			});
 			const [first, second] = await robots.evaluate((items) => items.map((item) => item.svg.id));
 			assert.notEqual(first, second);
+			assert.equal(await page.locator('#' + first + ' > g[data-season="easter"]').count(), 1);
+			assert.equal(await page.locator('#' + second + ' > g[data-season]').count(), 0);
 			assert.equal(await page.locator('svg[color="#f6921e"]').count(), 2);
 			await running(second, true);
 			await page.locator('#' + first).click();

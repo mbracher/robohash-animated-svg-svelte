@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { localSeason, seasons } from '../src/demo-season.js';
-import { seasonalOverlay } from '../dist/season.js';
+import { seasons } from '../src/demo-season.js';
+import { localSeason, seasonalOverlay } from '../dist/season.js';
 
 test('local dates include the winter boundaries and Western Easter weekend', () => {
 	for (const [date, expected] of Object.entries({

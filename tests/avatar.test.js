@@ -112,3 +112,9 @@ test('Market Maker presets showcase nine frames and one trader without glasses',
 	assert.equal(styles.size, 9);
 	assert.doesNotMatch(svg({ avatarStyle: 'market-maker', index: 0 }), /trader_glasses/);
 });
+
+test('server rendering defers automatic dates but honors explicit seasons', () => {
+	assert.doesNotMatch(svg({}), /data-season=/);
+	assert.doesNotMatch(svg({ season: 'none' }), /data-season=/);
+	assert.match(svg({ autoSeason: false, season: 'spring' }), /data-season="spring"/);
+});

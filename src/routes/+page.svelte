@@ -3,11 +3,13 @@
 	import { onMount } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
-	import { localSeason, seasons, labels } from '../demo-season.js';
-	import type { Season } from '../lib/season.js';
+	import { seasons, labels } from '../demo-season.js';
+	import { localSeason, type Season } from '../lib/season.js';
 	let automatic: Season = 'none';
 	let choice: Season | 'auto' = 'auto';
 	$: season = choice === 'auto' ? automatic : choice;
+	$: autoSeason = choice !== 'none';
+	$: override = choice === 'auto' || choice === 'none' ? undefined : choice;
 
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
@@ -168,7 +170,8 @@
 			>
 				<RobohashAnimatedSvg
 					{kind}
-					{season}
+					{autoSeason}
+					season={override}
 					width={500}
 					height={500}
 					value={seed}
@@ -206,7 +209,8 @@
 				>
 					<span>#{String(i + 1).padStart(2, '0')}</span><RobohashAnimatedSvg
 						{kind}
-						{season}
+						{autoSeason}
+						season={override}
 						width={200}
 						height={200}
 						index={i}
@@ -233,7 +237,8 @@
 					>
 						<span>{i}</span><RobohashAnimatedSvg
 							{kind}
-							{season}
+							{autoSeason}
+							season={override}
 							width={100}
 							height={100}
 							value={i.toString()}
@@ -300,7 +305,7 @@
   import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
 \x3c/script>
 
-<RobohashAnimatedSvg ${kind === 'robot' ? '' : `kind="${kind}" `}${season === 'none' ? '' : `season="${season}" `}value="hello" controlId="profile" startOnLoad clickable />`}</code
+<RobohashAnimatedSvg ${kind === 'robot' ? '' : `kind="${kind}" `}${choice === 'auto' ? '' : !autoSeason ? 'autoSeason={false} ' : `season="${season}" `}value="hello" controlId="profile" startOnLoad clickable />`}</code
 			></pre>
 		<p>
 			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
@@ -337,7 +342,7 @@
 				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
 const avatar = createRobot(document.body, {
-  ${kind === 'robot' ? '' : `kind: '${kind}',\n  `}${season === 'none' ? '' : `season: '${season}',\n  `}value: 'hello',
+  ${kind === 'robot' ? '' : `kind: '${kind}',\n  `}${choice === 'auto' ? '' : !autoSeason ? 'autoSeason: false,\n  ' : `season: '${season}',\n  `}value: 'hello',
   startOnLoad: true,
   clickable: true
 });`}</code
