@@ -9,7 +9,8 @@ const lightPanels = {
 	'signal-scope': '#edf9f2',
 	'light-lattice': '#f0f7fc',
 	'heat-field': '#f3f5fc',
-	'kinetic-instruments': '#f2f5fa'
+	'kinetic-instruments': '#f2f5fa',
+	'grain-flow': '#f8faff'
 } satisfies Record<SciFiKind, string>;
 
 export const defaultBackground = 'transparent';
@@ -68,9 +69,15 @@ export function backgroundProperties(kind: string, mode: AvatarBackground): Reco
 		};
 	}
 	const transparent = !light && !dark;
-	return {
+	const frame = {
 		'--rh-frame': transparent ? 'none' : '',
-		'--rh-panel': light ? lightPanels[kind] : '',
+		'--rh-panel': light ? lightPanels[kind] : ''
+	};
+	// Scope the panel scheme to the artwork. Auto must still read the host
+	// scheme on the SVG, including after switching away from a fixed panel.
+	if (kind === 'grain-flow') return { ...frame, '--rh-scheme': transparent ? '' : mode };
+	return {
+		...frame,
 		'--rh-halo': light ? '0.2' : '',
 		'--rh-body': light ? '27%' : transparent ? '32%' : '',
 		'--rh-accent': light ? '34%' : transparent ? '39%' : '',

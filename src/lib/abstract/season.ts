@@ -31,7 +31,8 @@ export function abstractSeason(
 		'signal-scope': 1,
 		'light-lattice': 2,
 		'heat-field': 2,
-		'kinetic-instruments': 2
+		'kinetic-instruments': 2,
+		'grain-flow': 3
 	}[kind];
 	const motif =
 		repeat(3, (i) => {

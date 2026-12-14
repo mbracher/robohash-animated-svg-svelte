@@ -54,9 +54,14 @@ export type LightKind = keyof typeof lightForms;
 export function isLight(kind: string): kind is LightKind {
 	return typeof kind === 'string' && Object.hasOwn(lightForms, kind);
 }
-export type SciFiKind = LightKind | 'heat-field' | 'kinetic-instruments';
+export type SciFiKind = LightKind | 'heat-field' | 'kinetic-instruments' | 'grain-flow';
 export function isSciFi(kind: string): kind is SciFiKind {
-	return isLight(kind) || kind === 'heat-field' || kind === 'kinetic-instruments';
+	return (
+		isLight(kind) ||
+		kind === 'heat-field' ||
+		kind === 'kinetic-instruments' ||
+		kind === 'grain-flow'
+	);
 }
 
 export const forms = {
@@ -96,6 +101,18 @@ export const forms = {
 		'Helix',
 		'Bloom',
 		'Delta'
+	],
+	'grain-flow': [
+		'Hourglass',
+		'Wind ridges',
+		'Eclipse',
+		'Sandfall',
+		'Vortex',
+		'Pyramid',
+		'Sunburst',
+		'Arch',
+		'Fountain',
+		'Double helix'
 	],
 	molecular: [
 		'Cluster',
