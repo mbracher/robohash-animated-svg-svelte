@@ -5,6 +5,26 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import pkg from './package.json' with { type: 'json' };
 
+// A file URL cannot reliably import sibling ES modules. Embed the same two modules
+// in the built demo so it can also run from disk without a local server.
+function vanillaDemo() {
+	/** @param {string} path */
+	const inline = (path) => 'data:text/javascript;base64,' + readFileSync(path).toString('base64');
+	const imports = {
+		'./vanilla.js': inline('dist/vanilla.js'),
+		'./demo-season.js': inline('src/demo-season.js')
+	};
+	return readFileSync('static/vanilla.html', 'utf8')
+		.replace(
+			'<!-- Local file entry -->',
+			`<script type="importmap">${JSON.stringify({ imports })}</script>`
+		)
+		.replace(
+			'<link rel="stylesheet" href="./season.css" />',
+			`<style>${readFileSync('static/season.css', 'utf8')}</style>`
+		);
+}
+
 export default defineConfig({
 	// Local artwork experiments in static/ must stay out of deployments.
 	build: { copyPublicDir: false },
@@ -33,7 +53,7 @@ export default defineConfig({
 					this.emitFile({
 						type: 'asset',
 						fileName: path.split('/').pop(),
-						source: readFileSync(path)
+						source: path === 'static/vanilla.html' ? vanillaDemo() : readFileSync(path)
 					});
 				}
 			}

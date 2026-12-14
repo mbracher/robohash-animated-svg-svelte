@@ -2,7 +2,7 @@
 	import { asset } from '$app/paths';
 	import { defaultBackground, watchScheme, type AvatarBackground } from '../lib/background.js';
 	import { forms, isAbstract, isSciFi } from '../lib/abstract/design.js';
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
 	import { seasons, labels } from '../demo-season.js';
@@ -33,7 +33,8 @@
 		'pigment-drift',
 		'light-lattice',
 		'heat-field',
-		'kinetic-instruments'
+		'kinetic-instruments',
+		'grain-flow'
 	] as const;
 	let kind: (typeof kinds)[number] = 'robot';
 	const names = {
@@ -49,7 +50,8 @@
 		'pigment-drift': 'Pigment Drift',
 		'light-lattice': 'Light lattice',
 		'heat-field': 'Heat field',
-		'kinetic-instruments': 'Kinetic Instruments'
+		'kinetic-instruments': 'Kinetic Instruments',
+		'grain-flow': 'Grain Flow'
 	};
 	const nouns = {
 		robot: 'robot',
@@ -64,7 +66,8 @@
 		'pigment-drift': 'Pigment Drift',
 		'light-lattice': 'light lattice',
 		'heat-field': 'heat field',
-		'kinetic-instruments': 'kinetic instrument'
+		'kinetic-instruments': 'kinetic instrument',
+		'grain-flow': 'sand sculpture'
 	};
 	const parts = {
 		robot: 'a color, body, face, eyes, mouth and accessory',
@@ -82,7 +85,8 @@
 		'light-lattice': 'a form, density, layout, node design and two colors',
 		'heat-field': 'a surface, structure, heat distribution, angle and two color ranges',
 		'kinetic-instruments':
-			'an instrument, frame, moving parts, pose, metal finishes and light color'
+			'an instrument, frame, moving parts, pose, metal finishes and light color',
+		'grain-flow': 'a form, its construction, grain layers, proportions, tilt and two colors'
 	};
 	const movements = {
 		robot: 'a head tilt to a blinking eye',
@@ -97,7 +101,8 @@
 		'pigment-drift': 'unfurling brushstrokes to streams of ink merging',
 		'light-lattice': 'rising towers to folding surfaces',
 		'heat-field': 'turning thermal surfaces to sweeping scans',
-		'kinetic-instruments': 'sliding calipers to spinning gyroscopes'
+		'kinetic-instruments': 'sliding calipers to spinning gyroscopes',
+		'grain-flow': 'windblown ridges to sand climbing a rotating pyramid'
 	};
 	$: panel = background === 'auto' ? scheme : background;
 	$: singular = nouns[kind];
@@ -121,19 +126,28 @@
 
 	let more: HTMLDetailsElement;
 	let showSamples = false;
-	async function toggleAll() {
+	function toggleAll() {
+		const mountSamples = !showSamples && formNames !== undefined;
 		if (!allRunning) {
+			// WebKit can miss start events dispatched before a new SVG's first frame.
+			// Start lazy samples on their own timeline and signal only mounted avatars.
+			if (mountSamples) sampleAutoplay = Array<boolean>(sampleRunning.length).fill(true);
 			more.open = true;
 			showSamples = true;
-			await tick();
 		}
 		const action = allRunning ? 'stop' : 'start';
-		for (const avatar of [robot, ...variants, ...samples]) avatar[action]();
+		for (const avatar of [robot, ...variants]) avatar[action]();
+		if (!mountSamples) {
+			for (const avatar of samples) avatar[action]();
+		}
 	}
 	const repo = 'https://github.com/mbracher/robohash-animated-svg-svelte';
 
 	onMount(() => {
 		automatic = localSeason();
+		const requested = new URLSearchParams(window.location.search).get('kind');
+		const initial = kinds.find((option) => option === requested);
+		if (initial) selectKind(initial);
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			previewAutoplay = false;
 			for (const avatar of [robot, ...variants]) avatar.stop();
@@ -152,7 +166,7 @@
 	<title>Robohash | Animated SVG avatars</title>
 	<meta
 		name="description"
-		content="Turn text into an animated character, molecule, machine or dataflow in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
+		content="Turn text into an animated character, molecule, machine, dataflow or sand sculpture in your browser. Try the generator and learn how to use Robohash in Svelte, JavaScript or TypeScript."
 	/>
 </svelte:head>
 
@@ -352,7 +366,7 @@
 			<summary>Explore 100 more {singular}s</summary>
 			<p>These {singular}s use the numbers 0 through 99 as text. Try one in the generator above.</p>
 			{#if showSamples || !formNames}
-				<div class="samples">
+				<div class="samples" class:grains={kind === 'grain-flow'}>
 					{#each sampleRunning.keys() as i (i)}
 						<button
 							class="tile"
@@ -930,6 +944,11 @@ const avatar = createRobot(document.body, {
 	.samples {
 		grid-template-columns: repeat(10, 1fr);
 		gap: 8px;
+	}
+	/* Reserve the tile while the browser skips painting distant rows. */
+	.samples.grains .tile {
+		aspect-ratio: 1;
+		content-visibility: auto;
 	}
 	.samples span {
 		font-size: 10px;

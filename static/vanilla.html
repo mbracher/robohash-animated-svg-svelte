@@ -4,6 +4,12 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Robohash · Animated SVG avatars with vanilla JavaScript</title>
+		<!-- Local file entry -->
+		<script>
+			if (location.protocol === 'file:' && !document.querySelector('script[type="importmap"]')) {
+				location.replace('../build/vanilla.html' + location.search + location.hash);
+			}
+		</script>
 		<link rel="stylesheet" href="./season.css" />
 		<style>
 			* {
@@ -136,7 +142,7 @@
 			<header><a href="./">← Svelte demo</a><span>Vanilla JS / TS</span></header>
 			<h1>Type a name. Meet the team.</h1>
 			<p>
-				Try the same name on all thirteen cards to compare styles. Edit a name to change just that
+				Try the same name on all fourteen cards to compare styles. Edit a name to change just that
 				avatar, or stop and restart each animation independently.
 			</p>
 			<div class="appearance">
@@ -167,11 +173,11 @@
 				Omit <code>kind</code> for a robot. Choose <code>knight</code>, <code>market-maker</code>,
 				<code>molecular</code>, <code>mechanical</code>, <code>dataflow</code>,
 				<code>holographic-core</code>, <code>bioluminescence</code>, <code>signal-scope</code>,
-				<code>light-lattice</code>, <code>pigment-drift</code>, <code>kinetic-instruments</code> or
-				<code>heat-field</code> for the other styles. The browser builds each SVG locally from its
-				name and style. Native SVG animation (SMIL) handles movement and timing. The buttons call
-				<code>start()</code> and <code>stop()</code>, and <code>setValue()</code> updates the
-				artwork without changing playback.
+				<code>light-lattice</code>, <code>pigment-drift</code>, <code>kinetic-instruments</code>,
+				<code>heat-field</code> or <code>grain-flow</code> for the other styles. The browser builds
+				each SVG locally from its name and style. Native SVG animation (SMIL) handles movement and
+				timing. The buttons call <code>start()</code> and <code>stop()</code>, and
+				<code>setValue()</code> updates the artwork without changing playback.
 			</p>
 			<a
 				href="https://github.com/mbracher/robohash-animated-svg-svelte#vanilla-javascript-and-typescript"
@@ -221,10 +227,12 @@
 				{ name: 'Lumen', kind: 'light-lattice', label: 'Light lattice' },
 				{ name: 'Sumi', kind: 'pigment-drift', label: 'Pigment Drift' },
 				{ name: 'Axis', kind: 'kinetic-instruments', label: 'Kinetic Instruments' },
-				{ name: 'Ember', kind: 'heat-field', label: 'Heat field' }
+				{ name: 'Ember', kind: 'heat-field', label: 'Heat field' },
+				{ name: 'Sirocco', kind: 'grain-flow', label: 'Grain Flow' }
 			];
 			for (const { name, kind, label } of avatars) {
 				const card = template.content.firstElementChild.cloneNode(true);
+				card.id = kind ?? 'robot';
 				team.append(card);
 				const input = card.querySelector('input');
 				const button = card.querySelector('button');
@@ -257,6 +265,7 @@
 			updateSeason();
 		</script>
 		<script>
+			if (location.protocol === 'file:') document.querySelector('header a').hidden = true;
 			document.querySelector('pre code').textContent = document
 				.querySelector('#example')
 				.textContent.replace(/^\t{3}/gm, '')

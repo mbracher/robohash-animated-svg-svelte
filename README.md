@@ -1,12 +1,12 @@
 # Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [Pigment Drift](#pigment-drift), [light lattice](#light-lattice) or [heat field](#heat-field). The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
+Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [Pigment Drift](#pigment-drift), [light lattice](#light-lattice), [heat field](#heat-field) or [Grain Flow](#grain-flow) sand sculpture. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg)
 
 ![Molecular cluster](docs/molecular.svg) ![Planetary gears](docs/mechanical.svg) ![Dataflow feedback loop](docs/dataflow.svg)
 
-![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg) ![Light lattice, Facet relay](docs/light-lattice.svg)
+![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg) ![Light lattice, Facet relay](docs/light-lattice.svg) ![Grain Flow pyramid](docs/grain-flow.svg)
 
 [Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Compare styles in vanilla JavaScript](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse the ten standalone robot SVGs](static/)
 
@@ -41,7 +41,7 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same thirteen styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same fourteen styles and playback controls.
 
 | `kind`                | What changes with the text                                                                        | Animation                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -58,6 +58,7 @@ Omit `kind` for the default robot. Both APIs support the same thirteen styles an
 | `pigment-drift`       | Form, structure, brush pattern and weight, pose and two ink colors                                | Strokes curl, branch, separate and gather            |
 | `kinetic-instruments` | Instrument, frame, moving parts, pose, metal finishes and light color                             | Arms pivot, drums rotate and scanners traverse rails |
 | `heat-field`          | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                  |
+| `grain-flow`          | Sand form, construction, layers, proportions, tilt and two colors                                 | Grains drift, spiral and form a turning pyramid      |
 
 ```svelte
 <RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
@@ -84,6 +85,13 @@ Omit `kind` for the default robot. Both APIs support the same thirteen styles an
 	startOnLoad
 />
 <RobohashAnimatedSvg kind="light-lattice" value="Lumen" controlId="lattice" startOnLoad />
+<RobohashAnimatedSvg
+	kind="grain-flow"
+	value="Sirocco"
+	controlId="grains"
+	background="auto"
+	startOnLoad
+/>
 ```
 
 To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
@@ -107,7 +115,7 @@ For `molecular`, `mechanical` and `dataflow`, six ten-way choices from SHA-512 s
 
 ### Avatar backgrounds
 
-All thirteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
+All fourteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
 
 In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light` or `dark`. Otherwise it looks for the nearest ancestor with `data-theme="light"`, `data-theme="dark"`, the equivalent `data-bs-theme`, or a `.light` or `.dark` class. With no app setting, it follows the device’s `prefers-color-scheme`. Only `auto` uses a temporary dark panel during server rendering until the avatar mounts in the browser.
 
@@ -177,6 +185,27 @@ The other four digits select the heat distribution, viewing angle and two sets o
 
 Presets 0–9 are Thermal mass, Twin chambers, Vent, Updraft, Fault line, Wake, Spiral, Fin stack, Flare crown and Twisted ladder.
 
+### Grain Flow
+
+Use `kind="grain-flow"` in Svelte or `{ kind: 'grain-flow' }` in vanilla JavaScript. Try `value="Sirocco"` for a turning pyramid or `value="hello"` for a vortex. To reproduce the [pyramid shown above](docs/grain-flow.svg), omit `value` and set `index` to 5.
+
+Each form has five constructions that can face either way. For example, a pyramid can be pointed, double, flat-topped, stepped or inverted. The seed chooses the form, construction and direction, grain layers and weight, proportions, tilt, pigment and accent. These seven ten-way choices give ten million possible design codes. Some codes can look similar. The seed also sets the pace of the animation.
+
+The default transparent SVG inherits the host’s CSS `color-scheme`. Set `color-scheme: dark` on a dark surface to brighten the outlines and midtones without adding a panel. For a panel, choose `background="light"`, `background="dark"` or `background="auto"`. The pigments follow the panel even when the surrounding app uses a different scheme. Switching backgrounds preserves the shape and animation position. Viewers without CSS `light-dark()` support keep the original pigments.
+
+| `index` | Form         | Motion                                                         |
+| ------- | ------------ | -------------------------------------------------------------- |
+| 0       | Hourglass    | Grains pass through a narrow waist between rotating ribs.      |
+| 1       | Wind ridges  | Wind carries grains along layered ridges beneath a moving sun. |
+| 2       | Eclipse      | Rings of grains pass behind and in front of a disc.            |
+| 3       | Sandfall     | Streams cascade over staggered ledges.                         |
+| 4       | Vortex       | Spirals converge on a point.                                   |
+| 5       | Pyramid      | Grains sweep over the faces of a turning pyramid.              |
+| 6       | Sunburst     | Curved rays rotate around a luminous center.                   |
+| 7       | Arch         | Grains flow over curved, pointed, square or twin arches.       |
+| 8       | Fountain     | Jets fan out or cross above a basin.                           |
+| 9       | Double helix | Two strands twist around a shared axis.                        |
+
 ### Dataflow on dark backgrounds
 
 Choose `holographic-core`, `bioluminescence` or `signal-scope` to show a repeating six-second cycle. Packets arrive from the left, the center pulses and packets leave on the right. Use the same playback controls as the other kinds to indicate activity. The animation illustrates a transfer and uses no live telemetry.
@@ -240,7 +269,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | Prop          | Default       | What it does                                                                                                           |
 | ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`       | Selects one of the [thirteen styles](#choose-a-style).                                                                 |
+| `kind`        | `robot`       | Selects one of the [fourteen styles](#choose-a-style).                                                                 |
 | `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
 | `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
 | `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
@@ -282,9 +311,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the thirteen names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the fourteen names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all thirteen styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all fourteen styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -307,6 +336,7 @@ if (team) {
 	createRobot(team, { ...options, kind: 'pigment-drift', background: 'auto' });
 	createRobot(team, { ...options, kind: 'kinetic-instruments', background: 'auto' });
 	createRobot(team, { ...options, kind: 'heat-field', background: 'transparent' });
+	createRobot(team, { ...options, kind: 'grain-flow', background: 'auto' });
 }
 ```
 
@@ -368,7 +398,9 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite for the Svelte demo or append `/vanilla.html` for the standalone demo.
+Open the local URL printed by Vite for the Svelte demo. Append `?kind=grain-flow` to start with Grain Flow, or `/vanilla.html#grain-flow` to jump to its card in the vanilla demo.
+
+For offline use, run `npm run build` and open `build/vanilla.html` directly. This file includes the browser module and styles. Opening `static/vanilla.html` from disk redirects to the last build.
 
 Run the checks and unit tests in a separate terminal.
 

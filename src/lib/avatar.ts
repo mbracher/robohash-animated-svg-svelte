@@ -1,3 +1,4 @@
+import { grainFlow } from './abstract/grain-flow.js';
 import { holographicCore } from './abstract/holographic-core.js';
 import { bioluminescence } from './abstract/bioluminescence.js';
 import { lightLattice } from './abstract/light-lattice.js';
@@ -49,9 +50,11 @@ export function avatarArtwork(
 	}
 	if (isSciFi(kind)) {
 		const { form, color, markup } =
-			kind === 'heat-field'
-				? heatField(value, index, controlId)
-				: lightArtwork(kind, value, index, controlId, lightRenderers[kind]);
+			kind === 'grain-flow'
+				? grainFlow(value, index, controlId)
+				: kind === 'heat-field'
+					? heatField(value, index, controlId)
+					: lightArtwork(kind, value, index, controlId, lightRenderers[kind]);
 		const art = `<g class="${kind}" data-form="${forms[kind][form]}" transform="translate(150 150) scale(.75)" stroke-linejoin="round" stroke-linecap="round">${markup}</g>`;
 		return { color, markup: withTiming(art, begin, end) };
 	}

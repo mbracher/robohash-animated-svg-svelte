@@ -224,6 +224,18 @@ const abstractForms = {
 		'Bloom',
 		'Delta'
 	],
+	'grain-flow': [
+		'Hourglass',
+		'Wind ridges',
+		'Eclipse',
+		'Sandfall',
+		'Vortex',
+		'Pyramid',
+		'Sunburst',
+		'Arch',
+		'Fountain',
+		'Double helix'
+	],
 	molecular: [
 		'Cluster',
 		'Double helix',
@@ -269,7 +281,7 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 			const html = svg({ kind, index, startOnLoad: true, clickable: true });
 			assert.ok(html.includes(`class="${kind}" data-form="${name}"`));
 			assert.doesNotMatch(html, /NaN|undefined|Infinity|<canvas|<script|<foreignObject|robot_body/);
-			const motion = html.match(/<animate(?:Transform)?\b[^>]*>/g);
+			const motion = html.match(/<animate(?:Transform|Motion)?\b[^>]*>/g);
 			assert.ok(motion?.length);
 			for (const tag of motion) {
 				assert.match(tag, /begin="0s;preview.robotstart;preview_play.click"/);
@@ -301,6 +313,9 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 				assert.match(ref[1], /^preview_(shell|bands|heat|halo)$/);
 				assert.ok(html.includes('id="' + ref[1] + '"'));
 			}
+		} else if (kind === 'grain-flow') {
+			assert.match(html, /color="#1264e5"/);
+			assert.match(html, /stroke="#14b7fa"/);
 		} else if (Object.hasOwn(lightForms, kind)) {
 			const hues = {
 				'holographic-core': [188, 52],
@@ -331,6 +346,20 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 		}
 	});
 }
+test('Grain Flow resolves every gradient within its own SVG', () => {
+	const gradients = new Set();
+	for (const [index] of abstractForms['grain-flow'].entries()) {
+		const controlId = 'sand_' + index;
+		const html = svg({ kind: 'grain-flow', index, controlId });
+		const refs = Array.from(html.matchAll(/url\(#([^)]+)\)/g), (match) => match[1]);
+		for (const id of new Set(refs)) {
+			assert.ok(id.startsWith(controlId + '_'));
+			gradients.add(id.slice(controlId.length + 1));
+			assert.ok(html.includes(`id="${id}"`));
+		}
+	}
+	assert.deepEqual(gradients, new Set(['halo', 'rock', 'sun']));
+});
 test('molecular gradients are local to the avatar', () => {
 	const html = svg({ kind: 'molecular', controlId: 'sample', index: 0 });
 	for (const ref of html.matchAll(/url\(#([^)]+)\)/g)) {
@@ -349,7 +378,10 @@ test('all styles default to transparent and background changes preserve the seed
 		const light = svg({ ...props, background: 'light' });
 		const transparent = svg({ ...props, background: 'transparent' });
 		const sciFi =
-			Object.hasOwn(lightForms, kind) || kind === 'heat-field' || kind === 'kinetic-instruments';
+			Object.hasOwn(lightForms, kind) ||
+			kind === 'heat-field' ||
+			kind === 'kinetic-instruments' ||
+			kind === 'grain-flow';
 		assert.equal(original, transparent);
 		assert.equal(svg({ ...props, background: 'auto' }), dark);
 		assert.equal(svg({ ...props, background: '"><script>alert(1)</script>' }), original);

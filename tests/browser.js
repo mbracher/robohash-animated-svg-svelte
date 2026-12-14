@@ -1,4 +1,4 @@
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
 import console from 'node:console';
 import assert from 'node:assert/strict';
 import { chromium, firefox, webkit } from 'playwright';
@@ -96,6 +96,13 @@ try {
 			await checkPreview(false);
 			await page.getByRole('button', { name: 'Start all robots' }).click();
 			await running('sample_99', true);
+			const tileColors = () =>
+				page
+					.locator('#gallery .tile')
+					.evaluateAll((tiles) =>
+						tiles.map((el) => globalThis.getComputedStyle(el).backgroundColor)
+					);
+			const robotColors = await tileColors();
 			await page.getByRole('button', { name: 'Stop all robots' }).click();
 			await running('sample_99', false);
 			// Switch into the abstract styles from a stopped character and keep the
@@ -110,9 +117,11 @@ try {
 				['Pigment Drift', 'pigment-drift'],
 				['Light lattice', 'light-lattice'],
 				['Heat field', 'heat-field'],
-				['Kinetic Instruments', 'kinetic-instruments']
+				['Kinetic Instruments', 'kinetic-instruments'],
+				['Grain Flow', 'grain-flow']
 			];
 			const sveltePresets = {};
+			let svelteGrain;
 			const kinds = ['robot', 'knight', 'market-maker', ...abstractStyles.map(([, kind]) => kind)];
 			const backgrounds = page.locator('#background');
 			const panelColors = (selector) =>
@@ -184,6 +193,9 @@ try {
 				);
 				assert.equal(sveltePresets[kind].length, 10);
 				assert.equal(new Set(sveltePresets[kind]).size, 10);
+				if (kind === 'grain-flow') {
+					svelteGrain = await page.locator('#preview > .grain-flow').evaluate((el) => el.outerHTML);
+				}
 				await page.locator('#preview').click();
 				await checkPreview(true);
 				const motion = page.locator('#preview > .' + kind + ' animateTransform').first();
@@ -255,6 +267,9 @@ try {
 			const knight = page.getByRole('article').filter({ hasText: 'Knight' });
 			await knight.getByRole('button', { name: 'Stop Knight animation' }).click();
 			const knightId = await knight.locator('svg').getAttribute('id');
+			const fieldIndex = await page
+				.locator('article')
+				.evaluateAll((cards) => cards.findIndex((card) => card.querySelector('.heat-field')));
 			const field = page.locator('article .heat-field');
 			const fieldMotion = field.locator('animateTransform').first();
 			const fieldStart = await fieldMotion.evaluate((el) => el.getStartTime());
@@ -277,13 +292,16 @@ try {
 					globalThis.getComputedStyle(
 						globalThis.document.querySelector('article .heat-field .avatar-backdrop > rect')
 					).fill === color,
-				light.at(-1)
+				light[fieldIndex]
 			);
 			assert.deepEqual(await panelColors('article'), light);
 			await app.evaluate((el) => el.classList.add('dark'));
 			assert.deepEqual(await panelColors('article'), dark);
 			await field.evaluate((el) => el.closest('article').setAttribute('data-bs-theme', 'light'));
-			assert.deepEqual(await panelColors('article'), [...dark.slice(0, -1), light.at(-1)]);
+			assert.deepEqual(
+				await panelColors('article'),
+				dark.map((color, i) => (i === fieldIndex ? light[i] : color))
+			);
 			await backgrounds.selectOption('dark');
 			await app.evaluate((el) => el.classList.remove('dark'));
 			assert.deepEqual(await panelColors('article'), dark);
@@ -477,6 +495,74 @@ try {
 				});
 			});
 			assert.deepEqual(latticeForms, sveltePresets['light-lattice']);
+			// Compare the entire seeded SVG, including the scoped gradients and playback events.
+			const grains = await page.evaluateHandle(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				return createRobot(globalThis.document.body, {
+					kind: 'grain-flow',
+					value: 'hello',
+					controlId: 'preview',
+					clickable: true,
+					autoSeason: false
+				});
+			});
+			assert.ok(
+				await grains.evaluate(
+					(avatar, expected) => avatar.svg.firstElementChild.outerHTML === expected,
+					svelteGrain
+				)
+			);
+			const checkGrains = (moving) =>
+				page.waitForFunction((moving) => {
+					const motion = globalThis.document.querySelector('#preview .grain-flow animateTransform');
+					return motion.parentNode.transform.animVal.numberOfItems > 0 === moving;
+				}, moving);
+			await checkGrains(false);
+			await grains.evaluate((avatar) => avatar.start());
+			await checkGrains(true);
+			// A fixed panel overrides a conflicting host scheme. Transparent inherits
+			// the scheme, and auto follows live host changes without resetting playback.
+			const readPaint = (scheme, mode) =>
+				grains.evaluate(
+					(avatar, { scheme, mode }) => {
+						const { svg } = avatar;
+						svg.parentElement.style.colorScheme = scheme;
+						if (mode) avatar.setBackground(mode);
+						const style = (selector) => globalThis.getComputedStyle(svg.querySelector(selector));
+						return {
+							edge: style('path[stroke]').stroke,
+							midtone: style('linearGradient stop:last-child').stopColor,
+							accent: style('radialGradient stop').stopColor,
+							start: svg.querySelector('animateMotion').getStartTime()
+						};
+					},
+					{ scheme, mode }
+				);
+			const lightPaint = await readPaint('light');
+			const darkPaint = await readPaint('dark');
+			assert.notEqual(darkPaint.edge, lightPaint.edge);
+			assert.notEqual(darkPaint.midtone, lightPaint.midtone);
+			assert.equal(darkPaint.accent, lightPaint.accent);
+			assert.equal(darkPaint.start, lightPaint.start);
+			assert.deepEqual(await readPaint('dark', 'light'), lightPaint);
+			assert.deepEqual(await readPaint('light', 'dark'), darkPaint);
+			assert.deepEqual(await readPaint('light', 'auto'), lightPaint);
+			await grains.evaluate(({ svg }) => (svg.parentElement.style.colorScheme = 'dark'));
+			assert.deepEqual(await readPaint('dark'), darkPaint);
+			assert.deepEqual(await readPaint('light', 'transparent'), lightPaint);
+			await grains.evaluate(({ svg }) => svg.parentElement.style.removeProperty('color-scheme'));
+			await page.waitForFunction(() => {
+				const trail = globalThis.document.querySelector(
+					'#preview .grain-flow animateMotion'
+				).parentNode;
+				return Number(globalThis.getComputedStyle(trail).opacity) > 0;
+			});
+			await grains.evaluate((avatar) => avatar.setValue('Sirocco'));
+			await page.locator('#preview .grain-flow[data-form="Pyramid"]').waitFor();
+			await checkGrains(true);
+			await grains.evaluate((avatar) => avatar.stop());
+			await checkGrains(false);
+			await grains.evaluate((avatar) => avatar.destroy());
 			const robots = await page.evaluateHandle(async () => {
 				const { createRobot } = await import('/vanilla.js');
 				return [
@@ -537,6 +623,39 @@ try {
 			await stop.waitFor({ state: 'hidden' });
 			await standalone.locator('#robot_01_play').click();
 			await stop.waitFor({ state: 'visible' });
+			// A direct link should show the requested style without a manual switch.
+			await page.goto('/?kind=grain-flow');
+			await page.locator('#preview > .grain-flow').waitFor();
+			assert.equal(await page.locator('.presets .grain-flow').count(), 10);
+
+			// A single click must also start lazy samples on their first frame in WebKit.
+			const startAll = page.getByRole('button', { name: 'Start all sand sculptures' });
+			const stopAll = page.getByRole('button', { name: 'Stop all sand sculptures' });
+			await startAll.click();
+			await stopAll.waitFor();
+			await running('sample_99', true);
+			assert.equal(await page.locator('.samples [aria-pressed=true]').count(), 100);
+			assert.equal(await page.locator('.tile .grain-flow .avatar-backdrop:visible').count(), 0);
+			assert.deepEqual(await tileColors(), robotColors);
+			await stopAll.click();
+			await running('sample_99', false);
+			assert.equal(await page.locator('.samples [aria-pressed=false]').count(), 100);
+			await startAll.click();
+			await stopAll.waitFor();
+			await stopAll.click();
+			await running('sample_0', false);
+
+			// Opening the source file from disk used to leave every card blank.
+			const offline = await browser.newPage({ offline: true });
+			offline.setDefaultTimeout(5000);
+			await offline.goto(new URL('../static/vanilla.html#grain-flow', import.meta.url).href);
+			await offline.locator('#grain-flow .grain-flow[data-form="Pyramid"]').waitFor();
+			assert.equal(await offline.locator('article svg').count(), kinds.length);
+			await offline.getByLabel('Grain Flow name').fill('hello');
+			await offline.locator('#grain-flow .grain-flow[data-form="Vortex"]').waitFor();
+			await offline.locator('#background').selectOption('dark');
+			await offline.locator('#grain-flow .avatar-backdrop').waitFor();
+			await offline.close();
 			console.log(engine.name(), 'passed');
 		} finally {
 			await browser.close();
