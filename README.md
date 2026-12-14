@@ -35,7 +35,7 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Market Makers
 
-Use `kind="market-maker"` in Svelte or `createRobot(target, { kind: 'market-maker', value: 'hello' })` in JavaScript. The text determines the jacket pattern, colors, badge, hairstyle and accessories. The trader nods, blinks and moves their mouth. The ten presets show nine frame styles and one trader without glasses.
+Use `kind="market-maker"` in Svelte or `createRobot(target, { kind: 'market-maker', value: 'hello' })` in JavaScript. The text determines the jacket pattern, contrasting sleeves, three-letter badge code and number, hairstyle, facial hair and accessories. Each trader raises a hand to signal a bid or offer while nodding, blinking and talking. The five poses are inspired by [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten presets show nine frame styles and one trader without glasses.
 
 Both APIs also accept `avatarStyle` as an alias. When both are provided, `kind` takes precedence.
 

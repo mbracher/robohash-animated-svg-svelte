@@ -244,7 +244,7 @@
 					Different sections of the hash pick {kind === 'robot'
 						? 'a color, body, face, eyes, mouth and accessory'
 						: kind === 'market-maker'
-							? 'a jacket pattern, colors, glasses, hairstyle and floor badge'
+							? 'a jacket pattern, hand signal, facial hair, glasses and floor badge'
 							: 'a helmet, metal finish, plume, visor and badge'}. Your browser assembles and
 					renders the {singular} from bundled SVG parts without contacting robohash.org.
 				</p>
@@ -254,7 +254,7 @@
 				<h3>Bring it to life</h3>
 				<p>
 					SVG’s built-in animation system (SMIL) moves the {kind === 'market-maker'
-						? 'head, eyes and mouth'
+						? 'arm, head, eyes and mouth'
 						: 'head, eyes and accessories'}. Click the {singular}
 					to toggle motion or let your app control it.
 				</p>
