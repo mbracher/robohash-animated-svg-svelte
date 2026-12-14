@@ -3,6 +3,12 @@
 	import { onMount } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
+	import { localSeason, seasons, labels } from '../demo-season.js';
+	import type { Season } from '../lib/season.js';
+	let automatic: Season = 'none';
+	let choice: Season | 'auto' = 'auto';
+	$: season = choice === 'auto' ? automatic : choice;
+
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
 	let seed = 'hello';
@@ -36,6 +42,7 @@
 	const repo = 'https://github.com/mbracher/robohash-animated-svg-svelte';
 
 	onMount(() => {
+		automatic = localSeason();
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			previewAutoplay = false;
 			for (const avatar of [robot, ...variants]) avatar.stop();
@@ -49,6 +56,7 @@
 </script>
 
 <svelte:head>
+	<link rel="stylesheet" href={asset('season.css')} />
 	<title>Robohash | Animated SVG robots, knights and Market Makers</title>
 	<meta
 		name="description"
@@ -84,7 +92,7 @@
 	</nav>
 	<a class="outline" href={repo}>GitHub <span aria-hidden="true">↗</span></a>
 </header>
-<main>
+<main data-season={season}>
 	<section id="generator">
 		<div class="intro">
 			<h1 class:trading={kind === 'market-maker'}>Turn text into<br />a <em>{singular}.</em></h1>
@@ -104,6 +112,15 @@
 						{names[option]}s
 					</button>
 				{/each}
+			</div>
+			<div class="season">
+				<label for="season">Season</label>
+				<select id="season" bind:value={choice}>
+					<option value="auto">Auto ({labels[automatic]})</option>
+					{#each seasons as option (option)}
+						<option value={option}>{labels[option]}</option>
+					{/each}
+				</select>
 			</div>
 			<label for="seed">Your text</label>
 			<div class="field">
@@ -151,6 +168,7 @@
 			>
 				<RobohashAnimatedSvg
 					{kind}
+					{season}
 					width={500}
 					height={500}
 					value={seed}
@@ -188,6 +206,7 @@
 				>
 					<span>#{String(i + 1).padStart(2, '0')}</span><RobohashAnimatedSvg
 						{kind}
+						{season}
 						width={200}
 						height={200}
 						index={i}
@@ -214,6 +233,7 @@
 					>
 						<span>{i}</span><RobohashAnimatedSvg
 							{kind}
+							{season}
 							width={100}
 							height={100}
 							value={i.toString()}
@@ -280,7 +300,7 @@
   import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
 \x3c/script>
 
-<RobohashAnimatedSvg ${kind === 'robot' ? '' : `kind="${kind}" `}value="hello" controlId="profile" startOnLoad clickable />`}</code
+<RobohashAnimatedSvg ${kind === 'robot' ? '' : `kind="${kind}" `}${season === 'none' ? '' : `season="${season}" `}value="hello" controlId="profile" startOnLoad clickable />`}</code
 			></pre>
 		<p>
 			For a busy indicator, omit <code>startOnLoad</code> and use <code>bind:this</code> to call
@@ -317,7 +337,7 @@
 				>{`import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
 
 const avatar = createRobot(document.body, {
-  ${kind === 'robot' ? '' : `kind: '${kind}',\n  `}value: 'hello',
+  ${kind === 'robot' ? '' : `kind: '${kind}',\n  `}${season === 'none' ? '' : `season: '${season}',\n  `}value: 'hello',
   startOnLoad: true,
   clickable: true
 });`}</code
@@ -470,7 +490,7 @@ const avatar = createRobot(document.body, {
 	}
 	em {
 		font-style: normal;
-		color: #7051cf;
+		color: var(--ink, #7051cf);
 	}
 	p {
 		color: #515155;
@@ -557,7 +577,7 @@ const avatar = createRobot(document.body, {
 		color: #57575e;
 	}
 	.controls .primary {
-		background: #c2b1ff;
+		background: var(--wash, #c2b1ff);
 		border-color: #19191c;
 		color: #19191c;
 	}
@@ -571,7 +591,7 @@ const avatar = createRobot(document.body, {
 	.stage {
 		background:
 			radial-gradient(#ac9dd5 1px, transparent 1.2px) center/18px 18px,
-			#dcd4fa;
+			var(--wash, #dcd4fa);
 		box-shadow: 4px 5px;
 	}
 	.portrait,

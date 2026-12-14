@@ -1,7 +1,10 @@
+import { seasonalOverlay, type Season } from './season.js';
+export type { Season } from './season.js';
 import { avatarTiming } from './timing.js';
 import { avatarArtwork, type AvatarKind } from './avatar.js';
 
 export interface RobotOptions {
+	season?: Season;
 	kind?: AvatarKind;
 	avatarStyle?: AvatarKind;
 	value?: string;
@@ -20,6 +23,7 @@ export function createRobot(
 	target: Element,
 	{
 		avatarStyle = 'robot',
+		season = 'none',
 		kind,
 		value = '',
 		index = -1,
@@ -50,6 +54,7 @@ export function createRobot(
 		svg.setAttribute('color', artwork.color);
 		svg.innerHTML =
 			artwork.markup +
+			seasonalOverlay(season, kind ?? avatarStyle) +
 			`
  <g fill="transparent" cursor="pointer" pointer-events="${clickable ? 'visiblePainted' : 'none'}">
  ${clickable ? `<rect id="${controlId}_play" width="300" height="300"><title>Start animation</title></rect>` : ''}
@@ -78,6 +83,13 @@ export function createRobot(
 		toggle() {
 			if (isRunning()) stop();
 			else start();
+		},
+		setSeason(next: Season) {
+			if (season === next) return;
+			const controls = svg.lastElementChild!;
+			svg.querySelector(':scope > g[data-season]')?.remove();
+			controls.insertAdjacentHTML('beforebegin', seasonalOverlay(next, kind ?? avatarStyle));
+			season = next;
 		},
 		setValue(text: string) {
 			if (text === value) return;

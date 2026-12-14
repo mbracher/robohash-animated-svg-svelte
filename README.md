@@ -53,6 +53,22 @@ Omit `kind` for the default robot. Both APIs support the same three styles and p
 
 To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. The ten Market Maker presets show nine frame styles and one trader without glasses.
 
+### Seasonal artwork
+
+Both APIs accept an optional `season` and export the TypeScript type `Season`. Choose `christmas`, `new-year`, `spring`, `easter` or `none` (default). Unknown values leave the avatar undecorated. Each style has its own static SVG decorations. Changing the season preserves the underlying avatar and its animation timeline.
+
+```svelte
+<RobohashAnimatedSvg value="hello" kind="knight" season="spring" clickable />
+```
+
+```js
+const avatar = createRobot(document.body, { value: 'hello', season: 'christmas' });
+avatar.setSeason('new-year');
+avatar.setSeason('none');
+```
+
+Both demos start in **Auto** and use the browser’s local date at page load. Christmas runs December 1–26 and New Year runs December 27–January 5. Spring runs March through May, with Western Easter taking priority from Good Friday through Easter Monday (March 26–29 in 2027). Other dates show no decorations. Choose **None** or a specific season to override Auto. The library never reads the calendar.
+
 ### Resize with the layout
 
 The default 300 × 300 pixels are just a starting size. To make the avatar fill the available width, wrap it in a container and let CSS preserve its square proportions. Try resizing the browser window in the [live demo](https://robohash-animated-svg-svelte.vercel.app/).
@@ -81,6 +97,7 @@ These props also work as options for `createRobot()`. Both APIs accept `avatarSt
 | ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`      | Selects the avatar from text. Case and whitespace matter.                                                              |
 | `kind`        | `robot`   | Selects `robot`, `knight` or `market-maker`.                                                                           |
+| `season`      | `none`    | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
 | `index`       | `-1`      | Selects a preset from `0` to `9` when `value` is empty. Defaults to a gray robot or the first preset for other styles. |
 | `width`       | `300`     | Sets the SVG width in pixels.                                                                                          |
 | `height`      | `300`     | Sets the SVG height in pixels.                                                                                         |

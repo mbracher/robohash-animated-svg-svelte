@@ -4,6 +4,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Robohash · Animated SVG avatars with vanilla JavaScript</title>
+		<link rel="stylesheet" href="./season.css" />
 		<style>
 			* {
 				box-sizing: border-box;
@@ -35,6 +36,7 @@
 				gap: 8px;
 			}
 			h1 {
+				color: var(--ink, inherit);
 				font-size: clamp(35px, 5vw, 62px);
 				letter-spacing: -0.055em;
 				margin: 38px 0 0;
@@ -73,6 +75,9 @@
 			}
 			article:nth-child(3) .portrait {
 				background: #d6efdf;
+			}
+			main[data-season] article .portrait {
+				background-color: var(--wash);
 			}
 			svg {
 				display: block;
@@ -129,6 +134,10 @@
 				Try the same name on all three cards to compare styles. Edit a name to change just that
 				avatar, or stop and restart each animation independently.
 			</p>
+			<div class="season">
+				<label for="season">Season</label
+				><select id="season"></select>
+			</div>
 			<div id="team"></div>
 			<template id="card">
 				<article>
@@ -157,10 +166,25 @@
 		<script type="module" id="example">
 			import { createRobot } from './vanilla.js';
 
+			import { localSeason, labels, seasons } from './demo-season.js';
+
+			const picker = document.querySelector('#season');
+			const automatic = localSeason();
+			picker.add(new Option(`Auto (${labels[automatic]})`, 'auto'));
+			for (const season of seasons) picker.add(new Option(labels[season], season));
 			const team = document.querySelector('#team');
 			const template = document.querySelector('#card');
 			const autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+			const instances = [];
+			function updateSeason() {
+				const season = picker.value === 'auto' ? automatic : picker.value;
+				const main = document.querySelector('main');
+				if (season === 'none') delete main.dataset.season;
+				else main.dataset.season = season;
+				for (const avatar of instances) avatar.setSeason(season);
+			}
+			picker.addEventListener('change', updateSeason);
 			const avatars = [
 				{ name: 'Alice', label: 'Robot' },
 				{ name: 'Bob', kind: 'knight', label: 'Knight' },
@@ -176,9 +200,11 @@
 				input.value = name;
 				const avatar = createRobot(card.querySelector('.portrait'), {
 					kind,
+					season: automatic,
 					value: name,
 					startOnLoad: autoplay
 				});
+				instances.push(avatar);
 				input.addEventListener('input', () => avatar.setValue(input.value));
 				let playing = autoplay;
 				function updateButton() {
@@ -194,9 +220,10 @@
 					updateButton();
 				});
 			}
+			updateSeason();
 		</script>
 		<script>
-			document.querySelector('code').textContent = document
+			document.querySelector('pre code').textContent = document
 				.querySelector('#example')
 				.textContent.replace(/^\t{3}/gm, '')
 				.trim();

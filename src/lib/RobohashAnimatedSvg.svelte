@@ -6,11 +6,13 @@
 </script>
 
 <script lang="ts">
+	import { seasonalOverlay, type Season } from './season.js';
 	import { avatarTiming } from './timing.js';
 	import { avatarArtwork, type AvatarKind } from './avatar.js';
 
 	export let avatarStyle: AvatarKind = 'robot';
 	export let kind: AvatarKind | undefined = undefined;
+	export let season: Season = 'none';
 	export let width = 300;
 	export let height = 300;
 	export let value = '';
@@ -59,6 +61,7 @@
 	<!-- Only bundled artwork and allowlisted timing IDs can reach these SVG groups. -->
 	<!-- eslint-disable svelte/no-at-html-tags -->
 	{@html artwork.markup}
+	{@html seasonalOverlay(season, kind ?? avatarStyle)}
 	<!-- eslint-enable svelte/no-at-html-tags -->
 	<!-- The stop target covers play only while the SVG timeline is running. -->
 	<g fill="transparent" cursor="pointer" pointer-events={clickable ? 'visiblePainted' : 'none'}>

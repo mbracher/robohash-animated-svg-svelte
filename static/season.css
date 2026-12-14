@@ -1,0 +1,34 @@
+main[data-season='christmas'] {
+	--ink: #9d2742;
+	--wash: #d3eee3;
+}
+main[data-season='new-year'] {
+	--ink: #414498;
+	--wash: #ffedbb;
+}
+main[data-season='spring'] {
+	--ink: #23704d;
+	--wash: #ddf0c2;
+}
+main[data-season='easter'] {
+	--ink: #913b7c;
+	--wash: #fbe0ef;
+}
+.season {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 15px;
+	font-weight: 600;
+	margin-bottom: 16px;
+}
+.season select {
+	font: inherit;
+	color: inherit;
+	border: 1.5px solid;
+	border-radius: 10px;
+	background-color: var(--wash, white);
+	padding: 0 10px;
+	min-height: 40px;
+	cursor: pointer;
+}

@@ -16,6 +16,7 @@ export default defineConfig({
 				// Serve the current TypeScript source during development.
 				server.middlewares.use((request, _response, next) => {
 					if (request.url === '/vanilla.js') request.url = '/src/lib/vanilla.ts';
+					if (request.url === '/demo-season.js') request.url = '/src/demo-season.js';
 					next();
 				});
 			},
@@ -24,6 +25,8 @@ export default defineConfig({
 				for (const path of [
 					'static/favicon.png',
 					'static/vanilla.html',
+					'static/season.css',
+					'src/demo-season.js',
 					'dist/vanilla.js',
 					...pkg.files.filter((f) => f.startsWith('static/'))
 				]) {

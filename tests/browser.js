@@ -17,6 +17,8 @@ try {
 			page.on('console', (message) => {
 				if (/hydration/i.test(message.text())) errors.push(message.text());
 			});
+			await page.clock.setFixedTime(new Date('2027-03-28T12:00:00Z'));
+			const picker = page.getByRole('combobox', { name: 'Season' });
 			await page.goto('/', { waitUntil: 'networkidle' });
 			const running = async (id, active) =>
 				page.locator('#' + id + '_stop').waitFor({ state: active ? 'visible' : 'hidden' });
@@ -39,6 +41,12 @@ try {
 			);
 			await page.getByRole('button', { name: 'Stop animation' }).click();
 			await checkPreview(false);
+			assert.equal(await page.locator('svg > g[data-season="easter"]').count(), 111);
+			await picker.selectOption('none');
+			assert.equal(await page.locator('svg > g[data-season]').count(), 0);
+			await picker.selectOption('spring');
+			await checkPreview(false);
+			await running('variant_0', true);
 			await page.getByRole('button', { name: 'Shuffle' }).click();
 			assert.match(await page.locator('textarea').inputValue(), /^robot-/);
 			await checkPreview(false);
@@ -113,7 +121,21 @@ try {
 			await knight.getByRole('button', { name: 'Stop Knight animation' }).click();
 			const knightId = await knight.locator('svg').getAttribute('id');
 			await running(knightId, false);
+			for (const season of ['easter', 'christmas', 'new-year', 'none', 'spring']) {
+				if (season !== 'easter') await picker.selectOption(season);
+				assert.equal(
+					await page.locator('article svg > g[data-season]').count(),
+					season === 'none' ? 0 : 3
+				);
+				if (season !== 'none')
+					assert.equal(
+						await page.locator(`article svg > g[data-season="${season}"] + g:last-child`).count(),
+						3
+					);
+				await running(knightId, false);
+			}
 			await page.getByLabel('Knight name').fill('Alice');
+			assert.equal(await knight.locator('g[data-season="spring"]').count(), 1);
 			await running(knightId, false);
 			await knight.getByRole('button', { name: 'Start Knight animation' }).click();
 			await running(knightId, true);
