@@ -3,6 +3,7 @@ import { holographicCore } from './abstract/holographic-core.js';
 import { bioluminescence } from './abstract/bioluminescence.js';
 import { lightLattice } from './abstract/light-lattice.js';
 import { kineticInstruments } from './abstract/kinetic-instruments.js';
+import { echoArtwork } from './abstract/echo-stack.js';
 import { heatField } from './abstract/heat-field.js';
 import { signalScope } from './abstract/signal-scope.js';
 import { pigmentDriftArtwork } from './abstract/pigment-drift.js';
@@ -52,9 +53,11 @@ export function avatarArtwork(
 		const { form, color, markup } =
 			kind === 'grain-flow'
 				? grainFlow(value, index, controlId)
-				: kind === 'heat-field'
-					? heatField(value, index, controlId)
-					: lightArtwork(kind, value, index, controlId, lightRenderers[kind]);
+				: kind === 'echo-stack'
+					? echoArtwork(value, index, controlId)
+					: kind === 'heat-field'
+						? heatField(value, index, controlId)
+						: lightArtwork(kind, value, index, controlId, lightRenderers[kind]);
 		const art = `<g class="${kind}" data-form="${forms[kind][form]}" transform="translate(150 150) scale(.75)" stroke-linejoin="round" stroke-linecap="round">${markup}</g>`;
 		return { color, markup: withTiming(art, begin, end) };
 	}

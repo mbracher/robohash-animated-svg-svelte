@@ -9,6 +9,7 @@ const lightPanels = {
 	'signal-scope': '#edf9f2',
 	'light-lattice': '#f0f7fc',
 	'heat-field': '#f3f5fc',
+	'echo-stack': '#eff8f8',
 	'kinetic-instruments': '#f2f5fa',
 	'grain-flow': '#f8faff'
 } satisfies Record<SciFiKind, string>;
@@ -78,6 +79,13 @@ export function backgroundProperties(kind: string, mode: AvatarBackground): Reco
 	if (kind === 'grain-flow') return { ...frame, '--rh-scheme': transparent ? '' : mode };
 	return {
 		...frame,
+		...(kind === 'echo-stack'
+			? {
+					// Echo's fine, translucent lines need stronger ink than opaque marks.
+					'--rh-echo-ink': light ? '23%' : transparent ? '22%' : '',
+					'--rh-echo-face': light ? '95%' : transparent ? '91%' : ''
+				}
+			: {}),
 		'--rh-halo': light ? '0.2' : '',
 		'--rh-body': light ? '27%' : transparent ? '32%' : '',
 		'--rh-accent': light ? '34%' : transparent ? '39%' : '',

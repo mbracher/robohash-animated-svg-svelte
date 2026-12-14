@@ -138,7 +138,7 @@ export const ring = (r: number, c: string, w = 1) =>
 	`<circle r="${round(r)}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
 export const curve = (n: number, sample: (t: number) => Point) =>
 	'M' + repeat(n + 1, (i) => xy(...sample(i / n)) + ' ');
-export function glow(d: Light, r: number, hot = false) {
+export function glow(d: Pick<Light, 'id'>, r: number, hot = false) {
 	return circle(r, `url(#${d.id}_light${hot ? 1 : 0})`);
 }
 export function spark(d: Light, r: number, hot = false) {
@@ -147,13 +147,16 @@ export function spark(d: Light, r: number, hot = false) {
 export function dashed(art: string, dash: string, distance: number, seconds: number) {
 	return `<g stroke-dasharray="${dash}">${animate('stroke-dashoffset', ['0', String(distance)], seconds)}${art}</g>`;
 }
-export function lightFrame(d: Light) {
+export function lightGradients(d: Pick<Light, 'id' | 'glow' | 'hotGlow'>) {
 	const defs = [d.glow, d.hotGlow]
 		.map(
 			(c, i) =>
 				`<radialGradient id="${d.id}_light${i}"><stop stop-color="${c}" stop-opacity=".85"/><stop offset=".38" stop-color="${c}" stop-opacity=".23"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
 		)
 		.join('');
+	return `<defs>${defs}</defs>`;
+}
+export function lightFrame(d: Light) {
 	const grid = repeat(17, (i) => `M-190 ${24 * (i - 8)}h380M${24 * (i - 8)} -190v380`);
 	const stars = repeat(100, (i) =>
 		circle(
@@ -164,7 +167,7 @@ export function lightFrame(d: Light) {
 		)
 	);
 	return (
-		`<defs>${defs}</defs>` +
+		lightGradients(d) +
 		backdrop(
 			d.background,
 			fade(0.29, glow(d, 198, d.kind === 'bioluminescence')) +

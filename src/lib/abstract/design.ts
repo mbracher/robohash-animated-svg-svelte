@@ -54,10 +54,12 @@ export type LightKind = keyof typeof lightForms;
 export function isLight(kind: string): kind is LightKind {
 	return typeof kind === 'string' && Object.hasOwn(lightForms, kind);
 }
-export type SciFiKind = LightKind | 'heat-field' | 'kinetic-instruments' | 'grain-flow';
+export type SciFiKind =
+	LightKind | 'echo-stack' | 'heat-field' | 'kinetic-instruments' | 'grain-flow';
 export function isSciFi(kind: string): kind is SciFiKind {
 	return (
 		isLight(kind) ||
+		kind === 'echo-stack' ||
 		kind === 'heat-field' ||
 		kind === 'kinetic-instruments' ||
 		kind === 'grain-flow'
@@ -66,6 +68,18 @@ export function isSciFi(kind: string): kind is SciFiKind {
 
 export const forms = {
 	...lightForms,
+	'echo-stack': [
+		'Chamber',
+		'Sounding',
+		'Accordion',
+		'Conduit',
+		'Shears',
+		'Membrane',
+		'Hourglass',
+		'Nautilus',
+		'Crown',
+		'Fork'
+	],
 	'heat-field': [
 		'Thermal mass',
 		'Twin chambers',

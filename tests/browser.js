@@ -118,7 +118,8 @@ try {
 				['Light lattice', 'light-lattice'],
 				['Heat field', 'heat-field'],
 				['Kinetic Instruments', 'kinetic-instruments'],
-				['Grain Flow', 'grain-flow']
+				['Grain Flow', 'grain-flow'],
+				['Echo stack', 'echo-stack']
 			];
 			const sveltePresets = {};
 			let svelteGrain;
@@ -209,6 +210,119 @@ try {
 				await checkDetail('preview', false);
 				await picker.selectOption('spring');
 			}
+			// The expanded gallery uses the text seeds 0–99. Verify the previously
+			// similar Nautilus pair and the playback controls on a seeded SVG.
+			await page.getByRole('button', { name: 'Echo stack', exact: true }).click();
+			const echoes = page.locator('.samples .echo-stack');
+			assert.equal(await echoes.count(), 100);
+			const spirals = await page
+				.locator('#sample_84 .echo-stack, #sample_97 .echo-stack')
+				.evaluateAll((items) =>
+					items.map((item) => [item.dataset.form, item.querySelector('path').getAttribute('d')])
+				);
+			assert.deepEqual(
+				spirals.map(([form]) => form),
+				['Nautilus', 'Nautilus']
+			);
+			assert.notEqual(spirals[0][1], spirals[1][1]);
+			await page.locator('#sample_84').click();
+			await running('sample_84', true);
+			const rim = page.locator('#sample_84 .echo-surfaces path').first();
+			await page.waitForFunction(
+				(before) =>
+					globalThis.document.querySelector('#sample_84 .echo-surfaces path').getTotalLength() !==
+					before,
+				await rim.evaluate((path) => path.getTotalLength())
+			);
+			await page.locator('#sample_84').click();
+			await running('sample_84', false);
+			await page.getByRole('button', { name: 'Start all echo stacks' }).click();
+			const stopEcho = page.getByRole('button', { name: 'Stop all echo stacks' });
+			await stopEcho.waitFor();
+			assert.equal(await page.locator('.samples [aria-pressed=true]').count(), 100);
+			if (engine === firefox) {
+				// Verify the pixels actually painted for every tile as well as the
+				// underlying SVG clocks. No machine-specific frame rate threshold.
+				await page.locator('.samples').evaluate((grid) => grid.scrollIntoView());
+				const cells = page.locator('.samples canvas');
+				assert.equal(await cells.count(), 100);
+				assert.equal(await page.locator('.samples .echo-surfaces:visible').count(), 0);
+				assert.equal(await page.locator('.presets canvas, .stage canvas').count(), 0);
+				// The SVG marker belongs above the sheet, but the original backdrop
+				// must never cover it. Sample an unpainted corner of every cell.
+				const clock = page.locator('#sample_14 set');
+				const started = await clock.evaluate((el) => el.getStartTime());
+				const checkTiles = async (mode) => {
+					await page.locator('.samples').evaluate((grid) => grid.scrollIntoView());
+					await page.waitForFunction((mode) => {
+						const cells = Array.from(globalThis.document.querySelectorAll('.samples canvas'));
+						return (
+							cells.length === 100 &&
+							cells.every((canvas) => {
+								const [r, g, b, a] = canvas.getContext('2d').getImageData(0, 0, 1, 1).data;
+								if (mode === 'transparent') return a === 0;
+								return (
+									a === 255 && (mode === 'dark' ? Math.max(r, g, b) < 50 : Math.min(r, g, b) > 220)
+								);
+							})
+						);
+					}, mode);
+					assert.equal(await page.locator('.samples .avatar-backdrop:visible').count(), 0);
+					assert.equal(await clock.evaluate((el) => el.getStartTime()), started);
+				};
+				await checkTiles('dark');
+				await backgrounds.selectOption('transparent');
+				await checkTiles('transparent');
+				await backgrounds.selectOption('light');
+				await checkTiles('light');
+				await backgrounds.selectOption('auto');
+				await checkTiles('dark');
+				await app.evaluate((el) => (el.dataset.theme = 'light'));
+				await checkTiles('light');
+				await app.evaluate((el) => el.removeAttribute('data-theme'));
+				await backgrounds.selectOption('dark');
+				await checkTiles('dark');
+				await page.waitForFunction(async () => {
+					const canvases = Array.from(globalThis.document.querySelectorAll('.samples canvas'));
+					function sample(canvas) {
+						const { width, height } = canvas;
+						const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+						let sum = 0;
+						for (let i = 0; i < pixels.length; i += 16)
+							sum += pixels[i] + pixels[i + 1] + pixels[i + 2];
+						return sum;
+					}
+					const before = canvases.map(sample);
+					await new Promise((resolve) => globalThis.setTimeout(resolve, 140));
+					return (
+						canvases.length === 100 && canvases.every((canvas, i) => sample(canvas) !== before[i])
+					);
+				});
+				await page.locator('#sample_84').click();
+				await running('sample_84', false);
+				await page.locator('#sample_84 .echo-surfaces').waitFor();
+				assert.equal(await cells.count(), 99);
+				await page.locator('#sample_84').click();
+				await running('sample_84', true);
+				await page.locator('canvas + #sample_84').waitFor();
+			} else {
+				const lengths = await echoes.evaluateAll((items) =>
+					items.map((item) => item.querySelector('path').getTotalLength())
+				);
+				await page.waitForFunction(
+					(before) =>
+						Array.from(
+							globalThis.document.querySelectorAll('.samples .echo-stack'),
+							(item, i) => item.querySelector('path').getTotalLength() !== before[i]
+						).every(Boolean),
+					lengths
+				);
+			}
+			await stopEcho.click();
+			await running('sample_99', false);
+			assert.equal(await page.locator('.samples canvas').count(), 0);
+			await checkPreview(false);
+
 			await page.getByRole('button', { name: 'Market Makers', exact: true }).click();
 			await page.locator('#preview .trading_jacket').waitFor();
 			assert.equal(await page.locator('.presets pattern').count(), 10);
@@ -401,6 +515,37 @@ try {
 				return result;
 			}, Object.keys(sveltePresets));
 			assert.deepEqual(vanillaPresets, sveltePresets);
+			// Background changes recolor the actual surfaces, not just the panel.
+			const echoPaint = await page.evaluate(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				const avatar = createRobot(globalThis.document.body, {
+					kind: 'echo-stack',
+					index: 0,
+					startOnLoad: true,
+					autoSeason: false
+				});
+				const { svg } = avatar;
+				const rim = svg.querySelector('.echo-surfaces path');
+				const marker = svg.querySelector('.echo-surfaces use');
+				svg.pauseAnimations();
+				svg.setCurrentTime(2.3);
+				const frames = ['dark', 'light', 'transparent', 'dark'].map((mode) => {
+					avatar.setBackground(mode);
+					const style = globalThis.getComputedStyle(rim);
+					return {
+						stroke: style.stroke,
+						fill: style.fill,
+						packet: globalThis.getComputedStyle(marker).stroke,
+						length: rim.getTotalLength()
+					};
+				});
+				avatar.destroy();
+				return frames;
+			});
+			assert.deepEqual(echoPaint[0], echoPaint[3]);
+			assert.equal(new Set(echoPaint.map((frame) => frame.length)).size, 1);
+			for (const key of ['stroke', 'fill', 'packet'])
+				assert.equal(new Set(echoPaint.map((frame) => frame[key])).size, 3);
 			// The caliper reticle sits over the page, while the lens sits on dark metal.
 			// Compare one exact frame across themes. The glass and moving jaws stay put.
 			const instrumentPaint = await page.evaluate(async () => {
@@ -623,6 +768,19 @@ try {
 			await stop.waitFor({ state: 'hidden' });
 			await standalone.locator('#robot_01_play').click();
 			await stop.waitFor({ state: 'visible' });
+
+			// Start all before the Echo sample grid has been mounted. Firefox needs
+			// to prepare its workers first, while WebKit starts the new SVGs on load.
+			await page.goto('/?kind=echo-stack#gallery');
+			await page.locator('#preview > .echo-stack').waitFor();
+			assert.equal(await echoes.count(), 0);
+			await page.getByRole('button', { name: 'Start all echo stacks' }).click();
+			await stopEcho.waitFor();
+			assert.equal(await page.locator('.samples [aria-pressed=true]').count(), 100);
+			assert.equal(await page.locator('.samples canvas').count(), engine === firefox ? 100 : 0);
+			await stopEcho.click();
+			await running('sample_99', false);
+
 			// A direct link should show the requested style without a manual switch.
 			await page.goto('/?kind=grain-flow');
 			await page.locator('#preview > .grain-flow').waitFor();
