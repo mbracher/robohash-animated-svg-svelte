@@ -107,6 +107,7 @@ try {
 				['Holographic core', 'holographic-core'],
 				['Bioluminescence', 'bioluminescence'],
 				['Signal scope', 'signal-scope'],
+				['Pigment Drift', 'pigment-drift'],
 				['Light lattice', 'light-lattice'],
 				['Heat field', 'heat-field'],
 				['Kinetic Instruments', 'kinetic-instruments']
@@ -128,22 +129,37 @@ try {
 				const started = await motion.evaluate((el) => el.getStartTime());
 				assert.equal(await backgrounds.inputValue(), 'dark');
 				assert.equal(await page.locator('#preview .avatar-backdrop:visible').count(), 1);
+				const inks = () =>
+					page
+						.locator('#preview .pigment-drift path, #preview .pigment-drift circle')
+						.evaluateAll((nodes) =>
+							nodes.map((node) => {
+								const style = globalThis.getComputedStyle(node);
+								return node.localName === 'circle' ? style.fill : style.stroke;
+							})
+						);
+				const darkInks = await inks();
 				const dark = await panels();
 				assert.equal(dark.length, 3);
 				await backgrounds.selectOption('light');
 				const light = await panels();
+				const lightInks = await inks();
+				if (darkInks.length) assert.ok(darkInks.every((paint, i) => paint !== lightInks[i]));
 				assert.ok(light.every((color, i) => color !== dark[i]));
 				await app.evaluate((el) => (el.style.colorScheme = 'light'));
 				await page.getByRole('button', { name: 'Auto', exact: true }).click();
 				assert.equal(await backgrounds.inputValue(), 'auto');
 				assert.deepEqual(await panels(), light);
+				assert.deepEqual(await inks(), lightInks);
 				await app.evaluate((el) => (el.style.colorScheme = 'dark'));
 				assert.deepEqual(await panels(), dark);
+				assert.deepEqual(await inks(), darkInks);
 				await app.evaluate((el) => {
 					el.style.colorScheme = '';
 					el.dataset.theme = 'light';
 				});
 				assert.deepEqual(await panels(), light);
+				assert.deepEqual(await inks(), lightInks);
 				await running('variant_0', false);
 				await page.getByRole('button', { name: 'Transparent', exact: true }).click();
 				await app.evaluate((el) => el.removeAttribute('data-theme'));

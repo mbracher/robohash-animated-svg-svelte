@@ -30,6 +30,7 @@
 		'holographic-core',
 		'bioluminescence',
 		'signal-scope',
+		'pigment-drift',
 		'light-lattice',
 		'heat-field',
 		'kinetic-instruments'
@@ -45,6 +46,7 @@
 		'holographic-core': 'Holographic core',
 		bioluminescence: 'Bioluminescence',
 		'signal-scope': 'Signal scope',
+		'pigment-drift': 'Pigment Drift',
 		'light-lattice': 'Light lattice',
 		'heat-field': 'Heat field',
 		'kinetic-instruments': 'Kinetic Instruments'
@@ -59,6 +61,7 @@
 		'holographic-core': 'holographic core',
 		bioluminescence: 'light bloom',
 		'signal-scope': 'signal scope',
+		'pigment-drift': 'Pigment Drift',
 		'light-lattice': 'light lattice',
 		'heat-field': 'heat field',
 		'kinetic-instruments': 'kinetic instrument'
@@ -75,6 +78,7 @@
 		bioluminescence: 'a growth pattern, density, input and output channels, nucleus and two colors',
 		'signal-scope':
 			'a display, trace density, input and output channels, center shape and two colors',
+		'pigment-drift': 'a form, structure, brush pattern and weight, pose and two ink colors',
 		'light-lattice': 'a form, density, layout, node design and two colors',
 		'heat-field': 'a surface, structure, heat distribution, angle and two color ranges',
 		'kinetic-instruments':
@@ -90,6 +94,7 @@
 		'holographic-core': 'rotating projections to the central processing pulse',
 		bioluminescence: 'pulsing filaments to rippling membranes',
 		'signal-scope': 'sweeping beams to traveling waveforms',
+		'pigment-drift': 'unfurling brushstrokes to streams of ink merging',
 		'light-lattice': 'rising towers to folding surfaces',
 		'heat-field': 'turning thermal surfaces to sweeping scans',
 		'kinetic-instruments': 'sliding calipers to spinning gyroscopes'
@@ -182,7 +187,7 @@
 <main data-season={season}>
 	<section id="generator" bind:this={generator}>
 		<div class="intro">
-			<h1 class:long={kind === 'market-maker' || isSciFi(kind)}>
+			<h1 class:long={kind === 'market-maker' || kind === 'pigment-drift' || isSciFi(kind)}>
 				Turn text into<br />a <em>{singular}.</em>
 			</h1>
 			<p>
@@ -198,7 +203,7 @@
 			<div class="kinds" role="group" aria-label="Avatar style">
 				{#each kinds as option (option)}
 					<button
-						class:wide={isSciFi(option)}
+						class:wide={isSciFi(option) || option === 'pigment-drift'}
 						aria-pressed={kind === option}
 						on:click={() => selectKind(option)}
 					>

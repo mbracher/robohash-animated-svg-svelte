@@ -212,6 +212,18 @@ const abstractForms = {
 		'Index drum',
 		'Surface scanner'
 	],
+	'pigment-drift': [
+		'Tributaries',
+		'Knot',
+		'Rain script',
+		'Confluence',
+		'Feather',
+		'Rift',
+		'Fan',
+		'Helix',
+		'Bloom',
+		'Delta'
+	],
 	molecular: [
 		'Cluster',
 		'Double helix',
@@ -276,7 +288,10 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 		const html = svg({ kind, value });
 		// The existing design gallery maps this value to 765203.
 		assert.ok(html.includes(`data-form="${forms[7]}"`));
-		if (kind === 'kinetic-instruments') {
+		if (kind === 'pigment-drift') {
+			assert.ok(html.includes('#073fc0'));
+			assert.ok(html.includes('#7e08cf'));
+		} else if (kind === 'kinetic-instruments') {
 			assert.match(html, /preview_steel/);
 			assert.match(html, /color="#3579ed"/);
 			assert.match(html, /#ff6185/);
