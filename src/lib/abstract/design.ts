@@ -1,6 +1,50 @@
 import hash from 'js-sha512';
 
+export const lightForms = {
+	'holographic-core': [
+		'Orbital lock',
+		'Reactor stack',
+		'Crystal lattice',
+		'Iris',
+		'Triangulator',
+		'Gyro tunnel',
+		'Beacon',
+		'Honeycomb',
+		'Meridian',
+		'Prism'
+	],
+	bioluminescence: [
+		'Anemone',
+		'Comb jelly',
+		'Synapse',
+		'Silk knot',
+		'Spore spiral',
+		'Kelp forest',
+		'Moon colony',
+		'Butterfly current',
+		'Sea fan',
+		'Vortex'
+	],
+	'signal-scope': [
+		'Phase portrait',
+		'Waterfall',
+		'Radial scan',
+		'Pulse train',
+		'Spectrum',
+		'Echo chamber',
+		'Pulse matrix',
+		'Oscillator',
+		'Sweep trace',
+		'Standing wave'
+	]
+} as const;
+export type LightKind = keyof typeof lightForms;
+export function isLight(kind: string): kind is LightKind {
+	return typeof kind === 'string' && Object.hasOwn(lightForms, kind);
+}
+
 export const forms = {
+	...lightForms,
 	molecular: [
 		'Cluster',
 		'Double helix',
@@ -40,7 +84,7 @@ export const forms = {
 } as const;
 export type AbstractKind = keyof typeof forms;
 export function isAbstract(kind: string): kind is AbstractKind {
-	return kind === 'molecular' || kind === 'mechanical' || kind === 'dataflow';
+	return typeof kind === 'string' && Object.hasOwn(forms, kind);
 }
 
 // Each preset shows a different form. The other digits select its resting appearance.
@@ -61,13 +105,17 @@ export const ink = '#142034';
 export const mix = (color: string, amount: number, other = ink) =>
 	`color-mix(in srgb,${color} ${amount}%,${other})`;
 
-export function abstractDesign(value: string, index: number) {
+export function designDigits(value: string, index: number, defaults = presets) {
 	const digest = value ? hash.sha512(value) : '';
-	const preset = presets[Number.isInteger(index) ? index : 0] ?? presets[0];
+	const preset = defaults[Number.isInteger(index) ? index : 0] ?? defaults[0];
 	// Six independent ten-way choices, using the same chunks as the design gallery.
-	const [form, assembly, parts, pose, primary, accent] = Array.from(preset, (digit, i) =>
+	return Array.from(preset, (digit, i) =>
 		digest ? parseInt(digest.slice(11 * i, 11 * i + 11), 16) % 10 : Number(digit)
 	);
+}
+
+export function abstractDesign(value: string, index: number) {
+	const [form, assembly, parts, pose, primary, accent] = designDigits(value, index);
 	const hue = hues[primary];
 	const body = `hsl(${hue} 78% ${hue === 92 ? 37 : 48}%)`;
 	const hot = `hsl(${(hue + 66 + accent * 25) % 360} 88% 53%)`;

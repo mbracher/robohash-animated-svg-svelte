@@ -103,13 +103,22 @@ try {
 			const abstractStyles = [
 				['Molecular', 'molecular'],
 				['Mechanical', 'mechanical'],
-				['Dataflow', 'dataflow']
+				['Dataflow', 'dataflow'],
+				['Holographic core', 'holographic-core'],
+				['Bioluminescence', 'bioluminescence'],
+				['Signal scope', 'signal-scope']
 			];
+			const sveltePresets = {};
 			for (const [label, kind] of abstractStyles) {
 				await page.getByRole('button', { name: label, exact: true }).click();
 				await page.locator('#preview > .' + kind).waitFor();
 				await checkPreview(false);
-				assert.equal(await page.locator('.presets .' + kind).count(), 10);
+				const presets = page.locator('.presets .' + kind + '[data-form]');
+				sveltePresets[kind] = await presets.evaluateAll((items) =>
+					items.map((item) => item.dataset.form)
+				);
+				assert.equal(sveltePresets[kind].length, 10);
+				assert.equal(new Set(sveltePresets[kind]).size, 10);
 				await page.locator('#preview').click();
 				await checkPreview(true);
 				const motion = page.locator('#preview > .' + kind + ' animateTransform').first();
@@ -179,12 +188,12 @@ try {
 				if (season !== 'easter') await picker.selectOption(season);
 				assert.equal(
 					await page.locator('article svg > g[data-season]').count(),
-					season === 'none' ? 0 : 6
+					season === 'none' ? 0 : 9
 				);
 				if (season !== 'none')
 					assert.equal(
 						await page.locator(`article svg > g[data-season="${season}"] + g:last-child`).count(),
-						6
+						9
 					);
 				await running(knightId, false);
 				if (season === 'christmas' || season === 'new-year') {
@@ -230,7 +239,7 @@ try {
 			await running(knightId, false);
 			await knight.getByRole('button', { name: 'Start Knight animation' }).click();
 			await running(knightId, true);
-			assert.equal(await page.locator('article svg').count(), 6);
+			assert.equal(await page.locator('article svg').count(), 9);
 			await page.locator('article .trading_jacket').waitFor();
 			await page.locator('article .knight_head').waitFor();
 			await page.getByRole('link', { name: 'Svelte demo' }).click();
@@ -243,6 +252,21 @@ try {
 				route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' })
 			);
 			await page.goto('/vanilla.html');
+			// Check preset indexes against the Svelte gallery using the shipped entry point.
+			const vanillaPresets = await page.evaluate(async (kinds) => {
+				const { createRobot } = await import('/vanilla.js');
+				const result = {};
+				for (const kind of kinds) {
+					result[kind] = Array.from({ length: 10 }, (_, index) => {
+						const avatar = createRobot(globalThis.document.body, { kind, index });
+						const form = avatar.svg.querySelector(':scope > .' + kind)?.dataset.form;
+						avatar.destroy();
+						return form;
+					});
+				}
+				return result;
+			}, Object.keys(sveltePresets));
+			assert.deepEqual(vanillaPresets, sveltePresets);
 			const robots = await page.evaluateHandle(async () => {
 				const { createRobot } = await import('/vanilla.js');
 				return [

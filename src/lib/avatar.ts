@@ -1,4 +1,14 @@
-import { abstractDesign, forms, isAbstract, type AbstractKind } from './abstract/design.js';
+import { holographicCore } from './abstract/holographic-core.js';
+import { bioluminescence } from './abstract/bioluminescence.js';
+import { signalScope } from './abstract/signal-scope.js';
+import { lightArtwork } from './abstract/light.js';
+import {
+	abstractDesign,
+	forms,
+	isAbstract,
+	isLight,
+	type AbstractKind
+} from './abstract/design.js';
 import { molecular } from './abstract/molecular.js';
 import { mechanical } from './abstract/mechanical.js';
 import { dataflow } from './abstract/dataflow.js';
@@ -10,6 +20,12 @@ import { robotArtwork } from './robot.js';
 export type CharacterKind = 'robot' | 'knight' | 'market-maker';
 export type AvatarKind = CharacterKind | AbstractKind;
 
+const lightRenderers = {
+	'holographic-core': holographicCore,
+	bioluminescence,
+	'signal-scope': signalScope
+};
+
 export function avatarArtwork(
 	kind: AvatarKind,
 	value: string,
@@ -18,6 +34,17 @@ export function avatarArtwork(
 	end: string,
 	controlId: string
 ) {
+	if (isLight(kind)) {
+		const { form, color, markup } = lightArtwork(
+			kind,
+			value,
+			index,
+			controlId,
+			lightRenderers[kind]
+		);
+		const art = `<g class="${kind}" data-form="${forms[kind][form]}" transform="translate(150 150) scale(.75)" stroke-linejoin="round" stroke-linecap="round">${markup}</g>`;
+		return { color, markup: withTiming(art, begin, end) };
+	}
 	if (isAbstract(kind)) {
 		const design = abstractDesign(value, index);
 		const art =

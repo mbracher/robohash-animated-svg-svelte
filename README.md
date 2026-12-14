@@ -1,10 +1,12 @@
 # Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a knight, Market Maker, molecular structure, machine or dataflow. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
+Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine or one of four dataflow styles. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg)
 
 ![Molecular cluster](docs/molecular.svg) ![Planetary gears](docs/mechanical.svg) ![Dataflow feedback loop](docs/dataflow.svg)
+
+![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg)
 
 [Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Compare styles in vanilla JavaScript](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse the ten standalone robot SVGs](static/)
 
@@ -39,16 +41,19 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same six styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same nine styles and playback controls.
 
-| `kind`            | What changes with the text                                                                        | Animation                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `robot` (default) | Color, body, face, eyes, mouth and accessory                                                      | Head, eyes, mouth and accessories move             |
-| `knight`          | Armor, helmet with a matching visor, crest, badge and colors                                      | Plume sways, eyes blink and visor moves            |
-| `market-maker`    | Jacket pattern, contrasting sleeves, hairstyle, facial hair, glasses, hand signal and floor badge | Trader raises a hand, nods, blinks and talks       |
-| `molecular`       | Structure, atom count, thickness, atom shape, viewing angle and colors                            | Atoms orbit, strands twist and bonds turn          |
-| `mechanical`      | Mechanism, component count, build, details, viewing angle and colors                              | Gears mesh, pistons slide and blades open          |
-| `dataflow`        | Layout, component count, track width, processor shape, viewing angle and colors                   | Packets split, combine and move between processors |
+| `kind`             | What changes with the text                                                                        | Animation                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `robot` (default)  | Color, body, face, eyes, mouth and accessory                                                      | Head, eyes, mouth and accessories move             |
+| `knight`           | Armor, helmet with a matching visor, crest, badge and colors                                      | Plume sways, eyes blink and visor moves            |
+| `market-maker`     | Jacket pattern, contrasting sleeves, hairstyle, facial hair, glasses, hand signal and floor badge | Trader raises a hand, nods, blinks and talks       |
+| `molecular`        | Structure, atom count, thickness, atom shape, viewing angle and colors                            | Atoms orbit, strands twist and bonds turn          |
+| `mechanical`       | Mechanism, component count, build, details, viewing angle and colors                              | Gears mesh, pistons slide and blades open          |
+| `dataflow`         | Layout, component count, track width, processor shape, viewing angle and colors                   | Packets split, combine and move between processors |
+| `holographic-core` | Projection, density, channels, center shape and two colors                                        | Rings turn, crystals rotate and apertures open     |
+| `bioluminescence`  | Growth pattern, density, channels, center shape and two colors                                    | Filaments ripple, cells orbit and spores spiral    |
+| `signal-scope`     | Display, density, channels, center shape and two colors                                           | Traces sweep, signals pulse and spectra rise       |
 
 ```svelte
 <RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
@@ -57,13 +62,16 @@ Omit `kind` for the default robot. Both APIs support the same six styles and pla
 <RobohashAnimatedSvg kind="molecular" value="hello" controlId="molecule" startOnLoad />
 <RobohashAnimatedSvg kind="mechanical" value="hello" controlId="machine" startOnLoad />
 <RobohashAnimatedSvg kind="dataflow" value="hello" controlId="flow" startOnLoad />
+<RobohashAnimatedSvg kind="holographic-core" value="Core" controlId="core" startOnLoad />
+<RobohashAnimatedSvg kind="bioluminescence" value="Hotel" controlId="bloom" startOnLoad />
+<RobohashAnimatedSvg kind="signal-scope" value="Pulse" controlId="scope" startOnLoad />
 ```
 
 To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
 
 ### Abstract presets
 
-Each abstract style uses six ten-way choices from SHA-512. Form, assembly, part style, pose, body color and accent give one million possible combinations per style. Different combinations can look similar. Seasons change the corner decorations independently.
+Each abstract style uses six ten-way choices from SHA-512. For the first three abstract styles, form, assembly, part style, pose, body color and accent give one million possible combinations per style. Different combinations can look similar. Seasons change the corner decorations independently.
 
 | `index` | Molecular       | Mechanical        | Dataflow         |
 | ------- | --------------- | ----------------- | ---------------- |
@@ -77,6 +85,25 @@ Each abstract style uses six ten-way choices from SHA-512. Form, assembly, part 
 | 7       | Orbital shell   | Belt drive        | Filter           |
 | 8       | Folded ribbon   | Scissor lift      | Buffer           |
 | 9       | Starburst       | Turbine           | Shuffle          |
+
+### Dataflow on dark backgrounds
+
+Choose `holographic-core`, `bioluminescence` or `signal-scope` to show a repeating six-second cycle. Packets arrive from the left, the center pulses and packets leave on the right. Use the same playback controls as the other kinds to indicate activity. The animation illustrates a transfer and uses no live telemetry.
+
+Each kind has **1,000,000 design combinations**. Ten forms × ten detail densities × ten channel layouts × ten center shapes × ten main colors × ten accents. The ten layouts cover one to one, many to one, one to many and parallel channels. The count excludes motion and seasonal decorations. Different seeds can select the same design.
+
+| `index` | Holographic core | Bioluminescence   | Signal scope   |
+| ------- | ---------------- | ----------------- | -------------- |
+| 0       | Orbital lock     | Anemone           | Phase portrait |
+| 1       | Reactor stack    | Comb jelly        | Waterfall      |
+| 2       | Crystal lattice  | Synapse           | Radial scan    |
+| 3       | Iris             | Silk knot         | Pulse train    |
+| 4       | Triangulator     | Spore spiral      | Spectrum       |
+| 5       | Gyro tunnel      | Kelp forest       | Echo chamber   |
+| 6       | Beacon           | Moon colony       | Pulse matrix   |
+| 7       | Honeycomb        | Butterfly current | Oscillator     |
+| 8       | Meridian         | Sea fan           | Sweep trace    |
+| 9       | Prism            | Vortex            | Standing wave  |
 
 ### Seasonal artwork
 
@@ -122,7 +149,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | Prop          | Default   | What it does                                                                                                           |
 | ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`      | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`   | Selects `robot`, `knight`, `market-maker`, `molecular`, `mechanical` or `dataflow`.                                    |
+| `kind`        | `robot`   | Selects one of the [nine styles](#choose-a-style).                                                                     |
 | `autoSeason`  | `true`    | Selects artwork by local date when no season is supplied.                                                              |
 | `season`      | Unset     | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
 | `index`       | `-1`      | Selects a preset from `0` to `9` when `value` is empty. Defaults to a gray robot or the first preset for other styles. |
@@ -132,7 +159,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | `clickable`   | `false`   | Lets a click on the avatar toggle playback.                                                                            |
 | `controlId`   | Generated | Sets the SVG element ID used by the animation controls.                                                                |
 
-**Optional server-side rendering:** Give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls and `profile_fabric` for the jacket pattern and `profile_atom0` through `profile_atom2` for molecular gradients. Client-only instances can use the generated ID.
+**Optional server-side rendering:** Give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls, `profile_fabric` for the jacket pattern, `profile_atom0` through `profile_atom2` for molecular gradients and `profile_light0` and `profile_light1` for glow gradients. Client-only instances can use the generated ID.
 
 ### Show when a job is running
 
@@ -163,9 +190,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the six names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the nine names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all six styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all nine styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -181,6 +208,9 @@ if (team) {
 	createRobot(team, { ...options, kind: 'molecular' });
 	createRobot(team, { ...options, kind: 'mechanical' });
 	createRobot(team, { ...options, kind: 'dataflow' });
+	createRobot(team, { ...options, kind: 'holographic-core' });
+	createRobot(team, { ...options, kind: 'bioluminescence' });
+	createRobot(team, { ...options, kind: 'signal-scope' });
 }
 ```
 

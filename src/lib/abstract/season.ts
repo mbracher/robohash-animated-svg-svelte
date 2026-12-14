@@ -1,6 +1,6 @@
 import type { Season } from '../season.js';
 import { withTiming } from '../timing.js';
-import { abstractDesign, type AbstractKind, ink } from './design.js';
+import { designDigits, isLight, type AbstractKind, ink } from './design.js';
 import { at, mark, repeat, spin, transform, turn } from './svg.js';
 
 const colors = {
@@ -19,9 +19,16 @@ export function abstractSeason(
 	index: number,
 	timing: { begin: string; end: string }
 ) {
-	const { form } = abstractDesign(value, index);
+	const [form] = designDigits(value, index);
 	const palette = colors[season];
-	const profile = kind === 'molecular' ? 0 : kind === 'mechanical' ? 2 : 1;
+	const profile = {
+		molecular: 0,
+		mechanical: 2,
+		dataflow: 1,
+		'holographic-core': 2,
+		bioluminescence: 0,
+		'signal-scope': 1
+	}[kind];
 	const motif =
 		repeat(3, (i) => {
 			const c = palette[(form + i) % 3];
@@ -55,8 +62,11 @@ export function abstractSeason(
 					);
 			}
 		}) + mark(profile, 6, palette[form % 3]);
+	const corner = isLight(kind) ? 21 : 36;
+	const detail = isLight(kind) ? `<g transform="scale(.62)">${motif}</g>` : motif;
 	const art =
-		at(264, 36, spin(12, motif)) + at(36, 264, transform('scale', ['1', '.72', '1'], 3, motif));
+		at(300 - corner, corner, spin(12, detail)) +
+		at(corner, 300 - corner, transform('scale', ['1', '.72', '1'], 3, detail));
 	return withTiming(
 		`<g stroke="${ink}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${art}</g>`,
 		timing.begin,

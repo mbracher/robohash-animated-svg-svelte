@@ -136,7 +136,46 @@ test('Market Makers vary signals, facial hair and badge codes across presets', (
 	assert.equal(codes.size, 10);
 });
 
+const lightForms = {
+	'holographic-core': [
+		'Orbital lock',
+		'Reactor stack',
+		'Crystal lattice',
+		'Iris',
+		'Triangulator',
+		'Gyro tunnel',
+		'Beacon',
+		'Honeycomb',
+		'Meridian',
+		'Prism'
+	],
+	bioluminescence: [
+		'Anemone',
+		'Comb jelly',
+		'Synapse',
+		'Silk knot',
+		'Spore spiral',
+		'Kelp forest',
+		'Moon colony',
+		'Butterfly current',
+		'Sea fan',
+		'Vortex'
+	],
+	'signal-scope': [
+		'Phase portrait',
+		'Waterfall',
+		'Radial scan',
+		'Pulse train',
+		'Spectrum',
+		'Echo chamber',
+		'Pulse matrix',
+		'Oscillator',
+		'Sweep trace',
+		'Standing wave'
+	]
+};
 const abstractForms = {
+	...lightForms,
 	molecular: [
 		'Cluster',
 		'Double helix',
@@ -201,8 +240,23 @@ for (const [kind, forms] of Object.entries(abstractForms)) {
 		const html = svg({ kind, value });
 		// The existing design gallery maps this value to 765203.
 		assert.ok(html.includes(`data-form="${forms[7]}"`));
-		assert.ok(html.includes('hsl(214 78% 48%)'));
-		assert.ok(html.includes('hsl(355 88% 53%)'));
+		if (Object.hasOwn(lightForms, kind)) {
+			const hues = {
+				'holographic-core': [188, 52],
+				bioluminescence: [169, 300],
+				'signal-scope': [135, 16]
+			}[kind];
+			assert.ok(html.includes('hsl(' + hues[0] + ' 94% 67%)'));
+			assert.ok(html.includes('hsl(' + hues[1] + ' 100% 69%)'));
+			for (const ref of html.matchAll(/url\(#([^)]+)\)/g)) {
+				assert.match(ref[1], /^preview_light[01]$/);
+				assert.ok(html.includes('id="' + ref[1] + '"'));
+			}
+			assert.equal((html.match(/<radialGradient /g) || []).length, 2);
+		} else {
+			assert.ok(html.includes('hsl(214 78% 48%)'));
+			assert.ok(html.includes('hsl(355 88% 53%)'));
+		}
 		assert.equal(html, svg({ avatarStyle: kind, value, index: 9 }));
 		assert.equal(html, svg({ kind, avatarStyle: 'robot', value }));
 		assert.notEqual(html, svg({ kind, value: 'Worker-01' }));

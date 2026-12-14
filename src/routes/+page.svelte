@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { forms, isAbstract } from '../lib/abstract/design.js';
+	import { forms, isAbstract, isLight } from '../lib/abstract/design.js';
 	import { onMount, tick } from 'svelte';
 	import RobohashAnimatedSvg from '../lib/RobohashAnimatedSvg.svelte';
 
@@ -15,7 +15,17 @@
 	type Robot = ReturnType<typeof RobohashAnimatedSvg>;
 	let robot: Robot;
 	let seed = 'hello';
-	const kinds = ['robot', 'knight', 'market-maker', 'molecular', 'mechanical', 'dataflow'] as const;
+	const kinds = [
+		'robot',
+		'knight',
+		'market-maker',
+		'molecular',
+		'mechanical',
+		'dataflow',
+		'holographic-core',
+		'bioluminescence',
+		'signal-scope'
+	] as const;
 	let kind: (typeof kinds)[number] = 'robot';
 	const names = {
 		robot: 'Robot',
@@ -23,7 +33,10 @@
 		'market-maker': 'Market Maker',
 		molecular: 'Molecular',
 		mechanical: 'Mechanical',
-		dataflow: 'Dataflow'
+		dataflow: 'Dataflow',
+		'holographic-core': 'Holographic core',
+		bioluminescence: 'Bioluminescence',
+		'signal-scope': 'Signal scope'
 	};
 	const nouns = {
 		robot: 'robot',
@@ -31,7 +44,10 @@
 		'market-maker': 'Market Maker',
 		molecular: 'molecule',
 		mechanical: 'machine',
-		dataflow: 'dataflow'
+		dataflow: 'dataflow',
+		'holographic-core': 'holographic core',
+		bioluminescence: 'light bloom',
+		'signal-scope': 'signal scope'
 	};
 	const parts = {
 		robot: 'a color, body, face, eyes, mouth and accessory',
@@ -39,7 +55,12 @@
 		knight: 'a helmet with a matching visor, metal finish, plume and badge',
 		molecular: 'a structure, atom count, thickness, atom shape, viewing angle and colors',
 		mechanical: 'a mechanism, moving parts, build, viewing angle and colors',
-		dataflow: 'a layout, component count, processor shape, viewing angle and colors'
+		dataflow: 'a layout, component count, processor shape, viewing angle and colors',
+		'holographic-core':
+			'a projection, density, input and output channels, center shape and two colors',
+		bioluminescence: 'a growth pattern, density, input and output channels, nucleus and two colors',
+		'signal-scope':
+			'a display, trace density, input and output channels, center shape and two colors'
 	};
 	const movements = {
 		robot: 'a head tilt to a blinking eye',
@@ -47,7 +68,10 @@
 		knight: 'a swaying plume to a moving visor',
 		molecular: 'rotating molecular bonds to twisting strands',
 		mechanical: 'meshing gears to reciprocating pistons',
-		dataflow: 'packets splitting across workers to layers stacking into a batch'
+		dataflow: 'packets splitting across workers to layers stacking into a batch',
+		'holographic-core': 'rotating projections to the central processing pulse',
+		bioluminescence: 'pulsing filaments to rippling membranes',
+		'signal-scope': 'sweeping beams to traveling waveforms'
 	};
 	$: singular = nouns[kind];
 	$: formNames = isAbstract(kind) ? forms[kind] : undefined;
@@ -135,7 +159,7 @@
 <main data-season={season}>
 	<section id="generator">
 		<div class="intro">
-			<h1 class:trading={kind === 'market-maker'}>
+			<h1 class:long={kind === 'market-maker' || isLight(kind)}>
 				Turn text into<br />a <em>{singular}.</em>
 			</h1>
 			<p>
@@ -225,7 +249,7 @@
 			</button>
 		</div>
 	</section>
-	<section id="gallery">
+	<section id="gallery" class:luminous={isLight(kind)}>
 		<div class="row">
 			<div>
 				<h2>{names[kind]} gallery</h2>
@@ -586,11 +610,11 @@ const avatar = createRobot(document.body, {
 		border: none;
 		padding: 6px 10px;
 	}
-	h1.trading {
+	h1.long {
 		font-size: clamp(34px, 5.25vw, 66px);
 	}
 	@media (max-width: 760px) {
-		h1.trading {
+		h1.long {
 			font-size: min(10.6vw, 66px);
 		}
 	}
@@ -608,6 +632,26 @@ const avatar = createRobot(document.body, {
 		font-size: clamp(13px, 1.5vw, 15px);
 		border: none;
 		min-height: 36px;
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 455px), (min-width: 761px) and (max-width: 980px) {
+		.kinds {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.kinds button:last-child {
+			grid-column: span 2;
+		}
+	}
+	.luminous .tile span {
+		color: white;
+		background: #091425d9;
+		border-radius: 4px;
+		padding: 2px 4px;
+		z-index: 1;
+	}
+	.luminous .tile.abstract {
+		padding: 0 0 8px;
+		gap: 6px;
 	}
 	.kinds button[aria-pressed='true'] {
 		background: #19191c;
