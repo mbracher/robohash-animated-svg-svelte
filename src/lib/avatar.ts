@@ -23,9 +23,15 @@ import { dataflow } from './abstract/dataflow.js';
 import { marketMaker } from './market-maker.js';
 import { withTiming } from './timing.js';
 import { knightArtwork } from './knight.js';
+import { ninjaArtwork } from './ninja.js';
 import { robotArtwork } from './robot.js';
 
-export type CharacterKind = 'robot' | 'knight' | 'market-maker';
+const characters = {
+	knight: knightArtwork,
+	'market-maker': marketMaker,
+	ninja: ninjaArtwork
+};
+export type CharacterKind = 'robot' | keyof typeof characters;
 export type AvatarKind = CharacterKind | AbstractKind;
 
 const lightRenderers = {
@@ -77,9 +83,8 @@ export function avatarArtwork(
 		const markup = `<g class="${kind}" data-form="${forms[kind][design.form]}" transform="translate(150 150) rotate(${design.tilt}) scale(1.15 ${1.15 * design.depth})" stroke-linejoin="round" stroke-linecap="round">${art}</g>`;
 		return { color: design.body, markup: plainBackdrop + withTiming(markup, begin, end) };
 	}
-	if (kind === 'knight' || kind === 'market-maker') {
-		const { color, markup } =
-			kind === 'knight' ? knightArtwork(value, index) : marketMaker(value, index, controlId);
+	if (kind !== 'robot' && Object.hasOwn(characters, kind)) {
+		const { color, markup } = characters[kind](value, index, controlId);
 		return { color, markup: plainBackdrop + withTiming(markup, begin, end) };
 	}
 	const { color, markup } = robotArtwork(value, index, begin, end);

@@ -2,15 +2,19 @@ import { seasonalDetail } from './seasonal-details.js';
 import { overlay as christmasRobot } from './seasonal/christmas/robot.js';
 import { overlay as christmasKnight } from './seasonal/christmas/knight.js';
 import { overlay as christmasMarketMaker } from './seasonal/christmas/market-maker.js';
+import { overlay as christmasNinja } from './seasonal/christmas/ninja.js';
 import { overlay as newYearRobot } from './seasonal/new-year/robot.js';
 import { overlay as newYearKnight } from './seasonal/new-year/knight.js';
 import { overlay as newYearMarketMaker } from './seasonal/new-year/market-maker.js';
+import { overlay as newYearNinja } from './seasonal/new-year/ninja.js';
 import { overlay as springRobot } from './seasonal/spring/robot.js';
 import { overlay as springKnight } from './seasonal/spring/knight.js';
 import { overlay as springMarketMaker } from './seasonal/spring/market-maker.js';
+import { overlay as springNinja } from './seasonal/spring/ninja.js';
 import { overlay as easterRobot } from './seasonal/easter/robot.js';
 import { overlay as easterKnight } from './seasonal/easter/knight.js';
 import { overlay as easterMarketMaker } from './seasonal/easter/market-maker.js';
+import { overlay as easterNinja } from './seasonal/easter/ninja.js';
 import { isAbstract } from './abstract/design.js';
 import { abstractSeason } from './abstract/season.js';
 import type { AvatarKind, CharacterKind } from './avatar.js';
@@ -19,11 +23,27 @@ const overlays = {
 	christmas: {
 		robot: christmasRobot,
 		knight: christmasKnight,
-		'market-maker': christmasMarketMaker
+		'market-maker': christmasMarketMaker,
+		ninja: christmasNinja
 	},
-	'new-year': { robot: newYearRobot, knight: newYearKnight, 'market-maker': newYearMarketMaker },
-	spring: { robot: springRobot, knight: springKnight, 'market-maker': springMarketMaker },
-	easter: { robot: easterRobot, knight: easterKnight, 'market-maker': easterMarketMaker }
+	'new-year': {
+		robot: newYearRobot,
+		knight: newYearKnight,
+		'market-maker': newYearMarketMaker,
+		ninja: newYearNinja
+	},
+	spring: {
+		robot: springRobot,
+		knight: springKnight,
+		'market-maker': springMarketMaker,
+		ninja: springNinja
+	},
+	easter: {
+		robot: easterRobot,
+		knight: easterKnight,
+		'market-maker': easterMarketMaker,
+		ninja: easterNinja
+	}
 } satisfies Record<string, Record<CharacterKind, string>>;
 
 export type Season = 'none' | keyof typeof overlays;
@@ -41,7 +61,7 @@ export function seasonalOverlay(
 		const detail = abstractSeason(season, kind, value, index, timing);
 		return `<g data-season="${season}" aria-hidden="true" pointer-events="none">${detail}</g>`;
 	}
-	const style = kind === 'knight' || kind === 'market-maker' ? kind : 'robot';
+	const style = Object.hasOwn(overlays[season], kind) ? kind : 'robot';
 	return `<g data-season="${season}" aria-hidden="true" pointer-events="none">${overlays[season][style]}${seasonalDetail(season, style, value, index, timing)}</g>`;
 }
 

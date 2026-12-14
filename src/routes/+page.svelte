@@ -25,6 +25,7 @@
 		'robot',
 		'knight',
 		'market-maker',
+		'ninja',
 		'molecular',
 		'mechanical',
 		'dataflow',
@@ -42,6 +43,7 @@
 	const names = {
 		robot: 'Robot',
 		knight: 'Knight',
+		ninja: 'Ninja',
 		'market-maker': 'Market Maker',
 		molecular: 'Molecular',
 		mechanical: 'Mechanical',
@@ -59,6 +61,7 @@
 	const nouns = {
 		robot: 'robot',
 		knight: 'knight',
+		ninja: 'ninja',
 		'market-maker': 'Market Maker',
 		molecular: 'molecule',
 		mechanical: 'machine',
@@ -77,6 +80,7 @@
 		robot: 'a color, body, face, eyes, mouth and accessory',
 		'market-maker': 'a jacket pattern, hand signal, facial hair, glasses and floor badge',
 		knight: 'a helmet with a matching visor, metal finish, plume and badge',
+		ninja: 'a hood, headband, crest, expression, mask, jacket pattern and weapon',
 		molecular: 'a structure, atom count, thickness, atom shape, viewing angle and colors',
 		mechanical: 'a mechanism, moving parts, build, viewing angle and colors',
 		dataflow: 'a layout, component count, processor shape, viewing angle and colors',
@@ -98,6 +102,7 @@
 		robot: 'a head tilt to a blinking eye',
 		'market-maker': 'a trader’s raised hand to a blink',
 		knight: 'a swaying plume to a moving visor',
+		ninja: 'a quick sideways glance to a gloved hand rising and falling',
 		molecular: 'rotating molecular bonds to twisting strands',
 		mechanical: 'meshing gears to reciprocating pistons',
 		dataflow: 'packets splitting across workers to layers stacking into a batch',
@@ -264,7 +269,7 @@
 			<div class="kinds" role="group" aria-label="Avatar style">
 				{#each kinds as option (option)}
 					<button
-						class:wide={isSciFi(option) || option === 'pigment-drift'}
+						class:wide={isAbstract(option)}
 						aria-pressed={kind === option}
 						on:click={() => selectKind(option)}
 					>
@@ -571,8 +576,8 @@ const avatar = createRobot(document.body, {
 				href="https://github.com/elapouya/django-robohash-svg"
 			>
 				django-robohash-svg
-			</a> and add animation and playback controls. Knights and Market Makers have their own SVG artwork
-			and use the same playback controls.
+			</a> and add animation and playback controls. Knights, Market Makers and Ninjas have their own SVG
+			artwork and use the same playback controls.
 		</p>
 		<a href="#generator">Back to the generator ↑</a>
 	</section>
@@ -758,13 +763,10 @@ const avatar = createRobot(document.body, {
 	}
 	@media (min-width: 456px) and (max-width: 760px), (min-width: 981px) {
 		.kinds {
-			grid-template-columns: repeat(6, minmax(0, 1fr));
-		}
-		.kinds button {
-			grid-column: span 2;
+			grid-template-columns: 1fr 1fr 1.25fr 0.75fr;
 		}
 		.kinds button.wide {
-			grid-column: span 3;
+			grid-column: span 2;
 		}
 	}
 	.appearance,
