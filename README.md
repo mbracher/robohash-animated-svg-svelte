@@ -2,7 +2,7 @@
 
 Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [Pigment Drift](#pigment-drift), [light lattice](#light-lattice), [echo stack](#echo-stack), [heat field](#heat-field) or [Grain Flow](#grain-flow) sand sculpture. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
-![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg)
+![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg) ![Ninja with a crescent headband](docs/ninja.svg)
 
 ![Molecular cluster](docs/molecular.svg) ![Planetary gears](docs/mechanical.svg) ![Dataflow feedback loop](docs/dataflow.svg)
 
@@ -41,13 +41,14 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same fifteen styles and playback controls.
+Omit `kind` for the default robot. Both APIs support the same sixteen styles and playback controls.
 
 | `kind`                | What changes with the text                                                                        | Animation                                            |
 | --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `robot` (default)     | Color, body, face, eyes, mouth and accessory                                                      | Head, eyes, mouth and accessories move               |
 | `knight`              | Armor, helmet with a matching visor, crest, badge and colors                                      | Plume sways, eyes blink and visor moves              |
 | `market-maker`        | Jacket pattern, contrasting sleeves, hairstyle, facial hair, glasses, hand signal and floor badge | Trader raises a hand, nods, blinks and talks         |
+| [`ninja`](#ninjas)    | Hood, headband, crest, eyes, face wrap, jacket, weapon and colors                                 | Eyes blink, ties flutter and a hand rises and falls  |
 | `molecular`           | Structure, atom count, thickness, atom shape, viewing angle and colors                            | Atoms orbit, strands twist and bonds turn            |
 | `mechanical`          | Mechanism, component count, build, details, viewing angle and colors                              | Gears mesh, pistons slide and blades open            |
 | `dataflow`            | Layout, component count, track width, processor shape, viewing angle and colors                   | Packets split, combine and move between processors   |
@@ -65,6 +66,7 @@ Omit `kind` for the default robot. Both APIs support the same fifteen styles and
 <RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
 <RobohashAnimatedSvg kind="knight" value="hello" controlId="guard" startOnLoad />
 <RobohashAnimatedSvg kind="market-maker" value="hello" controlId="trader" startOnLoad />
+<RobohashAnimatedSvg kind="ninja" value="hello" controlId="scout" startOnLoad />
 <RobohashAnimatedSvg kind="molecular" value="hello" controlId="molecule" startOnLoad />
 <RobohashAnimatedSvg kind="mechanical" value="hello" controlId="machine" startOnLoad />
 <RobohashAnimatedSvg kind="dataflow" value="hello" controlId="flow" startOnLoad />
@@ -104,6 +106,16 @@ Omit `kind` for the default robot. Both APIs support the same fifteen styles and
 
 To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
 
+### Ninjas
+
+Choose **Ninjas** in the gallery or pass `kind="ninja"`. With no `value`, try `index={0}` for a crescent headband and four-point star, `index={3}` for a woven hat and folding fan, or `index={5}` for the fox mask and crescent sickle.
+
+A nonempty `value` mixes the parts independently. The ten presets show all ten hoods, headbands, crests, expressions, masks, jackets, fabric patterns and weapon designs. Other bytes of the SHA-512 hash select the scarf, ties, cloth and accent colors, skin tone and animation timing.
+
+The ninja raises a gloved hand, holds the pose, then lowers the hand and weapon out of view. The cycle repeats every 4.8 to 7.5 seconds, depending on the text or preset. Stopping playback hides both immediately.
+
+The original illustrations draw on [the National Diet Library of Japan’s account of ninja costumes](https://www.ndl.go.jp/kaleido/e/entry/33/3.html) and the [Iga-ryu Ninja Museum’s description of indigo clothing](https://www.iganinja.jp/en/about/igaryu.html). The wave and check patterns take inspiration from [Japanese textiles](https://www.gov-online.go.jp/pdf/hlj/20221201/hlj202212_07-09_History_and_Characteristics_of_Japanese_Patterns.pdf).
+
 ### Abstract presets
 
 For `molecular`, `mechanical` and `dataflow`, six ten-way choices from SHA-512 select form, assembly, part style, pose, body color and accent. These give one million possible combinations per style. Different combinations can look similar. Seasons change the corner decorations independently.
@@ -123,7 +135,7 @@ For `molecular`, `mechanical` and `dataflow`, six ten-way choices from SHA-512 s
 
 ### Avatar backgrounds
 
-All fifteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
+All sixteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
 
 In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light` or `dark`. Otherwise it looks for the nearest ancestor with `data-theme="light"`, `data-theme="dark"`, the equivalent `data-bs-theme`, or a `.light` or `.dark` class. With no app setting, it follows the device’s `prefers-color-scheme`. Only `auto` uses a temporary dark panel during server rendering until the avatar mounts in the browser.
 
@@ -287,7 +299,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | Prop          | Default       | What it does                                                                                                           |
 | ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`       | Selects one of the [fifteen styles](#choose-a-style).                                                                  |
+| `kind`        | `robot`       | Selects one of the [sixteen styles](#choose-a-style).                                                                  |
 | `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
 | `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
 | `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
@@ -298,7 +310,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | `clickable`   | `false`       | Lets a click on the avatar toggle playback.                                                                            |
 | `controlId`   | Generated     | Sets the SVG element ID used by the animation controls.                                                                |
 
-**Optional server-side rendering:** Give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls, `profile_fabric` for the jacket pattern, `profile_atom0` through `profile_atom2` for molecular gradients and `profile_light0` and `profile_light1` for glow gradients. Client-only instances can use the generated ID.
+**Optional server-side rendering:** Give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls, `profile_fabric` for the Market Maker jacket, `profile_weave` for the ninja jacket, `profile_atom0` through `profile_atom2` for molecular gradients and `profile_light0` and `profile_light1` for glow gradients. Client-only instances can use the generated ID.
 
 ### Show when a job is running
 
@@ -329,9 +341,9 @@ Calling `start()` again leaves the animation running uninterrupted. Calling `sto
 
 ## Vanilla JavaScript and TypeScript
 
-[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the fifteen names and control each avatar independently.
+[Try the standalone demo](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) or [view its HTML and JavaScript](static/vanilla.html). Change any of the sixteen names and control each avatar independently.
 
-Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all fifteen styles.
+Install the same package with `npm install robohash-animated-svg-svelte`. The `/vanilla` entry includes TypeScript declarations and works without Svelte. The function is named `createRobot` for all sixteen styles.
 
 Add `<div id="team"></div>` to your page. Run this module after the container exists.
 
@@ -344,6 +356,7 @@ if (team) {
 	createRobot(team, options);
 	createRobot(team, { ...options, kind: 'knight' });
 	createRobot(team, { ...options, kind: 'market-maker' });
+	createRobot(team, { ...options, kind: 'ninja' });
 	createRobot(team, { ...options, kind: 'molecular' });
 	createRobot(team, { ...options, kind: 'mechanical' });
 	createRobot(team, { ...options, kind: 'dataflow' });

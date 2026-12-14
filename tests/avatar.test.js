@@ -43,7 +43,7 @@ test('invalid indexes use the fallback and malformed IDs are rejected', () => {
 	for (const controlId of ['bad-id', '', null, 42, ['valid']])
 		assert.throws(() => svg({ controlId }), /controlId/);
 });
-for (const kind of ['robot', 'knight', 'market-maker'])
+for (const kind of ['robot', 'knight', 'market-maker', 'ninja'])
 	test(`all ten ${kind} variants use isolated SMIL timing`, () => {
 		for (let index = 0; index < 10; index++) {
 			const html = svg({ kind, index, clickable: true, startOnLoad: true });
@@ -134,6 +134,43 @@ test('Market Makers vary signals, facial hair and badge codes across presets', (
 	assert.equal(signals.size, 5);
 	assert.equal(facialHair.size, 6);
 	assert.equal(codes.size, 10);
+});
+
+test('ninjas use the text in preference to presets and keep fabric references local', () => {
+	const kind = 'ninja';
+	const value = '忍者<script>alert(1)</script>';
+	const html = svg({ kind, value });
+	assert.equal(html, svg({ avatarStyle: kind, value, index: 9 }));
+	assert.doesNotMatch(html, /忍者|<script>|robot_head/);
+	assert.notEqual(html, svg({ kind, value: 'hello' }));
+	assert.match(html, /id="preview_weave"/);
+	assert.match(html, /fill="url\(#preview_weave\)"/);
+	assert.equal(html.replaceAll('preview', 'other'), svg({ kind, value, controlId: 'other' }));
+	for (const index of [-1, 10, 1.5, '2', NaN])
+		assert.equal(svg({ kind, index }), svg({ kind, index: 0 }));
+});
+
+test('ninja presets showcase distinct parts that text can recombine independently', () => {
+	const geometry = (html, part) => {
+		const group = html.split(`class="ninja_${part}"`)[1].split('class="ninja_')[0];
+		return Array.from(group.matchAll(/ d="([^"]+)"/g), (match) => match[1]).join('');
+	};
+	const presets = Array.from({ length: 10 }, (_, index) => svg({ kind: 'ninja', index }));
+	for (const part of ['hood', 'eyes', 'band', 'crest', 'mask', 'jacket', 'weapon']) {
+		const paths = presets.map((html) => geometry(html, part));
+		assert.ok(paths.every(Boolean), part);
+		assert.equal(new Set(paths).size, 10, part);
+	}
+	for (const html of presets) {
+		assert.match(html, /class="ninja_arm" visibility="hidden">\s*<set [^>]+to="visible"/);
+		assert.match(html, /class="ninja_glove"/);
+	}
+	const combinations = new Set();
+	for (let i = 0; i < 100; i++) {
+		const html = svg({ kind: 'ninja', value: String(i) });
+		combinations.add(geometry(html, 'hood') + geometry(html, 'mask'));
+	}
+	assert.ok(combinations.size > 10);
 });
 
 const lightForms = {
@@ -384,7 +421,7 @@ test('molecular gradients are local to the avatar', () => {
 
 test('all styles default to transparent and background changes preserve the seeded SVG', () => {
 	const artwork = (html) => html.replace(/ style="--rh-[^"]+"/, '');
-	for (const kind of ['robot', 'knight', 'market-maker', ...Object.keys(abstractForms)]) {
+	for (const kind of ['robot', 'knight', 'market-maker', 'ninja', ...Object.keys(abstractForms)]) {
 		const props = { kind, value: 'Aurora', season: 'spring', clickable: true };
 		const original = svg(props);
 		const dark = svg({ ...props, background: 'dark' });

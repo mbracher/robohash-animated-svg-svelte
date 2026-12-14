@@ -55,14 +55,20 @@ export function seasonalDetail(
 				: season === 'new-year'
 					? fireworks
 					: '';
-	const position = season === 'new-year' && kind === 'robot' ? '35 163' : '261 91';
+	// Fit the floating detail between the ninja's headband ties and shoulder.
+	const position =
+		kind === 'ninja'
+			? 'translate(29 173) scale(.75)'
+			: season === 'new-year' && kind === 'robot'
+				? 'translate(35 163)'
+				: 'translate(261 91)';
 	const drift = motion(
 		'translate',
 		season === 'spring' ? '0 0;-9 -10;3 -5;0 0' : '0 0;0 -7;0 0',
 		3 + (seed % 5) * 0.4
 	);
 	return withTiming(
-		`${lights}<g transform="translate(${position})" stroke="#241f34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><g>${drift}${detail}</g></g>`,
+		`${lights}<g transform="${position}" stroke="#241f34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><g>${drift}${detail}</g></g>`,
 		timing.begin,
 		timing.end
 	);

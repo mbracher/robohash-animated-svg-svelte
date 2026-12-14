@@ -123,7 +123,13 @@ try {
 			];
 			const sveltePresets = {};
 			let svelteGrain;
-			const kinds = ['robot', 'knight', 'market-maker', ...abstractStyles.map(([, kind]) => kind)];
+			const kinds = [
+				'robot',
+				'knight',
+				'market-maker',
+				'ninja',
+				...abstractStyles.map(([, kind]) => kind)
+			];
 			const backgrounds = page.locator('#background');
 			const panelColors = (selector) =>
 				page
@@ -362,6 +368,28 @@ try {
 			assert.ok(Math.abs((await arm.evaluate((el) => el.getCTM().f)) - restingTop) < 1);
 			assert.equal(await mouth.evaluate((el) => el.getBBox().width), restingWidth);
 			assert.deepEqual(errors, []);
+			await page.getByRole('button', { name: 'Ninjas', exact: true }).click();
+			await checkPreview(false);
+			assert.equal(await page.locator('.presets .ninja_head').count(), 10);
+			assert.equal(await page.locator('.samples .ninja_head').count(), 100);
+			const ninjaPaths = (selector) =>
+				page
+					.locator(selector + ' .ninja path')
+					.evaluateAll((paths) => paths.map((path) => path.getAttribute('d')));
+			const ninja = await ninjaPaths('#preview');
+			assert.ok(ninja.length);
+			const prop = page.locator('#preview .ninja_weapon');
+			const glove = page.locator('#preview .ninja_glove');
+			for (const part of [prop, glove]) assert.equal(await part.isVisible(), false);
+			for (let play = 0; play < 2; play++) {
+				await page.locator('#preview').click();
+				await checkPreview(true);
+				for (const part of [prop, glove]) await part.waitFor({ state: 'visible' });
+				if (play === 0) await checkBackground();
+				await page.locator('#preview').click();
+				await checkPreview(false);
+				for (const part of [prop, glove]) await part.waitFor({ state: 'hidden' });
+			}
 			await page.getByRole('button', { name: 'Knights', exact: true }).click();
 			await page.locator('#preview .knight_head').waitFor();
 			await checkPreview(false);
@@ -378,6 +406,14 @@ try {
 			assert.deepEqual(errors, []);
 			await page.getByRole('link', { name: 'try vanilla JavaScript / TypeScript' }).click();
 			await page.locator('article').first().locator('.robot_head').waitFor();
+			const vanillaProp = page.locator('article#ninja .ninja_weapon');
+			await vanillaProp.waitFor({ state: 'visible' });
+			await page.getByRole('button', { name: 'Stop Ninja animation' }).click();
+			await page.getByLabel('Ninja name').fill('hello');
+			assert.deepEqual(await ninjaPaths('article#ninja'), ninja);
+			await vanillaProp.waitFor({ state: 'hidden' });
+			await page.getByRole('button', { name: 'Start Ninja animation' }).click();
+			await vanillaProp.waitFor({ state: 'visible' });
 			const knight = page.getByRole('article').filter({ hasText: 'Knight' });
 			await knight.getByRole('button', { name: 'Stop Knight animation' }).click();
 			const knightId = await knight.locator('svg').getAttribute('id');
@@ -500,6 +536,36 @@ try {
 				});
 			}, kinds);
 			assert.deepEqual(defaults, Array(kinds.length).fill('none'));
+			// Seek across a full cycle and into the next lift without waiting on wall time.
+			const armCycles = await page.evaluate(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				return Array.from({ length: 10 }, (_, index) => {
+					const avatar = createRobot(globalThis.document.body, {
+						kind: 'ninja',
+						index,
+						startOnLoad: true,
+						season: 'none'
+					});
+					const { svg } = avatar;
+					svg.pauseAnimations();
+					const cycle = svg.querySelector('.ninja_arm > animateTransform').getSimpleDuration();
+					const parts = svg.querySelectorAll('.ninja_glove, .ninja_weapon');
+					const bottom = svg.getBoundingClientRect().bottom;
+					const frames = [0.25, 0.85, 1.25].map((phase) => {
+						svg.setCurrentTime(cycle * phase);
+						return Array.from(parts, (part) => part.getBoundingClientRect().top < bottom);
+					});
+					avatar.destroy();
+					return { cycle, frames };
+				});
+			});
+			assert.equal(new Set(armCycles.map(({ cycle }) => cycle)).size, 10);
+			for (const { frames } of armCycles)
+				assert.deepEqual(frames, [
+					[true, true],
+					[false, false],
+					[true, true]
+				]);
 			// Check preset indexes against the Svelte gallery using the shipped entry point.
 			const vanillaPresets = await page.evaluate(async (kinds) => {
 				const { createRobot } = await import('/vanilla.js');
@@ -738,11 +804,16 @@ try {
 			await robots.evaluate(([robot]) => robot.toggle());
 			await running(first, false);
 			await running(second, true);
-			await robots.evaluate(([, robot]) => robot.stop());
+			// A replacement before the next SMIL frame must honor the most recent command.
+			await robots.evaluate(([, robot]) => {
+				robot.stop();
+				robot.setValue('🤖');
+			});
 			await running(second, false);
-			await robots.evaluate(([, robot]) => robot.setValue('🤖'));
-			await running(second, false);
-			await robots.evaluate(([, robot]) => robot.start());
+			await robots.evaluate(([, robot]) => {
+				robot.start();
+				robot.setValue('hello');
+			});
 			await running(second, true);
 			await robots.evaluate((items) => items.forEach((item) => item.destroy()));
 			assert.equal(await page.locator('svg').count(), 0);

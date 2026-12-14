@@ -35,7 +35,7 @@ test('only allowlisted artwork is returned for each season and style', async () 
 	for (const bad of [undefined, 'none', 'auto', 'constructor', '__proto__', '<script>', ['spring']])
 		assert.equal(seasonalOverlay(bad, 'robot'), '');
 	for (const season of seasons.slice(1)) {
-		for (const kind of ['robot', 'knight', 'market-maker']) {
+		for (const kind of ['robot', 'knight', 'market-maker', 'ninja']) {
 			const { overlay } = await import(`../dist/seasonal/${season}/${kind}.js`);
 			const markup = seasonalOverlay(season, kind, '', 0, timing);
 			assert.ok(overlay && markup.includes(overlay));

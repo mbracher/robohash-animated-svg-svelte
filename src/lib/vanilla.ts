@@ -91,11 +91,20 @@ export function createRobot(
 	target.append(svg);
 	setBackground(background);
 
-	function isRunning() {
-		return getComputedStyle(svg.querySelector('rect[visibility]')!).visibility === 'visible';
+	// SMIL updates computed visibility on the next frame. Remember the command
+	// immediately so a same-frame name or season change keeps the selected state.
+	let running = startOnLoad;
+	svg.addEventListener('robotstart', () => (running = true));
+	svg.addEventListener('robotstop', () => (running = false));
+	if (clickable) {
+		svg.addEventListener('click', (event) => {
+			const id = (event.target as Element).id;
+			if (id === controlId + '_play') running = true;
+			if (id === controlId + '_stop') running = false;
+		});
 	}
 	function start() {
-		svg.dispatchEvent(new Event('robotstart'));
+		if (!running) svg.dispatchEvent(new Event('robotstart'));
 	}
 	function stop() {
 		svg.dispatchEvent(new Event('robotstop'));
@@ -105,7 +114,7 @@ export function createRobot(
 		start,
 		stop,
 		toggle() {
-			if (isRunning()) stop();
+			if (running) stop();
 			else start();
 		},
 		setBackground,
@@ -120,14 +129,14 @@ export function createRobot(
 					kind ?? avatarStyle,
 					value,
 					index,
-					avatarTiming(controlId, isRunning(), clickable)
+					avatarTiming(controlId, running, clickable)
 				)
 			);
 			season = next;
 		},
 		setValue(text: string) {
 			if (text === value) return;
-			render(text, isRunning());
+			render(text, running);
 			value = text;
 		},
 		destroy() {

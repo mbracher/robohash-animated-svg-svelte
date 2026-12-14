@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="#f93d4e">
+<title>Ninja with a crescent headband</title>
+<defs>
+	<pattern id="scout_weave" width="24" height="24" patternUnits="userSpaceOnUse">
+	<rect width="24" height="24" fill="#393e60"/>
+	<path d="M0 16Q12-4 24 16M5 19Q12 6 19 19M-12 28Q0 8 12 28Q24 8 36 28M-12 4Q0-16 12 4Q24-16 36 4" stroke="#696f92" fill="none" stroke-width="2.5"/>
+	</pattern>
+	</defs>
+	<g class="ninja" stroke="#201d34" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+	<g class="ninja_jacket">
+	<animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3.4s" repeatCount="indefinite"/>
+	<path fill="url(#scout_weave)" stroke-width="4.5" d="M12 312Q18 234 68 221L111 202H151V312Z"/><path fill="currentColor" stroke-width="3" d="M29 253L77 277L73 290L22 265Z"/><g transform="translate(300 0) scale(-1 1)"><path fill="url(#scout_weave)" stroke-width="4.5" d="M12 312Q18 234 68 221L111 202H151V312Z"/><path fill="currentColor" stroke-width="3" d="M29 253L77 277L73 290L22 265Z"/></g>
+	<path fill="#282942" stroke-width="4.5" d="M64 312L78 218L150 207L222 218L236 312Z"/>
+	<path fill="#393e60" stroke-width="4.5" d="M81 211L108 194L198 312H148Z"/>
+	<path fill="currentColor" stroke-width="3" d="M88 225L98 219L168 310H152Z"/>
+	<path fill="#393e60" stroke-width="4.5" d="M101 312L192 194L222 215L157 312Z"/>
+	<path fill="currentColor" stroke-width="3" d="M205 211L215 219L148 312H132Z"/>
+	<path fill="none" stroke-width="3.5" d="M45 311L49 289"/><g transform="translate(300 0) scale(-1 1)"><path fill="none" stroke-width="3.5" d="M45 311L49 289"/></g>
+	</g>
+	<g class="ninja_scarf">
+	<path fill="currentColor" stroke-width="4.5" d="M66 190Q147 208 234 186L228 223Q163 260 73 227Z"/>
+	<path fill="#282942" stroke-width="0" d="M80 200Q147 236 225 200Q182 247 80 200Z"/>
+	<path fill="none" stroke-width="3.5" d="M90 213Q144 248 209 224"/>
+	</g>
+	<g class="ninja_head">
+	<animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" values="0 150 202;0 150 202;-4 150 202;-4 150 202;3 150 202;3 150 202;0 150 202;0 150 202" dur="5.6s" keyTimes="0;.14;.22;.41;.52;.72;.81;1" repeatCount="indefinite"/>
+	<g transform="translate(150 0) scale(1 1) translate(-150 0)">
+	<g class="ninja_ties" transform="translate(0 0) scale(1 1)">
+	<g><animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" values="0 61 95;9 61 95;-5 61 95;0 61 95" dur="2.4s" repeatCount="indefinite"/>
+	<path fill="currentColor" stroke-width="4.5" d="M68 87Q54 132 13 120L22 107L12 98Q39 105 57 84Z"/>
+	</g>
+	<g><animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" values="0 60 93;6 60 93;-7 60 93;0 60 93" dur="1.8s" repeatCount="indefinite"/>
+	<path fill="currentColor" stroke-width="4.5" d="M65 87C34 96 49 44 18 52Q19 79 35 96Q43 107 65 100Z"/>
+	</g>
+	<path fill="currentColor" stroke-width="4.5" d="M52 80Q63 72 76 88L64 105Q39 103 52 80Z"/>
+	</g>
+	<g class="ninja_hood">
+	<path fill="#393e60" stroke-width="4.5" d="M60 102C60 -4 240 -4 240 102V139Q240 222 150 222Q60 222 60 139Z"/>
+	<path fill="#282942" stroke-width="0" d="M221 86Q235 172 157 211Q242 203 237 103Z"/>
+	<path fill="#696f92" stroke-width="0" d="M84 67Q97 33 151 33Q116 40 104 61Z"/>
+	</g>
+	<g class="ninja_eyes">
+	<path fill="#ffc28f" stroke-width="4.5" d="M74 132Q74 93 106 93H194Q226 93 226 132Q226 178 150 178Q74 178 74 132Z"/>
+	<path fill="#201d34" stroke="none" opacity=".16" d="M86 119L93 96H207L214 119Q205 109 192 109H108Q95 109 86 119Z"/>
+
+	<g><animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" values="0 0;0 0;0 -4;0 -4;0 0;0 0" dur="5.6s" keyTimes="0;.41;.47;.56;.6;1" repeatCount="indefinite"/>
+	<path fill="none" stroke-width="6" d="M91 110L133 122"/></g>
+	<g transform="translate(300 0) scale(-1 1)"><path fill="none" stroke-width="6" d="M91 110L133 122"/></g>
+	<g transform="translate(0 136)" stroke="none">
+	<g><animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" values="0 0;0 0;-7 0;-7 0;7 0;7 0;0 0;0 0" dur="5.6s" keyTimes="0;.12;.16;.41;.47;.72;.76;1" repeatCount="indefinite"/>
+	<g><animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="scale" values="1 1;1 1;1 .07;1 1;1 1" dur="2.8s" keyTimes="0;.42;.45;.48;1" repeatCount="indefinite"/>
+	<ellipse cx="114" rx="8" ry="10" fill="#201d34"/><circle cx="112" cy="-4" r="2.6" fill="white"/><ellipse cx="186" rx="8" ry="10" fill="#201d34"/><circle cx="184" cy="-4" r="2.6" fill="white"/>
+	</g></g></g>
+	</g>
+	<g class="ninja_band"><path fill="currentColor" stroke-width="4.5" d="M56 77Q150 48 244 77V104Q150 86 56 104Z"/></g>
+	<g class="ninja_crest" transform="translate(150 79)">
+	<path fill="#fff6db" stroke-width="3.2" d="M6-15A16 16 0 1 0 16 9Q-7 12 6-15Z"/>
+	</g>
+	<g class="ninja_mask"><path fill="#393e60" stroke-width="4.5" d="M61 139Q103 169 150 148Q197 169 239 139Q232 222 150 222Q68 222 61 139Z"/><path fill="#282942" stroke-width="0" d="M69 155Q94 182 171 170Q123 190 82 182Z"/><path fill="none" stroke-width="3.5" d="M74 174Q109 193 159 184"/></g>
+	</g></g>
+	<g class="ninja_arm" visibility="hidden">
+	<set begin="0s" end="indefinite" restart="whenNotActive" attributeName="visibility" to="visible" dur="indefinite"/>
+	<animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" dur="4800ms" repeatCount="indefinite"
+		values="0 230;0 -5;0 0;0 0;0 230;0 230" keyTimes="0;.08;.11;.57;.69;1"
+		calcMode="spline" keySplines=".23 .53 .45 1;.3 0 .7 1;0 0 1 1;.45 0 .65 1;0 0 1 1"/>
+	<g transform="translate(223 235)">
+	<g><animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" values="0 0 25;3 0 25;-3 0 25;0 0 25" dur="4.4s" repeatCount="indefinite"/>
+	<path fill="#393e60" stroke-width="4.5" d="M-22 90L-13 13H25L48 90Z"/>
+	<path fill="currentColor" stroke-width="4.5" d="M-16 42L-14 25L27 20L33 37Z"/>
+	<path fill="none" stroke-width="3.5" d="M-16 55L13 47M20 65L39 58"/>
+	<path fill="#282942" stroke-width="4.5" d="M-13 24L-21-5Q-16-30 6-26Q34-26 34-4L25 22Z"/>
+	<g class="ninja_weapon"><g transform="translate(6 -53) rotate(10)">
+	<path fill="#f1f8ff" stroke-width="4.5" d="M0 -48Q10 -25 15 -15Q25 -10 48 0Q25 10 15 15Q10 25 0 48Q-10 25 -15 15Q-25 10 -48 0Q-25 -10 -15 -15Q-10 -25 0 -48Z"/><path fill="#8197b8" stroke-width="0" d="M0 -48Q10 -25 15 -15L0 -9ZM48 0Q25 10 15 15L9 0ZM0 48Q-10 25 -15 15L0 9ZM-48 0Q-25 -10 -15 -15L-9 0Z"/>
+	<circle r="9" fill="#201d34" stroke="none"/>
+	</g></g>
+	<g class="ninja_glove">
+	<path fill="#282942" stroke-width="4.5" d="M-14 24L-17 1L11-20Q35-22 34-3L26 21Z"/>
+	<path fill="#ffc28f" stroke-width="4" d="M-16-24H3Q12-24 10-14Q16-9 11-2Q15 4 9 10Q11 19 1 19H-13Q-22 19-21 10Q-28 6-24-2Q-29-8-24-14Q-25-23-16-24Z"/>
+	<path fill="none" stroke-width="3" d="M-24-14H-5M-24-2H-3M-21 10H-4"/>
+	<path fill="#ffc28f" stroke-width="4" d="M30-6Q27-24 7-25L-5-26Q-16-23-9-13L6-8Q8 4 22 5Z"/>
+	<path fill="#282942" stroke-width="3" d="M14 6L30-10L35-3L28 17Z"/>
+	</g></g></g></g>
+	</g>
+</svg>
