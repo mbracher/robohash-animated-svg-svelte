@@ -8,7 +8,7 @@
 <defs>
 <radialGradient id="preset_grain_flow_5_halo">
 <stop stop-color="#00d2cb" stop-opacity=".85"/>
-<stop offset="1" stop-color="#fa5525" style="stop-color:light-dark(#fa5525,#ff7b51)" stop-opacity="0"/>
+<stop offset="1" stop-color="#fa5525" stop-opacity="0" style="stop-color:light-dark(#fa5525,#ff7b51)"/>
 </radialGradient>
 <linearGradient id="preset_grain_flow_5_sun" x2=".35" y2="1">
 <stop stop-color="#fff"/>
@@ -27,7 +27,7 @@
 <animateTransform begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="transform" type="rotate" values="0;3;0;-3;0" dur="11.4s" repeatCount="indefinite"/>
 <g opacity="1">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="opacity" values="1;1;1;0;0;0;0;0;0;0;1;1;1;1;1;1;1" dur="11.4s" repeatCount="indefinite"/>
-<path d="M0 -100 14.8 86.8 -122.1 57.1 0 -100Z" fill="url(#preset_grain_flow_5_sun)" stroke="#942710" style="stroke:light-dark(#942710,#c3563a)" stroke-width="2">
+<path d="M0 -100 14.8 86.8 -122.1 57.1 0 -100Z" fill="url(#preset_grain_flow_5_sun)" stroke="#942710" stroke-width="2" style="stroke:light-dark(#942710,#c3563a)">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="d" values="M0 -100 14.8 86.8 -122.1 57.1 0 -100Z;M0 -100 -33 85.8 -118.5 43.9 0 -100Z;M0 -100 -75.9 79.8 -96.8 32 0 -100Z;M0 -100 -107.1 69.7 -60.4 23.4 0 -100Z;M0 -100 -122.1 57.1 -14.8 19.2 0 -100Z;M0 -100 -118.5 43.9 33 20.2 0 -100Z;M0 -100 -96.8 32 75.9 26.2 0 -100Z;M0 -100 -60.4 23.4 107.1 36.3 0 -100Z;M0 -100 -14.8 19.2 122.1 48.9 0 -100Z;M0 -100 33 20.2 118.5 62.1 0 -100Z;M0 -100 75.9 26.2 96.8 74 0 -100Z;M0 -100 107.1 36.3 60.4 82.6 0 -100Z;M0 -100 122.1 48.9 14.8 86.8 0 -100Z;M0 -100 118.5 62.1 -33 85.8 0 -100Z;M0 -100 96.8 74 -75.9 79.8 0 -100Z;M0 -100 60.4 82.6 -107.1 69.7 0 -100Z;M0 -100 14.8 86.8 -122.1 57.1 0 -100Z" dur="11.4s" repeatCount="indefinite"/>
 </path>
 <g stroke-dasharray="0.3 16.7 0.3 13.7 0.3 13.7 0.3 14.7 0.3 13.7 0.3 9.7 0.3 19.7 0.3 13.7">
@@ -41,7 +41,7 @@
 </g>
 <g opacity="0">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="opacity" values="0;0;0;0;0;0;1;1;1;1;1;1;1;1;1;0;0" dur="11.4s" repeatCount="indefinite"/>
-<path d="M0 -100 -122.1 57.1 -14.8 19.2 0 -100Z" fill="url(#preset_grain_flow_5_rock)" stroke="#942710" style="stroke:light-dark(#942710,#c3563a)" stroke-width="2">
+<path d="M0 -100 -122.1 57.1 -14.8 19.2 0 -100Z" fill="url(#preset_grain_flow_5_rock)" stroke="#942710" stroke-width="2" style="stroke:light-dark(#942710,#c3563a)">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="d" values="M0 -100 -122.1 57.1 -14.8 19.2 0 -100Z;M0 -100 -118.5 43.9 33 20.2 0 -100Z;M0 -100 -96.8 32 75.9 26.2 0 -100Z;M0 -100 -60.4 23.4 107.1 36.3 0 -100Z;M0 -100 -14.8 19.2 122.1 48.9 0 -100Z;M0 -100 33 20.2 118.5 62.1 0 -100Z;M0 -100 75.9 26.2 96.8 74 0 -100Z;M0 -100 107.1 36.3 60.4 82.6 0 -100Z;M0 -100 122.1 48.9 14.8 86.8 0 -100Z;M0 -100 118.5 62.1 -33 85.8 0 -100Z;M0 -100 96.8 74 -75.9 79.8 0 -100Z;M0 -100 60.4 82.6 -107.1 69.7 0 -100Z;M0 -100 14.8 86.8 -122.1 57.1 0 -100Z;M0 -100 -33 85.8 -118.5 43.9 0 -100Z;M0 -100 -75.9 79.8 -96.8 32 0 -100Z;M0 -100 -107.1 69.7 -60.4 23.4 0 -100Z;M0 -100 -122.1 57.1 -14.8 19.2 0 -100Z" dur="11.4s" repeatCount="indefinite"/>
 </path>
 <g stroke-dasharray="0.3 13.7 0.3 13.7 0.3 7.7 0.3 18.7 0.3 19.7 0.3 15.7 0.3 14.7 0.3 9.7">
@@ -55,7 +55,7 @@
 </g>
 <g opacity="0">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="opacity" values="0;0;1;1;1;1;1;1;1;1;1;0;0;0;0;0;0" dur="11.4s" repeatCount="indefinite"/>
-<path d="M0 -100 -14.8 19.2 122.1 48.9 0 -100Z" fill="#fa5525" style="fill:light-dark(#fa5525,#ff7b51)" stroke="#942710" style="stroke:light-dark(#942710,#c3563a)" stroke-width="2">
+<path d="M0 -100 -14.8 19.2 122.1 48.9 0 -100Z" fill="#fa5525" stroke="#942710" stroke-width="2" style="fill:light-dark(#fa5525,#ff7b51);stroke:light-dark(#942710,#c3563a)">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="d" values="M0 -100 -14.8 19.2 122.1 48.9 0 -100Z;M0 -100 33 20.2 118.5 62.1 0 -100Z;M0 -100 75.9 26.2 96.8 74 0 -100Z;M0 -100 107.1 36.3 60.4 82.6 0 -100Z;M0 -100 122.1 48.9 14.8 86.8 0 -100Z;M0 -100 118.5 62.1 -33 85.8 0 -100Z;M0 -100 96.8 74 -75.9 79.8 0 -100Z;M0 -100 60.4 82.6 -107.1 69.7 0 -100Z;M0 -100 14.8 86.8 -122.1 57.1 0 -100Z;M0 -100 -33 85.8 -118.5 43.9 0 -100Z;M0 -100 -75.9 79.8 -96.8 32 0 -100Z;M0 -100 -107.1 69.7 -60.4 23.4 0 -100Z;M0 -100 -122.1 57.1 -14.8 19.2 0 -100Z;M0 -100 -118.5 43.9 33 20.2 0 -100Z;M0 -100 -96.8 32 75.9 26.2 0 -100Z;M0 -100 -60.4 23.4 107.1 36.3 0 -100Z;M0 -100 -14.8 19.2 122.1 48.9 0 -100Z" dur="11.4s" repeatCount="indefinite"/>
 </path>
 <g stroke-dasharray="0.3 16.7 0.3 14.7 0.3 14.7 0.3 12.7 0.3 9.7 0.3 9.7 0.3 10.7 0.3 16.7">
@@ -69,7 +69,7 @@
 </g>
 <g opacity="1">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="opacity" values="1;1;1;1;1;1;1;0;0;0;0;0;0;0;1;1;1" dur="11.4s" repeatCount="indefinite"/>
-<path d="M0 -100 122.1 48.9 14.8 86.8 0 -100Z" fill="url(#preset_grain_flow_5_rock)" stroke="#942710" style="stroke:light-dark(#942710,#c3563a)" stroke-width="2">
+<path d="M0 -100 122.1 48.9 14.8 86.8 0 -100Z" fill="url(#preset_grain_flow_5_rock)" stroke="#942710" stroke-width="2" style="stroke:light-dark(#942710,#c3563a)">
 <animate begin="0s" end="preset_grain_flow_5.robotstop" restart="whenNotActive" attributeName="d" values="M0 -100 122.1 48.9 14.8 86.8 0 -100Z;M0 -100 118.5 62.1 -33 85.8 0 -100Z;M0 -100 96.8 74 -75.9 79.8 0 -100Z;M0 -100 60.4 82.6 -107.1 69.7 0 -100Z;M0 -100 14.8 86.8 -122.1 57.1 0 -100Z;M0 -100 -33 85.8 -118.5 43.9 0 -100Z;M0 -100 -75.9 79.8 -96.8 32 0 -100Z;M0 -100 -107.1 69.7 -60.4 23.4 0 -100Z;M0 -100 -122.1 57.1 -14.8 19.2 0 -100Z;M0 -100 -118.5 43.9 33 20.2 0 -100Z;M0 -100 -96.8 32 75.9 26.2 0 -100Z;M0 -100 -60.4 23.4 107.1 36.3 0 -100Z;M0 -100 -14.8 19.2 122.1 48.9 0 -100Z;M0 -100 33 20.2 118.5 62.1 0 -100Z;M0 -100 75.9 26.2 96.8 74 0 -100Z;M0 -100 107.1 36.3 60.4 82.6 0 -100Z;M0 -100 122.1 48.9 14.8 86.8 0 -100Z" dur="11.4s" repeatCount="indefinite"/>
 </path>
 <g stroke-dasharray="0.3 15.7 0.3 13.7 0.3 17.7 0.3 8.7 0.3 8.7 0.3 7.7 0.3 12.7 0.3 13.7">

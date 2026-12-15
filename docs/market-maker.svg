@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="#ff4e39">
+<title>Market Maker</title>
+<g class="avatar-backdrop" style="display:var(--rh-frame,none)">
+ <rect width="300" height="300" rx="19.5" fill="var(--rh-panel)" style="fill:color-mix(in srgb,currentColor 10%,var(--rh-panel))"/>
+</g>
 <defs>
  <pattern id="preview_fabric" width="24" height="24" patternUnits="userSpaceOnUse">
   <rect width="24" height="24" fill="#ff4e39"/><g fill="#fff4cf"><path d="M12 0l9 12-9 12-9-12z"/></g>
@@ -7,6 +11,8 @@
 <g class="market_maker" stroke="#201c30" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="#ffc59b">
  <g class="trading_jacket">
   <path fill="url(#preview_fabric)" d="M13 305L24 252Q28 232 51 225L118 200H182L249 225Q272 232 276 252L287 305Z"/>
+  <path class="trader_sleeves" fill="#fff4cf" d="M13 305L24 252Q28 232 51 225L61 305ZM287 305L276 252Q272 232 249 225L239 305Z"/>
+  <path fill="currentColor" stroke-width="3" d="M22 262L54 244L56 258L19 278ZM278 262L246 244L244 258L281 278Z"/>
   <path fill="#201c30" opacity=".21" stroke="none" d="M39 305L59 258L66 305ZM261 305L241 258L234 305Z"/>
   <path fill="#fffdf3" d="M96 215L117 190H183L204 215L167 305H133Z"/>
   <path d="M120 166V204L150 226L180 204V166Z"/>
@@ -15,11 +21,12 @@
   <path fill="#fff4cf" stroke="none" d="M143 265L157 253L158 262L142 276ZM140 289L160 273L161 282L139 300Z"/>
   <path fill="white" d="M117 190L150 225L123 243L105 208ZM183 190L150 225L177 243L195 208Z"/>
   <path fill="currentColor" d="M112 190L72 216L93 231L77 242L132 305H148ZM188 190L228 216L207 231L223 242L168 305H152Z"/>
-  <path fill="none" d="M61 305L57 262M239 305L243 262"/>
-  <g transform="rotate(6 213 268)">
-   <rect x="181" y="249" width="64" height="42" rx="5" fill="#fffdf3"/>
-   <path d="M184 256H242" stroke-width="7"/>
-   <text x="213" y="284" fill="#201c30" stroke="none" font-family="monospace" font-size="26" text-anchor="middle" font-weight="bold">313</text>
+
+  <g class="trader_badge" transform="rotate(6 213 268)" font-family="monospace" text-anchor="middle" font-weight="bold">
+   <rect x="181" y="243" width="64" height="49" rx="5" fill="#fffdf3"/>
+   <path fill="#201c30" d="M184 246H242V258H184Z"/>
+   <text x="213" y="256" fill="white" stroke="none" font-size="13" letter-spacing="2">313</text>
+   <text x="213" y="285" fill="#201c30" stroke="none" font-size="27">AJL</text>
   </g>
  </g>
  <g class="trader_head">
@@ -37,6 +44,7 @@
    </g>
   </g>
   <path d="M149 126L141 144L153 146" stroke-width="3" fill="none"/>
+  <path class="trader_facial_hair" fill="#332336" stroke-width="2" d="M150 151C136 139 121 166 110 149Q111 169 150 155Q189 169 190 149C179 166 164 139 150 151Z"/>
   <path class="trader_mouth" fill="white" d="M128 161Q153 166 173 158Q157 189 128 161Z">
    <animate begin="0s" end="indefinite" restart="whenNotActive" attributeName="d" values="M128 161Q153 166 173 158Q157 189 128 161Z;M134 161Q150 157 166 160Q152 198 134 161Z;M131 164Q147 181 169 161Q147 181 131 164Z;M141 165Q150 155 159 165Q151 189 141 165Z;M128 161Q153 166 173 158Q157 189 128 161Z;M128 161Q153 166 173 158Q157 189 128 161Z;M141 165Q150 155 159 165Q151 189 141 165Z;M134 161Q150 157 166 160Q152 198 134 161Z;M128 161Q153 166 173 158Q157 189 128 161Z;M128 161Q153 166 173 158Q157 189 128 161Z" keyTimes="0;.05;.09;.13;.18;.28;.32;.37;.43;1" dur="3836ms" repeatCount="indefinite"/>
   </path>
@@ -56,5 +64,20 @@
    <rect x="104" y="168" width="17" height="11" rx="5"/>
   </g>
  </g>
+ <g class="trader_arm" data-signal="sell-five" visibility="hidden">
+	<set begin="0s" end="indefinite" restart="whenNotActive" attributeName="visibility" to="visible" dur="indefinite"/>
+	<animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" dur="5659ms" repeatCount="indefinite"
+		values="0 0;0 0;3 71;3 71;0 -12;0 0;0 -7;0 0" keyTimes="0;.19;.32;.65;.78;.83;.9;1"/>
+	<g>
+		<animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="rotate" dur="5659ms" repeatCount="indefinite"
+			values="0 41 198;0 41 198;10 41 198;10 41 198;0 41 198;0 41 198" keyTimes="0;.19;.32;.65;.78;1"/>
+		<path d="M26 201L25 187Q15 177 15 159L9 135Q9 126 18 130L26 150L21 116Q22 106 31 111L37 146L36 105Q41 96 47 105L48 146L53 114Q60 106 64 116L60 160L69 148Q80 139 81 151L64 179L54 190L54 201Z"/>
+		<path d="M26 159Q38 153 49 159M60 160Q46 164 45 178" stroke-width="2.6" fill="none"/>
+	</g>
+	<path fill="white" d="M20 194H60V218H20Z"/>
+	<path fill="#fff4cf" d="M18 207H63L85 320H6Z"/>
+	<path fill="currentColor" d="M16 224H66L68 236H15Z" stroke-width="3"/>
+	<path fill="#201c30" stroke="none" opacity=".18" d="M49 246L70 257L82 318H59Z"/>
+</g>
 </g>
 </svg>

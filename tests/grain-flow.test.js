@@ -25,6 +25,15 @@ test('Grain Flow seeds override presets and reproduce the same artwork', () => {
 	assert.equal(variants.size, 100);
 });
 
+test('Grain Flow combines theme colors in one style attribute per SVG element', () => {
+	for (let index = 0; index < 10; index++) {
+		const { markup } = grainFlow('', index, 'sample');
+		assert.doesNotMatch(markup, / style="[^>]* style="/, `preset ${index}`);
+	}
+	const { markup } = grainFlow('', 5, 'sample');
+	assert.match(markup, /style="fill:light-dark\([^)]+\);stroke:light-dark\([^)]+\)"/);
+});
+
 test('each Grain Flow form varies at rest along all six remaining axes', () => {
 	const scenes = new Set();
 	for (let form = 0; form < 10; form++) {
