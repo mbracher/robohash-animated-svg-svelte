@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="#f93d4e">
 <title>Ninja with a crescent headband</title>
+<g class="avatar-backdrop" style="display:var(--rh-frame,none)">
+ <rect width="300" height="300" rx="19.5" fill="var(--rh-panel)" style="fill:color-mix(in srgb,currentColor 10%,var(--rh-panel))"/>
+</g>
 <defs>
 	<pattern id="scout_weave" width="24" height="24" patternUnits="userSpaceOnUse">
 	<rect width="24" height="24" fill="#393e60"/>

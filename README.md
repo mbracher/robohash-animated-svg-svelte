@@ -4,9 +4,11 @@ Turn a username, account ID, or any text into an animated SVG avatar. **Robots a
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg) ![Ninja with a crescent headband](docs/ninja.svg)
 
-![Molecular cluster](docs/molecular.svg) ![Planetary gears](docs/mechanical.svg) ![Dataflow feedback loop](docs/dataflow.svg)
+![Molecular cluster](docs/molecular.svg) ![Planetary gears](docs/mechanical.svg) ![Dataflow feedback loop](docs/dataflow.svg) ![Grain Flow pyramid](docs/grain-flow.svg)
 
-![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg) ![Light lattice, Facet relay](docs/light-lattice.svg) ![Grain Flow pyramid](docs/grain-flow.svg) ![Echo stack](docs/echo-stack.svg)
+![Holographic core](docs/holographic-core.svg) ![Bioluminescence](docs/bioluminescence.svg) ![Signal scope](docs/signal-scope.svg) ![Light lattice, Facet relay](docs/light-lattice.svg)
+
+![Pigment Drift, Tributaries](docs/pigment-drift.svg) ![Kinetic Instruments, Phase caliper](docs/kinetic-instruments.svg) ![Echo stack](docs/echo-stack.svg) ![Heat field, Thermal mass](docs/heat-field.svg)
 
 [Try the Svelte demo](https://robohash-animated-svg-svelte.vercel.app/) · [Compare styles in vanilla JavaScript](https://robohash-animated-svg-svelte.vercel.app/vanilla.html) · [Browse the ten standalone robot SVGs](static/)
 
@@ -104,7 +106,11 @@ Omit `kind` for the default robot. Both APIs support the same sixteen styles and
 />
 ```
 
-To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`. Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
+To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`.
+
+To match the images at the top of this README, use `startOnLoad` and `season="none"`. Knight and Market Maker use `value="hello"`. Dataflow uses `index={4}`, Grain Flow uses `index={5}` and Light lattice uses `index={2}`. All other images use `index={0}`. The last eight images use `background="dark"`.
+
+Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
 
 ### Ninjas
 

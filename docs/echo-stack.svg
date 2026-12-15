@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="hsl(149 94% var(--rh-body,67%))">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="hsl(149 94% var(--rh-body,67%))" id="preset_echo_stack_0">
+<title>Echo stack</title>
 <g class="echo-stack" data-form="Chamber" transform="translate(150 150) scale(.75)" stroke-linejoin="round" stroke-linecap="round">
 <defs>
 <radialGradient id="preset_echo_stack_0_light0">

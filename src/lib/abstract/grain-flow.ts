@@ -690,13 +690,14 @@ export function sandArtwork(digits: number[], id: string) {
 	// Inherit the host's color-scheme without restarting the SVG timeline. Keep
 	// the original presentation attributes for viewers that lack light-dark().
 	const dark = { [deep]: darkEdge, [grain]: darkGrain, [ink]: '#344560' };
-	const markup = (defs + group('scale(1.23)', art)).replace(
-		/(stroke|fill|stop-color)="(#[0-9a-f]{6})"/g,
-		(attribute, property, color) =>
-			dark[color]
-				? `${attribute} style="${property}:light-dark(${color},${dark[color]})"`
-				: attribute
-	);
+	// A face can have both a themed fill and stroke. SVG permits only one style per tag.
+	const markup = (defs + group('scale(1.23)', art)).replace(/<[^>]+>/g, (tag) => {
+		const styles = [];
+		for (const [, property, color] of tag.matchAll(/ (stroke|fill|stop-color)="(#[0-9a-f]{6})"/g)) {
+			if (dark[color]) styles.push(`${property}:light-dark(${color},${dark[color]})`);
+		}
+		return styles.length ? tag.replace(/\/?>$/, ` style="${styles.join(';')}"$&`) : tag;
+	});
 	return {
 		form,
 		color: grain,

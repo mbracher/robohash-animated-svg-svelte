@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="140" height="140" color="#8450df">
+<title>Knight</title>
+<g class="avatar-backdrop" style="display:var(--rh-frame,none)">
+ <rect width="300" height="300" rx="19.5" fill="var(--rh-panel)" style="fill:color-mix(in srgb,currentColor 10%,var(--rh-panel))"/>
+</g>
 <g stroke="#222137" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
  <g class="knight_shoulders">
  <animateTransform begin="0s" end="indefinite" restart="whenNotActive" attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="3.6s" repeatCount="indefinite"/>
