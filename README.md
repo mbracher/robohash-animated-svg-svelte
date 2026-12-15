@@ -1,6 +1,6 @@
 # Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated SVG avatar. Choose from [sixteen styles](#choose-a-style), with robots as the default. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
+Turn a username, account ID, or any text into an animated SVG avatar. Choose from [sixteen built-in styles](#choose-a-style) or [bring your own SVGs](#bring-your-own-svgs). The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg) ![Ninja with a crescent headband](docs/ninja.svg)
 
@@ -63,6 +63,117 @@ Use `value` to generate an avatar from text. To select a preset, omit `value` an
 />
 ```
 
+### Bring your own SVGs
+
+Keep the artwork in your app or a separate package. Put each layer in a folder and each alternative in its own SVG file. For example, these four files can produce four faces.
+
+```text
+mascots.js
+art/
+  01-body/
+    circle.svg
+    square.svg
+  02-eyes/
+    blinking.svg
+    open.svg
+```
+
+In a Vite or SvelteKit app, create the set once in `mascots.js`. Vite imports the files as text at build time. Add more SVGs by dropping them into these folders.
+
+```js
+import { createSvgSet } from 'robohash-animated-svg-svelte/svg-set';
+
+const files = import.meta.glob('./art/*/*.svg', {
+	eager: true,
+	query: '?raw',
+	import: 'default'
+});
+export const mascots = createSvgSet(files);
+```
+
+Pass the set as `kind` in Svelte.
+
+```svelte
+<script>
+	import { RobohashAnimatedSvg } from 'robohash-animated-svg-svelte';
+	import { mascots } from './mascots.js';
+</script>
+
+<RobohashAnimatedSvg kind={mascots} value="worker-01" controlId="profile" startOnLoad clickable />
+```
+
+The same set works in vanilla JavaScript.
+
+```js
+import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
+import { mascots } from './mascots.js';
+
+createRobot(document.body, {
+	kind: mascots,
+	value: 'worker-01',
+	startOnLoad: true,
+	clickable: true
+});
+```
+
+Without Vite, pass ordered arrays of SVG **markup strings**. For example, `createSvgSet([[circle, square], [blinking, open]])` gives the same order as the folders above. For finished avatars, use a single layer such as `createSvgSet([[cat, dog, fox]])`. In plain HTML, copy `dist/svg-set.js` alongside `dist/vanilla.js` and import `createSvgSet` from `./svg-set.js`.
+
+- **Selection.** The helper sorts paths alphabetically and groups files by folder. The hash of `value` picks one file per layer, drawn back to front. With empty text, `index` starts at zero and wraps separately in each layer. Changing the file count or order can change existing avatars.
+- **Alignment.** Export each part on the same transparent canvas with a matching `viewBox`. Include the whole `<svg>` element. The library fits each file into the avatar and scopes IDs and local references such as `url(#paint)` to its layer.
+- **Playback.** Use SMIL `<animate>`, `<animateTransform>`, `<animateMotion>` or `<set>` for movement. The library replaces `begin`, `end` and `restart` to connect autoplay, clicks and app controls. Static parts stay still. Backgrounds work as usual. Custom sets skip built-in seasonal decorations.
+- **Trusted files only.** SVG markup is inserted directly into the page. Use self-contained artwork with inline attributes and local references. The helper rejects scripts, event handlers, `<style>` and `<foreignObject>`, but does not sanitize untrusted uploads.
+
+#### Load a set from a static host
+
+Put `set.json` beside the artwork. For a spacecraft with matching wings, the following file describes `left/small.svg`, `left/large.svg`, `hull/round.svg`, `hull/square.svg`, `right/small.svg` and `right/large.svg`.
+
+```json
+{
+	"version": 1,
+	"files": ["small.svg", "large.svg"],
+	"layers": [
+		{ "name": "Left wing", "folder": "left", "hashByte": 0 },
+		{
+			"name": "Hull",
+			"folder": "hull",
+			"files": ["round.svg", "square.svg"],
+			"hashByte": 1,
+			"bindings": [
+				{ "from": "data-paint", "attribute": "fill", "match": "#abc" },
+				{
+					"from": "data-angle",
+					"attribute": "transform",
+					"match": "rotate(0 50 50)",
+					"value": "rotate({value} 50 50)"
+				}
+			]
+		},
+		{ "name": "Right wing", "folder": "right", "hashByte": 0 }
+	]
+}
+```
+
+The root of each hull SVG supplies the values, for example `<svg viewBox="0 0 100 100" data-paint="#186adc" data-angle="-4">`. Wherever a selected part uses `fill="#abc"` or `transform="rotate(0 50 50)"`, Robohash applies the chosen hull's colour or angle. Omit `bindings` if the artwork already lines up.
+
+Load the trusted set once in the browser. Pass it as `kind` with a `value` to either renderer.
+
+```js
+import { loadSvgSet } from 'robohash-animated-svg-svelte/svg-set';
+import { createRobot } from 'robohash-animated-svg-svelte/vanilla';
+
+const ships = await loadSvgSet('/art/ships/set.json');
+const avatar = createRobot(document.body, { kind: ships, value: 'orbit' });
+avatar.setValue('voyager');
+```
+
+In Svelte, the equivalent is `<RobohashAnimatedSvg kind={ships} value={seed} />` once `ships` has loaded. Use `onMount` for browser loading in an app with server rendering. To use files you already have in memory, call `createSvgSet(files, config)` with keys relative to the JSON file, such as `left/small.svg`.
+
+- **Order.** List layers back to front. Each layer can override the shared `files` array. Paths are relative to the configuration URL. Use simple filenames without spaces, query strings or parent directory references.
+- **Selection.** A `hashByte` from 0 to 63 picks a byte of the SHA-512 digest modulo the file count. Layers sharing a byte must have the same number of files, up to 256. Order linked alternatives consistently. Omit `hashByte` for the usual independent selection. An optional top-level `defaultValue` supplies a seed when `value` is empty, taking precedence over `index`.
+- **Bindings.** `from` names a root `data-*` attribute on the source layer. A rule applies across the set wherever the target attribute and `match` agree exactly. Use hex colours for `fill` and `stroke`, or a decimal number for a single `{value}` in a `rotate`, `translate`, `scale`, `skewX`, `skewY` or `matrix` transform.
+- **Loading.** `loadSvgSet(url, { signal, onProgress })` fetches each distinct file once per call. `onProgress(loaded, total)` counts SVG files. Reuse the result across avatars. Changes to the seed require no requests. Anyone with access can save the entire set, so apply the appropriate access controls to the JSON and SVGs.
+- **Inspection.** Import `selectSvgLayers` from the main package or `/vanilla`. `selectSvgLayers(ships, seed)` returns the chosen zero-based `index`, `name`, relative `path` and resolved `svg` for each layer before playback timing and instance IDs are applied.
+
 ### Avatar backgrounds
 
 All sixteen styles default to `transparent`. The page shows through the SVG, and the avatar hides its panel and any grid, stars or halo. Choose `light` or `dark` for a fixed panel, or `auto` to follow the host app.
@@ -114,21 +225,21 @@ For a specific size, pass matching props such as `width={48} height={48}`.
 
 ### Props
 
-These props also work as options for `createRobot()`. Both entry points export the `AvatarKind` type. Both APIs accept `avatarStyle` as an alias for `kind`. If you supply both, `kind` wins.
+These props also work as options for `createRobot()`. Both entry points export `AvatarStyle`, which accepts a built-in `AvatarKind` or a custom `SvgSet`. Both APIs accept `avatarStyle` as an alias for `kind`. If you supply both, `kind` wins.
 
-| Prop          | Default       | What it does                                                                                                           |
-| ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                              |
-| `kind`        | `robot`       | Selects one of the [sixteen styles](#choose-a-style).                                                                  |
-| `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                         |
-| `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                              |
-| `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to any style.                                                               |
-| `index`       | `-1`          | Selects a preset from `0` to `9` when `value` is empty. Defaults to a gray robot or the first preset for other styles. |
-| `width`       | `300`         | Sets the SVG width in pixels.                                                                                          |
-| `height`      | `300`         | Sets the SVG height in pixels.                                                                                         |
-| `startOnLoad` | `false`       | Starts the animation as soon as the avatar loads.                                                                      |
-| `clickable`   | `false`       | Lets a click on the avatar toggle playback.                                                                            |
-| `controlId`   | Generated     | Sets the SVG element ID used by the animation controls.                                                                |
+| Prop          | Default       | What it does                                                                                                    |
+| ------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `value`       | `''`          | Selects the avatar from text. Case and whitespace matter.                                                       |
+| `kind`        | `robot`       | Selects a [built-in style](#choose-a-style) or a [custom SVG set](#bring-your-own-svgs).                        |
+| `background`  | `transparent` | Sets the [avatar background](#avatar-backgrounds) to `auto`, `dark`, `light` or `transparent`.                  |
+| `autoSeason`  | `true`        | Selects artwork by local date when no season is supplied.                                                       |
+| `season`      | Unset         | Adds [seasonal artwork](#seasonal-artwork) to built-in styles.                                                  |
+| `index`       | `-1`          | With empty `value`, selects a built-in preset from `0` to `9` or a zero-based alternative in each custom layer. |
+| `width`       | `300`         | Sets the SVG width in pixels.                                                                                   |
+| `height`      | `300`         | Sets the SVG height in pixels.                                                                                  |
+| `startOnLoad` | `false`       | Starts the animation as soon as the avatar loads.                                                               |
+| `clickable`   | `false`       | Lets a click on the avatar toggle playback.                                                                     |
+| `controlId`   | Generated     | Sets the SVG element ID used by the animation controls.                                                         |
 
 For **server-side rendering**, give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `controlId="profile"` reserves `profile_play` and `profile_stop` for playback controls. Client-only instances can use the generated ID.
 

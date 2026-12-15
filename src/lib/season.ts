@@ -17,7 +17,7 @@ import { overlay as easterMarketMaker } from './seasonal/easter/market-maker.js'
 import { overlay as easterNinja } from './seasonal/easter/ninja.js';
 import { isAbstract } from './abstract/design.js';
 import { abstractSeason } from './abstract/season.js';
-import type { AvatarKind, CharacterKind } from './avatar.js';
+import type { AvatarStyle, CharacterKind } from './avatar.js';
 
 const overlays = {
 	christmas: {
@@ -50,12 +50,17 @@ export type Season = 'none' | keyof typeof overlays;
 
 export function seasonalOverlay(
 	season: Season,
-	kind: AvatarKind,
+	kind: AvatarStyle,
 	value: string,
 	index: number,
 	timing: { begin: string; end: string }
 ): string {
-	if (typeof season !== 'string' || season === 'none' || !Object.hasOwn(overlays, season))
+	if (
+		typeof kind !== 'string' ||
+		typeof season !== 'string' ||
+		season === 'none' ||
+		!Object.hasOwn(overlays, season)
+	)
 		return '';
 	if (isAbstract(kind)) {
 		const detail = abstractSeason(season, kind, value, index, timing);

@@ -1,17 +1,30 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
-// Ship a single browser module alongside the declarations from svelte-package.
+// Both browser modules are standalone. Only custom sets need the XML parser.
+/** @type {Record<string, string>} */
+const licenses = {
+	vanilla: `js-sha512
+${readFileSync('node_modules/js-sha512/LICENSE.txt', 'utf8')}`,
+	'svg-set': `saxes
+${readFileSync('LICENSE-saxes', 'utf8')}
+xmlchars
+${readFileSync('node_modules/xmlchars/LICENSE', 'utf8')}`
+};
+
 export default defineConfig({
 	publicDir: false,
 	build: {
 		emptyOutDir: false,
 		rolldownOptions: {
 			output: {
-				banner: `/*! js-sha512
-${readFileSync('node_modules/js-sha512/LICENSE.txt', 'utf8')} */`
+				banner: (chunk) => `/*! ${licenses[chunk.name]} */`
 			}
 		},
-		lib: { entry: 'src/lib/vanilla.ts', formats: ['es'], fileName: () => 'vanilla.js' }
+		lib: {
+			entry: { vanilla: 'src/lib/vanilla.ts', 'svg-set': 'src/lib/svg-set.ts' },
+			formats: ['es'],
+			fileName: (_format, name) => name + '.js'
+		}
 	}
 });
