@@ -1,4 +1,5 @@
 import { isAbstract, isSciFi, type SciFiKind } from './abstract/design.js';
+import type { SvgSet } from './svg-set.js';
 
 type Scheme = 'dark' | 'light';
 export type AvatarBackground = Scheme | 'transparent' | 'auto';
@@ -55,7 +56,11 @@ export function watchScheme(element: Element, apply: (scheme: Scheme) => void) {
 
 // Only paint changes when switching modes. Keep the SVG animation nodes
 // mounted so a running avatar keeps its phase and a stopped one stays still.
-export function backgroundProperties(kind: string, mode: AvatarBackground): Record<string, string> {
+export function backgroundProperties(
+	kind: string | SvgSet,
+	mode: AvatarBackground
+): Record<string, string> {
+	if (typeof kind !== 'string') kind = 'custom';
 	const light = mode === 'light';
 	const dark = mode === 'dark';
 	if (!isSciFi(kind)) {
@@ -93,7 +98,7 @@ export function backgroundProperties(kind: string, mode: AvatarBackground): Reco
 	};
 }
 
-export function backgroundStyle(kind: string, mode: AvatarBackground) {
+export function backgroundStyle(kind: string | SvgSet, mode: AvatarBackground) {
 	return (
 		Object.entries(backgroundProperties(kind, mode))
 			.filter(([, value]) => value)

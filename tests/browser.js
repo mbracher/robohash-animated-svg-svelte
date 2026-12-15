@@ -521,10 +521,109 @@ try {
 			// Load the packaged module directly in a page without Svelte or a bundler.
 			const modulePath = fileURLToPath(import.meta.resolve('robohash-animated-svg-svelte/vanilla'));
 			await page.route('**/vanilla.js', (route) => route.fulfill({ path: modulePath }));
+			const setPath = fileURLToPath(import.meta.resolve('robohash-animated-svg-svelte/svg-set'));
+			await page.route('**/svg-set.js', (route) => route.fulfill({ path: setPath }));
 			await page.route('**/vanilla.html', (route) =>
 				route.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' })
 			);
 			await page.goto('/vanilla.html');
+			// A browser can load a static manifest and reuse it across value changes.
+			const requested = [];
+			await page.route('**/art/**', (route) => {
+				const file = new URL(route.request().url()).pathname.split('/').pop();
+				requested.push(file);
+				if (file === 'set.json')
+					return route.fulfill({
+						json: {
+							version: 1,
+							files: ['red.svg', 'blue.svg'],
+							layers: [
+								{ name: 'Left', hashByte: 0 },
+								{ name: 'Right', hashByte: 0 }
+							]
+						}
+					});
+				return route.fulfill({
+					contentType: 'image/svg+xml',
+					body: `<svg><circle fill="${file.split('.')[0]}"/></svg>`
+				});
+			});
+			const colours = await page.evaluate(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				const { loadSvgSet } = await import('/svg-set.js');
+				const kind = await loadSvgSet('./art/set.json');
+				const avatar = createRobot(globalThis.document.body, { kind, value: 'a' });
+				const inspect = () =>
+					Array.from(avatar.svg.querySelectorAll('svg circle'), (node) =>
+						node.getAttribute('fill')
+					);
+				const initial = inspect();
+				avatar.setValue('b');
+				const updated = inspect();
+				avatar.destroy();
+				return [initial, updated];
+			});
+			assert.deepEqual(colours, [
+				['blue', 'blue'],
+				['red', 'red']
+			]);
+			assert.deepEqual(requested.sort(), ['blue.svg', 'red.svg', 'set.json']);
+			// Check motion inside a real nested SVG, independently of the stop target.
+			const custom = await page.evaluateHandle(async () => {
+				const { createRobot } = await import('/vanilla.js');
+				const { createSvgSet } = await import('/svg-set.js');
+				const kind = createSvgSet([
+					['<svg><circle r="80" fill="blue"/></svg>', '<svg><circle r="80" fill="red"/></svg>'],
+					[
+						`<svg viewBox="0 0 24 24"><g>
+						<animateTransform attributeName="transform" type="translate"
+							values="0 0;2 0;0 0" dur="2s" begin="0s" repeatCount="indefinite"/>
+						<rect x="4" y="4" width="12" height="12"/>
+					</g></svg>`
+					]
+				]);
+				return createRobot(globalThis.document.body, {
+					kind,
+					value: 'hello',
+					controlId: 'custom',
+					clickable: true
+				});
+			});
+			const moving = (active) =>
+				page.waitForFunction((active) => {
+					const layer = globalThis.document.querySelector('#custom > svg > g');
+					return layer.transform.animVal.numberOfItems > 0 === active;
+				}, active);
+			await moving(false);
+			await page.locator('#custom').click();
+			await moving(true);
+			await custom.evaluate((avatar) => {
+				avatar.setValue('worker-01');
+				avatar.setSeason('spring');
+				avatar.setBackground('dark');
+			});
+			assert.equal(await page.locator('#custom circle').getAttribute('fill'), 'red');
+			assert.equal(await page.locator('#custom [data-season]').count(), 0);
+			await moving(true);
+			await custom.evaluate((avatar) => avatar.stop());
+			await moving(false);
+			await custom.evaluate((avatar) => avatar.start());
+			await moving(true);
+			await custom.evaluate((avatar) => {
+				avatar.setValue('hello');
+				avatar.stop();
+			});
+			await running('custom', false);
+			await moving(false);
+			await custom.evaluate((avatar) => {
+				avatar.setValue('worker-01');
+				avatar.start();
+			});
+			await running('custom', true);
+			await moving(true);
+			await page.locator('#custom').click();
+			await moving(false);
+			await custom.evaluate((avatar) => avatar.destroy());
 			const defaults = await page.evaluate(async (kinds) => {
 				const { createRobot } = await import('/vanilla.js');
 				return kinds.map((kind) => {

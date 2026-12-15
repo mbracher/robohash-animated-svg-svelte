@@ -15,10 +15,10 @@
 		type AvatarBackground
 	} from './background.js';
 	import { avatarTiming } from './timing.js';
-	import { avatarArtwork, type AvatarKind } from './avatar.js';
+	import { avatarArtwork, type AvatarStyle } from './avatar.js';
 
-	export let avatarStyle: AvatarKind = 'robot';
-	export let kind: AvatarKind | undefined = undefined;
+	export let avatarStyle: AvatarStyle = 'robot';
+	export let kind: AvatarStyle | undefined = undefined;
 	export let background: AvatarBackground = defaultBackground;
 	export let autoSeason = true;
 	export let season: Season | undefined = undefined;
@@ -99,7 +99,7 @@
 	color={artwork.color}
 	style={backgroundStyle(kind ?? avatarStyle, panel)}
 >
-	<!-- Only bundled artwork and allowlisted timing IDs can reach these SVG groups. -->
+	<!-- Artwork comes from built-ins or trusted SVG sets. The seed is never interpolated. -->
 	<!-- eslint-disable svelte/no-at-html-tags -->
 	{@html artwork.markup}
 	{@html decoration}

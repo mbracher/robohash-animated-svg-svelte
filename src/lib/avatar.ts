@@ -1,3 +1,5 @@
+import hash from 'js-sha512';
+import type { SvgSet } from './svg-set.js';
 import { grainFlow } from './abstract/grain-flow.js';
 import { holographicCore } from './abstract/holographic-core.js';
 import { bioluminescence } from './abstract/bioluminescence.js';
@@ -33,6 +35,7 @@ const characters = {
 };
 export type CharacterKind = 'robot' | keyof typeof characters;
 export type AvatarKind = CharacterKind | AbstractKind;
+export type AvatarStyle = AvatarKind | SvgSet;
 
 const lightRenderers = {
 	'holographic-core': holographicCore,
@@ -41,14 +44,58 @@ const lightRenderers = {
 	'light-lattice': lightLattice
 };
 
+function svgChoices(set: SvgSet, value: string, index: number) {
+	const preset = Number.isSafeInteger(index) && index >= 0 ? index : 0;
+	const seed = value || set.defaultValue;
+	if (!seed) return set.layers.map((choices) => preset % choices.length);
+
+	// Configured layers can share one byte of the first digest. Other
+	// layers keep their usual 11-hex-digit chunks and rehash every 11 layers.
+	const first = hash.sha512(new TextEncoder().encode(seed));
+	let digest = first;
+	return set.layers.map((choices, layer) => {
+		const offset = (layer % 11) * 11;
+		if (layer && offset === 0) digest = hash.sha512(digest);
+		const byte = set.sources?.[layer].hashByte;
+		const digits =
+			byte === undefined ? digest.slice(offset, offset + 11) : first.slice(byte * 2, byte * 2 + 2);
+		return parseInt(digits, 16) % choices.length;
+	});
+}
+
+/** Inspect the same selection used by the renderer, before instance IDs and playback timing. */
+export function selectSvgLayers(set: SvgSet, value = '', index = 0) {
+	const choices = svgChoices(set, value, index);
+	return choices.map((choice, i) => ({
+		index: choice,
+		name: set.sources?.[i].name,
+		path: set.sources?.[i].paths[choice],
+		svg: set.layers[i][choice]('', choices)
+	}));
+}
+
+function svgLayers(set: SvgSet, value: string, index: number, controlId: string) {
+	const choices = svgChoices(set, value, index);
+	return choices
+		.map((choice, i) => set.layers[i][choice](controlId + '_layer' + i + '_', choices))
+		.join('');
+}
+
 export function avatarArtwork(
-	kind: AvatarKind,
+	kind: AvatarStyle,
 	value: string,
 	index: number,
 	begin: string,
 	end: string,
 	controlId: string
 ) {
+	if (typeof kind !== 'string') {
+		const markup = svgLayers(kind, value, index, controlId);
+		// In Chromium each newly inserted <svg> starts a fresh clock at zero.
+		// Start autoplay just before zero so a first-frame stop ends the interval.
+		const layerBegin = begin.replace(/^0s;/, '-1ms;');
+		return { color: 'inherit', markup: plainBackdrop + withTiming(markup, layerBegin, end) };
+	}
 	if (kind === 'kinetic-instruments') {
 		const digits = instrumentDigits(value, index);
 		const { color, markup } = kineticInstruments(digits, controlId);

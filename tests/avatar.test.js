@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { compile } from 'svelte/compiler';
 import { render } from 'svelte/server';
+import { createSvgSet } from 'robohash-animated-svg-svelte/svg-set';
 
 registerHooks({
 	load(url, context, next) {
@@ -22,6 +23,119 @@ const { RobohashAnimatedSvg } = await import('robohash-animated-svg-svelte');
 function svg(props) {
 	return render(RobohashAnimatedSvg, { props: { controlId: 'preview', ...props } }).body;
 }
+
+test('a map of SVG files sorts by path and groups alternatives by folder', () => {
+	const circle = '<svg><circle r="50"/></svg>';
+	const square = '<svg><rect width="100" height="100"/></svg>';
+	const eyes = '<svg><ellipse rx="10" ry="5"/></svg>';
+	const folders = createSvgSet({
+		'./art/02-eyes/round.svg': eyes,
+		'./art/01-body/square.svg': square,
+		'./art/01-body/circle.svg': circle
+	});
+	const ordered = createSvgSet([[circle, square], [eyes]]);
+	for (const props of [{ index: 0 }, { index: 1 }, { value: 'sample' }]) {
+		assert.equal(svg({ kind: folders, ...props }), svg({ kind: ordered, ...props }));
+	}
+	assert.throws(() => createSvgSet({}), /layer/);
+	assert.throws(() => createSvgSet({ 'art/broken.svg': '<svg>' }), /art\/broken\.svg/);
+});
+
+test('Svelte renders a configured set directly, including linked layers and scoped IDs', () => {
+	const kind = createSvgSet(
+		{
+			'first.svg': '<svg data-pigment="#abc"><path id="dot" fill="#000"/></svg>',
+			'second.svg': '<svg data-pigment="#123"><circle id="dot" fill="#000"/></svg>'
+		},
+		{
+			version: 1,
+			files: ['first.svg', 'second.svg'],
+			layers: [
+				{
+					name: 'Left',
+					hashByte: 1,
+					bindings: [{ from: 'data-pigment', attribute: 'fill', match: '#000' }]
+				},
+				{ name: 'Right', hashByte: 1 }
+			]
+		}
+	);
+	const value = 'orbit';
+	const ink = createHash('sha512').update(value).digest()[1] % 2 ? '#123' : '#abc';
+	const html = svg({ kind, value });
+	for (const i of [0, 1]) assert.ok(html.includes(`id="preview_layer${i}_dot" fill="${ink}"`));
+});
+
+test('custom sets hash each layer independently in drawing order', () => {
+	const layer = (name, count) =>
+		Array.from({ length: count }, (_, i) => `<svg data-part="${name}${i}"/>`);
+	const kind = createSvgSet([layer('face', 2), layer('eyes', 3), layer('hat', 13)]);
+	const parts = (props) =>
+		Array.from(svg({ kind, ...props }).matchAll(/data-part="([^"]+)"/g), (match) => match[1]);
+	assert.deepEqual(parts({ value: 'worker-01' }), ['face1', 'eyes1', 'hat12']);
+	assert.deepEqual(parts({ value: 'hello', index: 4 }), ['face0', 'eyes1', 'hat4']);
+	assert.deepEqual(parts({ index: 12 }), ['face0', 'eyes0', 'hat12']);
+	for (const index of [-1, 0.1, '1', NaN])
+		assert.deepEqual(parts({ index }), ['face0', 'eyes0', 'hat0']);
+	const value = '<script>test</script>';
+	assert.equal(svg({ kind, value }), svg({ avatarStyle: kind, value, index: 7 }));
+	assert.doesNotMatch(svg({ kind, value, season: 'spring' }), /<script>|data-season|robot_body/);
+	assert.match(svg({ kind, background: 'light' }), /--rh-panel:/);
+	const many = createSvgSet(Array.from({ length: 14 }, (_, i) => layer(i + '-', 100)));
+	const choices = parts({ kind: many, value });
+	assert.equal(choices.length, 14);
+	assert.notEqual(choices[11].split('-')[1], choices[0].split('-')[1]);
+});
+
+test('custom SVG files keep their viewBox, local references and isolated playback', () => {
+	const file = `<?xml version="1.0"?>
+	<svg width="48px" height="24" aria-labelledby="title">
+		<title id="title">One &amp; two</title>
+		<defs><linearGradient id="ink"/><circle id="dot" fill="url('#ink')" r="5"/></defs>
+		<use href="#dot"><animate
+			attributeName="x" values="0;4;0" dur="1s" begin="2s" end="4s" restart="always"/>
+		</use>
+	</svg>`;
+	const kind = createSvgSet([[file], [file]]);
+	const options = { kind, clickable: true, startOnLoad: true };
+	const html = svg(options);
+	for (const layer of ['preview_layer0_', 'preview_layer1_']) {
+		assert.ok(html.includes(`aria-labelledby="${layer}title"`));
+		assert.ok(html.includes(`id="${layer}ink"`));
+		assert.ok(html.includes(`fill="url(#${layer}ink)"`));
+		assert.ok(html.includes(`href="#${layer}dot"`));
+	}
+	assert.match(html, /width="300" height="300"[^>]+viewBox="0 0 48 24"/);
+	assert.match(html, /One &amp; two/);
+	assert.doesNotMatch(html, /<\?xml|begin="2s"|end="4s"|restart="always"/);
+	assert.equal(
+		html.match(
+			/<animate begin="-1ms;preview.robotstart;preview_play.click" end="preview.robotstop;preview_stop.click" restart="whenNotActive"/g
+		)?.length,
+		2
+	);
+	assert.equal(html.replaceAll('preview', 'other'), svg({ ...options, controlId: 'other' }));
+	assert.throws(() => svg({ kind, controlId: 'bad-id' }), /controlId/);
+});
+
+test('custom sets require nonempty layers of self-contained SVG documents', () => {
+	assert.throws(() => createSvgSet([]), /layer/);
+	assert.throws(() => createSvgSet([[]]), /layer 1/);
+	for (const bad of [
+		'',
+		'/file.svg',
+		'<path/>',
+		'<svg>',
+		'<svg onload="bad()"/>',
+		'<svg><script/></svg>'
+	]) {
+		assert.throws(() => createSvgSet([['<svg/>', bad]]), /layer 1, file 2/);
+	}
+	const kind = createSvgSet([['<svg viewBox="0 0 10 10"/>', '<svg viewBox="0 0 16 16"/>']]);
+	const html = svg({ kind, index: 1 });
+	assert.match(html, /viewBox="0 0 16 16"/);
+	assert.doesNotMatch(html, /viewBox="0 0 10 10"/);
+});
 
 test('avatar colors and paths match pre-migration artwork', () => {
 	for (const [value, color, expected] of [

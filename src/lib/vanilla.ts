@@ -7,14 +7,14 @@ import {
 	type AvatarBackground
 } from './background.js';
 import { avatarTiming } from './timing.js';
-import { avatarArtwork, type AvatarKind } from './avatar.js';
+import { avatarArtwork, type AvatarStyle } from './avatar.js';
 
 export interface RobotOptions {
 	background?: AvatarBackground;
 	autoSeason?: boolean;
 	season?: Season;
-	kind?: AvatarKind;
-	avatarStyle?: AvatarKind;
+	kind?: AvatarStyle;
+	avatarStyle?: AvatarStyle;
 	value?: string;
 	index?: number;
 	width?: number;
@@ -50,21 +50,16 @@ export function createRobot(
 	svg.setAttribute('width', String(width));
 	svg.setAttribute('height', String(height));
 
-	// Only validated timing references and bundled SVG parts enter the markup.
+	const style = kind ?? avatarStyle;
+	let mountingLayers = false;
+	// Artwork comes from built-ins or trusted SVG sets. The seed is never interpolated.
 	function render(text: string, autoplay: boolean) {
 		const timing = avatarTiming(controlId, autoplay, clickable);
-		const artwork = avatarArtwork(
-			kind ?? avatarStyle,
-			text,
-			index,
-			timing.begin,
-			timing.end,
-			controlId
-		);
+		const artwork = avatarArtwork(style, text, index, timing.begin, timing.end, controlId);
 		svg.setAttribute('color', artwork.color);
 		svg.innerHTML =
 			artwork.markup +
-			seasonalOverlay(season, kind ?? avatarStyle, text, index, timing) +
+			seasonalOverlay(season, style, text, index, timing) +
 			`
  <g fill="transparent" cursor="pointer" pointer-events="${clickable ? 'visiblePainted' : 'none'}">
  ${clickable ? `<rect id="${controlId}_play" width="300" height="300"><title>Start animation</title></rect>` : ''}
@@ -73,10 +68,14 @@ export function createRobot(
  <set begin="${timing.begin}" end="${timing.end}" attributeName="visibility" to="visible" restart="whenNotActive" dur="indefinite"/>
  </rect>
  </g>`;
+		if (typeof style !== 'string' && !mountingLayers) {
+			mountingLayers = true;
+			queueMicrotask(() => (mountingLayers = false));
+		}
 	}
 	let stopWatching: (() => void) | undefined;
 	function paint(mode: AvatarBackground) {
-		for (const [key, value] of Object.entries(backgroundProperties(kind ?? avatarStyle, mode))) {
+		for (const [key, value] of Object.entries(backgroundProperties(style, mode))) {
 			svg.style.setProperty(key, value);
 		}
 	}
@@ -94,8 +93,14 @@ export function createRobot(
 	// SMIL updates computed visibility on the next frame. Remember the command
 	// immediately so a same-frame name or season change keeps the selected state.
 	let running = startOnLoad;
-	svg.addEventListener('robotstart', () => (running = true));
-	svg.addEventListener('robotstop', () => (running = false));
+	function playback(next: boolean) {
+		// Firefox and WebKit can miss events dispatched synchronously after
+		// inserting a layer. In that case set its initial timing directly.
+		if (mountingLayers && next !== running) render(value, next);
+		running = next;
+	}
+	svg.addEventListener('robotstart', () => playback(true));
+	svg.addEventListener('robotstop', () => playback(false));
 	if (clickable) {
 		svg.addEventListener('click', (event) => {
 			const id = (event.target as Element).id;
@@ -124,13 +129,7 @@ export function createRobot(
 			svg.querySelector(':scope > g[data-season]')?.remove();
 			controls.insertAdjacentHTML(
 				'beforebegin',
-				seasonalOverlay(
-					next,
-					kind ?? avatarStyle,
-					value,
-					index,
-					avatarTiming(controlId, running, clickable)
-				)
+				seasonalOverlay(next, style, value, index, avatarTiming(controlId, running, clickable))
 			);
 			season = next;
 		},
@@ -145,5 +144,6 @@ export function createRobot(
 		}
 	};
 }
-export type { AvatarKind } from './avatar.js';
+export { selectSvgLayers, type AvatarKind, type AvatarStyle } from './avatar.js';
+export type { SvgSet } from './svg-set.js';
 export type { AvatarBackground } from './background.js';
