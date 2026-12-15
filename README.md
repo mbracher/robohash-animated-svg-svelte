@@ -1,6 +1,6 @@
 # Robohash animated SVG avatars for Svelte and JavaScript
 
-Turn a username, account ID, or any text into an animated SVG avatar. **Robots are the default.** Use `kind` to choose a character, molecular structure, machine, dataflow, [Pigment Drift](#pigment-drift), [light lattice](#light-lattice), [echo stack](#echo-stack), [heat field](#heat-field) or [Grain Flow](#grain-flow) sand sculpture. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
+Turn a username, account ID, or any text into an animated SVG avatar. Choose from [sixteen styles](#choose-a-style), with robots as the default. The same text and style produce the same avatar in [Svelte](#svelte) and [vanilla JavaScript or TypeScript](#vanilla-javascript-and-typescript).
 
 ![Blue robot](static/robot_01.svg) ![Knight](docs/knight.svg) ![Market Maker](docs/market-maker.svg) ![Ninja with a crescent headband](docs/ninja.svg)
 
@@ -43,101 +43,25 @@ For a profile avatar, use a stable account ID as `value` so the robot stays the 
 
 ### Choose a style
 
-Omit `kind` for the default robot. Both APIs support the same sixteen styles and playback controls.
+Set `kind` in either API or omit it for the default robot. The values below follow the order of the images above.
 
-| `kind`                | What changes with the text                                                                        | Animation                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `robot` (default)     | Color, body, face, eyes, mouth and accessory                                                      | Head, eyes, mouth and accessories move               |
-| `knight`              | Armor, helmet with a matching visor, crest, badge and colors                                      | Plume sways, eyes blink and visor moves              |
-| `market-maker`        | Jacket pattern, contrasting sleeves, hairstyle, facial hair, glasses, hand signal and floor badge | Trader raises a hand, nods, blinks and talks         |
-| [`ninja`](#ninjas)    | Hood, headband, crest, eyes, face wrap, jacket, weapon and colors                                 | Eyes blink, ties flutter and a hand rises and falls  |
-| `molecular`           | Structure, atom count, thickness, atom shape, viewing angle and colors                            | Atoms orbit, strands twist and bonds turn            |
-| `mechanical`          | Mechanism, component count, build, details, viewing angle and colors                              | Gears mesh, pistons slide and blades open            |
-| `dataflow`            | Layout, component count, track width, processor shape, viewing angle and colors                   | Packets split, combine and move between processors   |
-| `holographic-core`    | Projection, density, channels, center shape and two colors                                        | Rings turn, crystals rotate and apertures open       |
-| `bioluminescence`     | Growth pattern, density, channels, center shape and two colors                                    | Filaments ripple, cells orbit and spores spiral      |
-| `signal-scope`        | Display, density, channels, center shape and two colors                                           | Traces sweep, signals pulse and spectra rise         |
-| `light-lattice`       | Form, density, layout, node design and two colors                                                 | Towers rise, signals converge and surfaces turn      |
-| `pigment-drift`       | Form, structure, brush pattern and weight, pose and two ink colors                                | Strokes curl, branch, separate and gather            |
-| `kinetic-instruments` | Instrument, frame, moving parts, pose, metal finishes and light color                             | Arms pivot, drums rotate and scanners traverse rails |
-| `echo-stack`          | Surface, layer count and spacing, profile, tilt, palette and shade                                | Layers turn as a pulse sweeps through                |
-| `heat-field`          | Surface, structure, heat distribution, viewing angle and two color ranges                         | Heat moves across a turning surface                  |
-| `grain-flow`          | Sand form, construction, layers, proportions, tilt and two colors                                 | Grains drift, spiral and form a turning pyramid      |
+- `robot`, `knight`, `market-maker`, `ninja`
+- `molecular`, `mechanical`, `dataflow`, `grain-flow`
+- `holographic-core`, `bioluminescence`, `signal-scope`, `light-lattice`
+- `pigment-drift`, `kinetic-instruments`, `echo-stack`, `heat-field`
+
+Use `value` to generate an avatar from text. To select a preset, omit `value` and set `index` from `0` to `9`. A nonempty `value` overrides `index`.
 
 ```svelte
-<RobohashAnimatedSvg value="hello" controlId="profile" startOnLoad />
 <RobohashAnimatedSvg kind="knight" value="hello" controlId="guard" startOnLoad />
-<RobohashAnimatedSvg kind="market-maker" value="hello" controlId="trader" startOnLoad />
-<RobohashAnimatedSvg kind="ninja" value="hello" controlId="scout" startOnLoad />
-<RobohashAnimatedSvg kind="molecular" value="hello" controlId="molecule" startOnLoad />
-<RobohashAnimatedSvg kind="mechanical" value="hello" controlId="machine" startOnLoad />
-<RobohashAnimatedSvg kind="dataflow" value="hello" controlId="flow" startOnLoad />
-<RobohashAnimatedSvg kind="holographic-core" value="Core" controlId="core" startOnLoad />
-<RobohashAnimatedSvg kind="bioluminescence" value="Hotel" controlId="bloom" startOnLoad />
-<RobohashAnimatedSvg kind="signal-scope" value="Pulse" controlId="scope" startOnLoad />
 <RobohashAnimatedSvg
-	kind="pigment-drift"
-	value="Sumi"
-	background="auto"
-	controlId="pigment"
-	startOnLoad
-/>
-<RobohashAnimatedSvg
-	kind="kinetic-instruments"
-	value="Axis"
-	background="auto"
-	controlId="instrument"
-	startOnLoad
-/>
-<RobohashAnimatedSvg
-	kind="echo-stack"
-	value="Reverb"
-	background="auto"
-	controlId="echo"
-	startOnLoad
-/>
-<RobohashAnimatedSvg kind="light-lattice" value="Lumen" controlId="lattice" startOnLoad />
-<RobohashAnimatedSvg
-	kind="grain-flow"
-	value="Sirocco"
-	controlId="grains"
-	background="auto"
+	kind="light-lattice"
+	index={2}
+	background="dark"
+	controlId="lattice"
 	startOnLoad
 />
 ```
-
-To reproduce a gallery preset, omit `value` and set `index` from 0 to 9. For example, preset #01 is `index={0}` in Svelte or `{ index: 0 }` in JavaScript. A nonempty `value` overrides `index`.
-
-To match the images at the top of this README, use `startOnLoad` and `season="none"`. Knight and Market Maker use `value="hello"`. Dataflow uses `index={4}`, Grain Flow uses `index={5}` and Light lattice uses `index={2}`. All other images use `index={0}`. The last eight images use `background="dark"`.
-
-Market Maker badges pair a three-letter code with a number. The five bid and offer poses draw on [Chicago trading pit signals](https://futures.stonex.com/futures-options-101/hand-signals). The ten Market Maker presets show nine frame styles and one trader without glasses.
-
-### Ninjas
-
-Choose **Ninjas** in the gallery or pass `kind="ninja"`. With no `value`, try `index={0}` for a crescent headband and four-point star, `index={3}` for a woven hat and folding fan, or `index={5}` for the fox mask and crescent sickle.
-
-A nonempty `value` mixes the parts independently. The ten presets show all ten hoods, headbands, crests, expressions, masks, jackets, fabric patterns and weapon designs. Other bytes of the SHA-512 hash select the scarf, ties, cloth and accent colors, skin tone and animation timing.
-
-The ninja raises a gloved hand, holds the pose, then lowers the hand and weapon out of view. The cycle repeats every 4.8 to 7.5 seconds, depending on the text or preset. Stopping playback hides both immediately.
-
-The original illustrations draw on [the National Diet Library of Japan’s account of ninja costumes](https://www.ndl.go.jp/kaleido/e/entry/33/3.html) and the [Iga-ryu Ninja Museum’s description of indigo clothing](https://www.iganinja.jp/en/about/igaryu.html). The wave and check patterns take inspiration from [Japanese textiles](https://www.gov-online.go.jp/pdf/hlj/20221201/hlj202212_07-09_History_and_Characteristics_of_Japanese_Patterns.pdf).
-
-### Abstract presets
-
-For `molecular`, `mechanical` and `dataflow`, six ten-way choices from SHA-512 select form, assembly, part style, pose, body color and accent. These give one million possible combinations per style. Different combinations can look similar. Seasons change the corner decorations independently.
-
-| `index` | Molecular       | Mechanical        | Dataflow         |
-| ------- | --------------- | ----------------- | ---------------- |
-| 0       | Cluster         | Planetary gears   | Broadcast        |
-| 1       | Double helix    | Radial press      | Reduce           |
-| 2       | Cage            | Cam wave          | Pipeline         |
-| 3       | Branching chain | Gyroscope         | Parallel workers |
-| 4       | Spiral          | Mechanical iris   | Feedback         |
-| 5       | Crystal lattice | Kinetic sculpture | Batch            |
-| 6       | Twin rings      | Magnetic engine   | Sort             |
-| 7       | Orbital shell   | Belt drive        | Filter           |
-| 8       | Folded ribbon   | Scissor lift      | Buffer           |
-| 9       | Starburst       | Turbine           | Shuffle          |
 
 ### Avatar backgrounds
 
@@ -150,116 +74,6 @@ In `auto` mode, the avatar first checks for a fixed CSS `color-scheme` of `light
 ```
 
 Change the Svelte `background` prop or call `avatar.setBackground('auto')` in vanilla JavaScript to switch without restarting playback. Both entry points export the `AvatarBackground` type.
-
-### Pigment Drift
-
-Pigment Drift starts with Tributaries, an open brushstroke that divides into swaying branches. Six digits select form, structure, brush pattern and weight, pose, primary ink and secondary ink. The secondary ink also sets the signal color and shifts the starting pose. Each of the ten forms has five stroke patterns.
-
-The default transparent mode leaves the host surface visible. Dark panels brighten the strokes, grain and signal points while preserving the original seed and motion. Choose `background="auto"` to follow the host theme.
-
-### Kinetic Instruments
-
-Use `kind="kinetic-instruments"` for a precision instrument with articulated joints and moving optical components. Each instrument has five layouts in light or reinforced builds. The seed also selects the mounting frame and moving parts independently. For example, two survey arms with the same reach can have different bases, probes and joint housings.
-
-Leave the background transparent to show the page behind the moving parts. Set `background="dark"` for a dark panel with a glow tinted by the alloy, `background="light"` for a pale panel or `background="auto"` to follow the host theme. Changing the background preserves the instrument and its position in the animation.
-
-Ten alloys and ten light colors pair with a choice of tint, sheen and placement of the metal finishes. A moving part can be anodized on one instrument and polished chrome on another. Try `unit-765` and `unit-6574` to compare two magenta calipers at rest.
-
-The first six SHA-512 choices select instrument, assembly, edge profile, pose, base alloy and light color. Four more select the frame, tooling, alloy treatment and distribution of finishes. This gives ten billion theoretical design codes across all ten instruments. Some combinations can look similar.
-
-| `index` | Instrument       | Parts that vary                     |
-| ------- | ---------------- | ----------------------------------- |
-| 0       | Phase caliper    | Guides, jaws and contact tips       |
-| 1       | Inertial stack   | Axles, platters and balance weights |
-| 2       | Arc encoder      | Braces, sweep arms and readers      |
-| 3       | Survey arm       | Bases, links and probes             |
-| 4       | Gyroscope        | Cages, yokes and rotor spokes       |
-| 5       | Folding array    | Spines, hinges and slatted panels   |
-| 6       | Optical carousel | Platforms, sockets and lenses       |
-| 7       | Micro press      | Columns, rams and press shoes       |
-| 8       | Index drum       | End supports, spools and inserts    |
-| 9       | Surface scanner  | Beds, rails and optical heads       |
-
-### Light lattice
-
-Use `kind="light-lattice"` for glowing structures. The default transparent background hides the grid. Set `background="auto"` to show the grid and follow the host theme. Wires and signals darken on a light panel, while edges on dark surfaces stay bright.
-
-To reproduce [Facet relay](docs/light-lattice.svg), use `index={2} background="dark"` in Svelte or `{ index: 2, background: 'dark' }` in JavaScript and omit `value`. For a variation, pass one of the case-sensitive examples below as `value`. The text selects all six design choices, including the form.
-
-| `index` | Form              | Example `value` | Motion                                              |
-| ------- | ----------------- | --------------- | --------------------------------------------------- |
-| 0       | Wire cube         | `Arlo`          | Wire frames turn in perspective                     |
-| 1       | Pulse city        | `Iris`          | A wave lifts towers and lights their roofs          |
-| 2       | Facet relay       | `Jade`          | Colored signals curve into a rotating faceted shell |
-| 3       | Folded tape       | `Stella`        | A pulse travels along a twisting strip              |
-| 4       | Lightway          | `hello`         | Lights follow the bends of a track                  |
-| 5       | Circuit tree      | `Nova`          | Pulses climb branching paths                        |
-| 6       | Spiral stair      | `Orion`         | Steps turn around a vertical axis                   |
-| 7       | Sail fan          | `Lumen`         | Blades spread and fold around a pivot               |
-| 8       | Wave terrain      | `Vega`          | Ridges rise and fall across a grid                  |
-| 9       | Suspension bridge | `Atlas`         | Cables sway above two lit tracks                    |
-
-Each form has **five shapes**, each with two starting poses. For example, try Lightway with `value="219"` for a fork, `"194"` for a single road, `"42"` for a braid, `"6"` for a hairpin and `"2"` for a closed circuit.
-
-The ten layouts combine shape and pose. Ten choices each for form, density, layout, node design, primary color and accent give **1,000,000 theoretical combinations**. The primary color sets the lit edges and shadows. The accent changes the signals, reflections and dark background. Animation speed and seasonal artwork do not add to that count.
-
-### Heat field
-
-Use `kind="heat-field"` to scan a turning surface. Each of the ten forms has ten structures. For example, Vent can have a continuous rim, a second inner ring or separate rotating sections. Wake can split into parallel trails or a series of pulses.
-
-The other four digits select the heat distribution, viewing angle and two sets of colors. Ten cool and ten hot color ranges combine into 100 palettes. Together the six digits give one million possible designs before animation and seasonal details. Different seeds can share a design.
-
-Presets 0–9 are Thermal mass, Twin chambers, Vent, Updraft, Fault line, Wake, Spiral, Fin stack, Flare crown and Twisted ladder.
-
-### Grain Flow
-
-Use `kind="grain-flow"` in Svelte or `{ kind: 'grain-flow' }` in vanilla JavaScript. Try `value="Sirocco"` for a turning pyramid or `value="hello"` for a vortex. To reproduce the [pyramid shown above](docs/grain-flow.svg), omit `value` and set `index` to 5.
-
-Each form has five constructions that can face either way. For example, a pyramid can be pointed, double, flat-topped, stepped or inverted. The seed chooses the form, construction and direction, grain layers and weight, proportions, tilt, pigment and accent. These seven ten-way choices give ten million possible design codes. Some codes can look similar. The seed also sets the pace of the animation.
-
-The default transparent SVG inherits the host’s CSS `color-scheme`. Set `color-scheme: dark` on a dark surface to brighten the outlines and midtones without adding a panel. For a panel, choose `background="light"`, `background="dark"` or `background="auto"`. The pigments follow the panel even when the surrounding app uses a different scheme. Switching backgrounds preserves the shape and animation position. Viewers without CSS `light-dark()` support keep the original pigments.
-
-| `index` | Form         | Motion                                                         |
-| ------- | ------------ | -------------------------------------------------------------- |
-| 0       | Hourglass    | Grains pass through a narrow waist between rotating ribs.      |
-| 1       | Wind ridges  | Wind carries grains along layered ridges beneath a moving sun. |
-| 2       | Eclipse      | Rings of grains pass behind and in front of a disc.            |
-| 3       | Sandfall     | Streams cascade over staggered ledges.                         |
-| 4       | Vortex       | Spirals converge on a point.                                   |
-| 5       | Pyramid      | Grains sweep over the faces of a turning pyramid.              |
-| 6       | Sunburst     | Curved rays rotate around a luminous center.                   |
-| 7       | Arch         | Grains flow over curved, pointed, square or twin arches.       |
-| 8       | Fountain     | Jets fan out or cross above a basin.                           |
-| 9       | Double helix | Two strands twist around a shared axis.                        |
-
-### Echo stack
-
-Use `kind="echo-stack"` for turning cross sections with a pulse that lights successive layers. In index order the forms are Chamber, Sounding, Accordion, Conduit, Shears, Membrane, Hourglass, Nautilus, Crown and Fork. Try the text values `84` and `97` to compare two Nautilus spirals.
-
-Use `background="dark"` for luminous rims on the original seed-colored panel, `light` for darker outlines on a pale panel, or `auto` to follow the host. The default `transparent` leaves the page visible between the layers. Changing the background keeps the same pose and playback phase.
-
-Each form has ten profiles, ten layer counts, ten spacing patterns and ten tilts. The profile and spacing also control the motion. Three more hash digits select a color family, shade and accent, giving 100 primary shades and 1,000 color pairs. Together, the eight digits allow **100 million possible combinations**. Some combinations can look similar.
-
-The library renders Echo stack as SVG with native SMIL playback. In the demo, Firefox uses background workers to draw the 100-sample gallery when many Echo stacks are playing. Those thumbnails share the SVG's projected layers, keyframes and clock. The preview, presets and embedded library avatars stay fully vector. Browsers without worker canvas support use the SVGs throughout.
-
-### Dataflow on dark backgrounds
-
-Choose `holographic-core`, `bioluminescence` or `signal-scope` to show a repeating six-second cycle. Packets arrive from the left, the center pulses and packets leave on the right. Use the same playback controls as the other kinds to indicate activity. The animation illustrates a transfer and uses no live telemetry.
-
-Each kind has **1,000,000 design combinations**. Ten forms × ten detail densities × ten channel layouts × ten center shapes × ten main colors × ten accents. The ten layouts cover one to one, many to one, one to many and parallel channels. The count excludes motion and seasonal decorations. Different seeds can select the same design.
-
-| `index` | Holographic core | Bioluminescence   | Signal scope   |
-| ------- | ---------------- | ----------------- | -------------- |
-| 0       | Orbital lock     | Anemone           | Phase portrait |
-| 1       | Reactor stack    | Comb jelly        | Waterfall      |
-| 2       | Crystal lattice  | Synapse           | Radial scan    |
-| 3       | Iris             | Silk knot         | Pulse train    |
-| 4       | Triangulator     | Spore spiral      | Spectrum       |
-| 5       | Gyro tunnel      | Kelp forest       | Echo chamber   |
-| 6       | Beacon           | Moon colony       | Pulse matrix   |
-| 7       | Honeycomb        | Butterfly current | Oscillator     |
-| 8       | Meridian         | Sea fan           | Sweep trace    |
-| 9       | Prism            | Vortex            | Standing wave  |
 
 ### Seasonal artwork
 
@@ -316,7 +130,7 @@ These props also work as options for `createRobot()`. Both entry points export t
 | `clickable`   | `false`       | Lets a click on the avatar toggle playback.                                                                            |
 | `controlId`   | Generated     | Sets the SVG element ID used by the animation controls.                                                                |
 
-**Optional server-side rendering:** Give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `profile` reserves `profile_play` and `profile_stop` for playback controls, `profile_fabric` for the Market Maker jacket, `profile_weave` for the ninja jacket, `profile_atom0` through `profile_atom2` for molecular gradients and `profile_light0` and `profile_light1` for glow gradients. Client-only instances can use the generated ID.
+For **server-side rendering**, give each avatar a unique, stable `controlId`, even when two avatars share the same `value`. Start with a letter or underscore and use only letters, digits and underscores. For example, `controlId="profile"` reserves `profile_play` and `profile_stop` for playback controls. Client-only instances can use the generated ID.
 
 ### Show when a job is running
 
@@ -361,20 +175,6 @@ if (team) {
 	const options = { value: 'hello', width: 96, height: 96, clickable: true };
 	createRobot(team, options);
 	createRobot(team, { ...options, kind: 'knight' });
-	createRobot(team, { ...options, kind: 'market-maker' });
-	createRobot(team, { ...options, kind: 'ninja' });
-	createRobot(team, { ...options, kind: 'molecular' });
-	createRobot(team, { ...options, kind: 'mechanical' });
-	createRobot(team, { ...options, kind: 'dataflow' });
-	createRobot(team, { ...options, kind: 'holographic-core' });
-	createRobot(team, { ...options, kind: 'bioluminescence' });
-	createRobot(team, { ...options, kind: 'signal-scope' });
-	createRobot(team, { ...options, kind: 'light-lattice', background: 'auto' });
-	createRobot(team, { ...options, kind: 'pigment-drift', background: 'auto' });
-	createRobot(team, { ...options, kind: 'kinetic-instruments', background: 'auto' });
-	createRobot(team, { ...options, kind: 'echo-stack', background: 'auto' });
-	createRobot(team, { ...options, kind: 'heat-field', background: 'transparent' });
-	createRobot(team, { ...options, kind: 'grain-flow', background: 'auto' });
 }
 ```
 
@@ -456,12 +256,6 @@ npm run test:browser
 ```
 
 Run `npm pack --dry-run` to inspect the package. The prepack script rebuilds `dist/`.
-
-### Abstract avatar design study
-
-Open [the gallery](docs/abstract-gallery.html) locally in a browser with [abstract-art.js](docs/abstract-art.js) beside it. Select a molecular, mechanical or dataflow design to compare variations. The original canvas study and the SVG library share the same six hash choices. The SVGs use SMIL for movement, so their shading, layering and timing can differ from the study.
-
-Run `node tests/abstract-gallery.js` with Playwright Chromium installed. For each category, the test enumerates one million design codes, compares 10,000 renders at one palette, checks 100 color pairs on one example of each form and samples animation frames for clipping.
 
 ## Contribute
 
