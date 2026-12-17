@@ -45,6 +45,7 @@
 		"@sveltejs/package": "^3.0.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@types/node": "^22.20.8",
+		"@vercel/analytics": "2.1.0-canary.6",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
